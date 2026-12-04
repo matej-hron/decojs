@@ -1512,7 +1512,8 @@
         "home": "Domů",
         "courses": {
             "label": "Kurzy",
-            "p1": "P1 – Fyzika"
+            "p1": "P1 – Fyzika",
+            "p2": "P2 – Fyzika"
         },
         "sandbox": {
             "label": "Pískoviště",
@@ -1565,6 +1566,12 @@
             "courseP1Links": {
                 "overview": "Přehled kurzu",
                 "density": "Hustota"
+            },
+            "courseP2": "Kurz P2 – Fyzika",
+            "courseP2Desc": "Navazující přednáška fyziky pro kurz CMAS P★★: parciální tlaky, rozpouštění plynů, vidění, slyšení a teplo pod vodou.",
+            "courseP2Links": {
+                "overview": "Přehled kurzu",
+                "partialPressure": "Parciální tlak"
             },
             "statusNew": "Nové",
             "sandbox": "Pískoviště",

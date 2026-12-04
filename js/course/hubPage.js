@@ -1,27 +1,32 @@
 /**
- * Rozcestník kurzu P1: kapitoly v pořadí přednášky a motivační otázky ze slidu 6.
+ * Rozcestník kurzu (P1 nebo P2 podle složky stránky): kapitoly v pořadí přednášky a motivační otázky.
+ * Otázka může odkázat i na kapitolu druhého kurzu (odkaz `../p2/…` se štítkem kurzu).
  * Slidy ukazují jen otázky a názvy kapitol; kapitolu, kde student otázku poprvé umí
  * zodpovědět (zatím často „připravujeme“), řekne až „Více“. Je to jen prezentace —
  * žádný stav per student.
  */
 
-import { P1_CHAPTERS, P1_QUESTIONS, chapterBySlug } from './p1Course.js';
+import { activeCourse, chapterBySlug, chapterHref, courseOfChapter } from './courses.js';
 import { initExpandAll, renderTitleSlide } from './chapter.js';
 import { initSlideNav } from './slideNav.js';
 import { registerServiceWorker } from '../swRegister.js';
 
 /**
  * @param {import('./p1Course.js').Chapter} c
- * @returns {string} odkaz na hotovou kapitolu, jinak název se štítkem „připravujeme“
+ * @param {import('./courses.js').Course} [from] kurz rozcestníku
+ * @returns {string} odkaz na hotovou kapitolu, jinak název se štítkem „připravujeme“;
+ *   kapitola jiného kurzu nese jeho úroveň („Henry (P★★)“)
  */
-export function chapterRef(c) {
+export function chapterRef(c, from = activeCourse()) {
+    const course = courseOfChapter(c.slug);
+    const other = course && course !== from ? ` (${course.level})` : '';
     return c.status === 'ready'
-        ? `<a href="${c.slug}.html">${c.title}</a>`
-        : `${c.title} (připravujeme)`;
+        ? `<a href="${chapterHref(c.slug, from)}">${c.title}</a>${other}`
+        : `${c.title}${other} (připravujeme)`;
 }
 
 /** Slide 7: jen názvy kapitol; hotové jsou odkazy, ostatní tlumené (vysvětlí řádek pod seznamem). */
-export function chaptersHtml(chapters = P1_CHAPTERS) {
+export function chaptersHtml(chapters = activeCourse().chapters) {
     return chapters.map(c => c.status === 'ready'
         ? `<li class="is-ready"><a href="${c.slug}.html">${c.title}</a></li>`
         : `<li class="is-planned">${c.title}</li>`
@@ -29,19 +34,19 @@ export function chaptersHtml(chapters = P1_CHAPTERS) {
 }
 
 /** „Více“ pod slidem 7: úroveň a slidy každé kapitoly. */
-export function chapterDetailsHtml(chapters = P1_CHAPTERS) {
+export function chapterDetailsHtml(chapters = activeCourse().chapters) {
     return chapters.map(c => `<li>${c.title}: ${c.level}, slidy ${c.slides}</li>`).join('');
 }
 
 /** Slide 6: jen otázky. */
-export function questionsHtml(questions = P1_QUESTIONS) {
+export function questionsHtml(questions = activeCourse().questions) {
     return questions.map(q => `<li>${q.question}</li>`).join('');
 }
 
 /** „Více“ pod slidem 6: kde student otázku poprvé zodpoví. */
-export function answersHtml(questions = P1_QUESTIONS) {
+export function answersHtml(questions = activeCourse().questions, from = activeCourse()) {
     return questions.map(q => {
-        const where = q.answeredIn.map(s => chapterRef(chapterBySlug(s))).join(', ');
+        const where = q.answeredIn.map(s => chapterRef(chapterBySlug(s), from)).join(', ');
         return `<li>${q.question}<span class="course-question-where">Odpověď v kapitole: ${where}</span></li>`;
     }).join('');
 }

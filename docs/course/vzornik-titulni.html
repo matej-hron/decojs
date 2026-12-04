@@ -7,7 +7,7 @@
     <title>Vzorník titulních slidů – Kurz P1</title>
     <!-- Typ title (T29, varianta B): titulní slide kurzu a všech 9 kapitol tak, jak je vykreslí kurz.
          Styl je v css/course.css, řádek „Kapitola N z 9“ a témata doplní renderTitleSlide (js/course/chapter.js)
-         z dat kurzu (js/course/p1Course.js). Popis typu: docs/course/slides.md, § title.
+         z dat kurzu (js/course/p1Course.js, p2Course.js; funkce v courses.js). Popis typu: docs/course/slides.md, § title.
          Jen lokálně (docs/ se nepublikuje): python3 -m http.server 5591 v kořeni repa,
          pak http://127.0.0.1:5591/docs/course/vzornik-titulni.html. -->
     <link rel="stylesheet" href="../../css/styles.css">
@@ -59,7 +59,7 @@
 
     <script type="module">
         import { slideFootHtml } from '../../js/course/slideNav.js';
-        import { P1_CHAPTERS, titleKicker } from '../../js/course/p1Course.js';
+        import { P1_CHAPTERS, titleKicker } from '../../js/course/courses.js';
         import { renderTitleSlide, titleTopicsHtml, withNbsp } from '../../js/course/chapter.js';
 
         document.querySelector('[data-chapter-titles]').outerHTML = P1_CHAPTERS.map(c => `

@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
-import { P1_QUESTIONS, chapterBySlug, chapterNeighbours } from '../js/course/p1Course.js';
+import { P1_QUESTIONS, P2_QUESTIONS, chapterBySlug, chapterNeighbours } from '../js/course/courses.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
-const html = read('p1/videni.html');
+const html = read('p2/videni.html');
 const doc = new JSDOM(html).window.document;
 const slides = [...doc.querySelectorAll('main > section > .course-slide')];
 const slide = (n) => doc.querySelector(`.course-slide[data-slide-number="${n}"]`);
@@ -183,7 +183,7 @@ test('Vidění, slide 51 (O5): fotka Snellova okna pod textem se zdrojem', () =>
     assert.ok(img);
     assert.equal(img.getAttribute('src'), '../images/course/p1/snellovo-okno.jpg');
     assert.ok(existsSync(new URL('images/course/p1/snellovo-okno.jpg', ROOT)));
-    assert.equal(slide(51).querySelector('a.course-source').getAttribute('href'), 'zdroje.html#snellovo-okno');
+    assert.equal(slide(51).querySelector('a.course-source').getAttribute('href'), '../p1/zdroje.html#snellovo-okno');
     assert.match(read('images/course/p1/SOURCES.md'), /images\/course\/p1\/snellovo-okno\.jpg.*Hellbus.*CC BY-SA 3\.0/);
     assert.ok(read('sw.js').includes("'./images/course/p1/snellovo-okno.jpg'"));
     // P★★: na slidu žádná nová čísla ani index lomu, ty jsou ve Více
@@ -380,10 +380,10 @@ test('Vidění: pojem underwater-vision, jeden jev (3/4 vzdálenosti → 4/3 vel
     assert.ok(existsSync(new URL('images/course/p1/tuzka-v-mele-vode.jpg', ROOT)));
     assert.ok(!existsSync(new URL('images/course/p1/tuzka-ve-vode.jpg', ROOT)), 'stará fotka přes stěnu sklenice je pryč');
     assert.match(read('images/course/p1/SOURCES.md'), /images\/course\/p1\/tuzka-v-mele-vode\.jpg.*Rubens Vallejos.*CC BY-SA 3\.0/);
-    assert.equal(slide(52).querySelector('a.course-source').getAttribute('href'), 'zdroje.html#tuzka-hladina');
+    assert.equal(slide(52).querySelector('a.course-source').getAttribute('href'), '../p1/zdroje.html#tuzka-hladina');
     assert.match(text(slide(52).querySelector('figcaption')), /pohled šikmo shora/);
     // odkazy na hotové kapitoly a jejich kotvy
-    assert.ok(doc.querySelector('a[href="stlacovani-plynu.html#dutiny"]'));
+    assert.ok(doc.querySelector('a[href="../p1/stlacovani-plynu.html#dutiny"]'));
     assert.match(read('p1/stlacovani-plynu.html'), /<section id="dutiny"/);
 });
 
@@ -397,8 +397,8 @@ test('Vidění: texty neodkazují na čísla slidů, ale na název s proklikem (
     const visible = [...doc.querySelectorAll('main details.course-more, main figcaption, main .course-core')].map(text).join(' ')
         + ' ' + concept('underwater-vision');
     assert.doesNotMatch(visible, /\bslid(e|u|em)\s+\d/i);
-    for (const href of ['#barvy', '#bez-masky', 'index.html#osnova-p2', 'stlacovani-plynu.html#dutiny']) {
+    for (const href of ['#barvy', '#bez-masky', 'index.html#osnova-p2', '../p1/stlacovani-plynu.html#dutiny']) {
         assert.ok(doc.querySelector(`.course-more a[href="${href}"]`), href);
     }
-    assert.match(read('p1/index.html'), /<section id="osnova-p2"/);
+    assert.match(read('p2/index.html'), /<section id="osnova-p2"/);
 });

@@ -1,5 +1,5 @@
 /**
- * Kapitola P1 Rozpouštění plynů v kapalinách (Henry, slidy 42–47). Bez vlastního modelu (rozhodnutí 2): v překryvech
+ * Kapitola P2 Rozpouštění plynů v kapalinách (Henry, slidy 42–47). Bez vlastního modelu (rozhodnutí 2): v překryvech
  * běží komponenty Deco Theory, jedna definice se stránkami webu:
  *  - slide 45: animace výměny plynů (`js/components/GasPathway.js`, jako `tissue-loading.html#gas-exchange`),
  *  - slide 46: simulátor sycení tkání (`js/components/TissueSaturationSim.js`, jako v Pískovišti), s předvolbou

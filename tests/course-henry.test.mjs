@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
-import { P1_QUESTIONS, chapterBySlug, chapterNeighbours } from '../js/course/p1Course.js';
+import { P1_QUESTIONS, P2_QUESTIONS, chapterBySlug, chapterNeighbours } from '../js/course/courses.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
-const html = read('p1/henry.html');
+const html = read('p2/henry.html');
 const doc = new JSDOM(html).window.document;
 const slides = [...doc.querySelectorAll('main > section > .course-slide')];
 const slide = (n) => doc.querySelector(`.course-slide[data-slide-number="${n}"]`);
@@ -26,7 +26,7 @@ test('Henry: kapitola je hotová, slidy 42–47, za Daltonem', () => {
     assert.equal(doc.body.dataset.courseChapter, 'henry');
     assert.equal(chapterNeighbours('dalton').next?.slug, 'henry');
     assert.equal(chapterNeighbours('henry').prev?.slug, 'dalton');
-    const answered = (q) => P1_QUESTIONS.find(x => x.question === q).answeredIn;
+    const answered = (q) => [...P1_QUESTIONS, ...P2_QUESTIONS].find(x => x.question === q).answeredIn;
     assert.ok(answered('Jak dlouho tam můžu být?').includes('henry'));
     assert.ok(answered('Jak předcházet nehodám?').includes('henry'), 'rozhodnutí 9');
 });
@@ -125,7 +125,7 @@ test('Henry: slide 44 má nulový čas v Matejově znění (rozhodnutí 6), bez 
         'Dekompresní nemoc hrozí hlavně tehdy, když dekompresní postup nedodržíš, třeba stoupáš moc rychle. Výjimečně může přijít i při dodržení, riziko zvyšuje třeba námaha nebo prochlazení.',
         'U hladiny se tlak mění poměrně nejvíc (viz Nebezpečí malých hloubek), proto poslední metry stoupej pomalu.',
     ]) assert.ok(m.includes(sentence), sentence.slice(0, 60));
-    assert.ok(slide(44).closest('section').querySelector('a[href="stlacovani-plynu.html#male-hloubky"]'));
+    assert.ok(slide(44).closest('section').querySelector('a[href="../p1/stlacovani-plynu.html#male-hloubky"]'));
 });
 
 test('Henry: názvy podle rozhodnutí 8', () => {
@@ -159,7 +159,7 @@ test('Henry: pojmy, portrét, procvičování a odkazy', () => {
     assert.deepEqual(blocks, [['data/quiz-physics.json', '100,94']], 'Matej 2026-11-22: druhý Procvič si (č. 81 z nehod) pryč, je mimo P1');
     assert.ok(existsSync(new URL('images/course/p1/henry.jpg', ROOT)));
     assert.match(read('images/course/p1/SOURCES.md'), /images\/course\/p1\/henry\.jpg.*PD-old-100-expired/);
-    for (const href of ['../tissue-loading.html#gas-exchange', '../sandbox/tissue-saturation.html', '../sandbox/deco-table.html', 'stlacovani-plynu.html#zvon']) {
+    for (const href of ['../tissue-loading.html#gas-exchange', '../sandbox/tissue-saturation.html', '../sandbox/deco-table.html', '../p1/stlacovani-plynu.html#zvon']) {
         assert.ok(doc.querySelector(`a[href="${href}"]`), href);
     }
     assert.match(read('tissue-loading.html'), /id="gas-exchange"/);

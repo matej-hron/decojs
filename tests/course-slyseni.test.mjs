@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
-import { chapterBySlug, chapterNeighbours } from '../js/course/p1Course.js';
+import { chapterBySlug, chapterNeighbours } from '../js/course/courses.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
-const html = read('p1/slyseni.html');
+const html = read('p2/slyseni.html');
 const doc = new JSDOM(html).window.document;
 const slides = [...doc.querySelectorAll('main > section > .course-slide')];
 const slide = (n) => doc.querySelector(`.course-slide[data-slide-number="${n}"]`);

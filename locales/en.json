@@ -1512,7 +1512,8 @@
         "home": "Home",
         "courses": {
             "label": "Courses",
-            "p1": "P1 – Physics (Czech)"
+            "p1": "P1 – Physics (Czech)",
+            "p2": "P2 – Physics (Czech)"
         },
         "sandbox": {
             "label": "Sandbox",
@@ -1565,6 +1566,12 @@
             "courseP1Links": {
                 "overview": "Course overview",
                 "density": "Density"
+            },
+            "courseP2": "P2 Physics course (Czech)",
+            "courseP2Desc": "The follow-up CMAS P★★ physics lecture: partial pressures, gas solubility, vision, hearing and heat under water. Czech only for now.",
+            "courseP2Links": {
+                "overview": "Course overview",
+                "partialPressure": "Partial pressure"
             },
             "statusNew": "New",
             "sandbox": "Sandbox",

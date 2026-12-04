@@ -1,17 +1,17 @@
 /**
  * Chování stránky kapitoly kurzu (bez závislosti na konkrétním modelu):
  *  - přepínač „Rozbalit všechny výklady“ v řádku „Více“ pod slidem (též na rozcestníku),
- *  - předchozí / další kapitola podle `js/course/p1Course.js`,
+ *  - předchozí / další kapitola podle kurzu stránky (`js/course/courses.js`, P1 nebo P2),
  *  - vložení sdílených bloků pojmů a otázek „Procvič si“,
  *  - celá obrazovka pro modely (`.chart-container` + tlačítka podle Chart Standards),
  *  - přepínání slidů šipkami a tlačítky (`js/course/slideNav.js`),
- *  - kolikátá kapitola a její témata na titulním slidu (z `js/course/p1Course.js`).
+ *  - kolikátá kapitola a její témata na titulním slidu (z `js/course/courses.js`).
  *
  * Stránka nese `<body data-course-chapter="hustota">` a začíná titulním slidem kapitoly: jeho
  * nadpis je jediné `h1`, úvod kapitoly patří do „Více“ pod ním.
  */
 
-import { P1_CHAPTERS, chapterBySlug, chapterNeighbours, titleKicker } from './p1Course.js';
+import { activeCourse, chapterBySlug, chapterNeighbours, titleKicker } from './courses.js';
 import { loadConcepts } from './concepts.js';
 import { initPractice } from './practice.js';
 import { initSlideNav } from './slideNav.js';
@@ -49,7 +49,7 @@ export function initExpandAll() {
  * @param {{status: string}[]} [chapters]
  * @returns {string}
  */
-export function endOfChaptersLabel(chapters = P1_CHAPTERS) {
+export function endOfChaptersLabel(chapters = activeCourse().chapters) {
     return chapters.some(c => c.status !== 'ready')
         ? 'Další kapitoly připravujeme — zpět na přehled kurzu →'
         : 'Konec kurzu — zpět na přehled kurzu →';
@@ -75,7 +75,7 @@ export function titleTopicsHtml(topics) {
 }
 
 /**
- * Titulní slide (T29, varianta B): drobně „Kapitola 2 z 9“ (na rozcestníku „9 kapitol · 81 slidů“)
+ * Titulní slide (T29, varianta B): drobně „Kapitola 2 z 4“ (na rozcestníku „4 kapitoly · 46 slidů“)
  * a pod nadpisem témata kapitoly. Obojí z dat kurzu, v HTML stránky je jen nadpis.
  * Řádek s číslem kapitoly je v pořadí čtení za nadpisem, nad něj ho dá CSS.
  * @param {Element|null} slide `.course-slide[data-slide-type="title"]`, jinak nic

@@ -1,5 +1,5 @@
 /**
- * Kapitola P1 Složení vzduchu a Daltonův zákon (slidy 38–41). Bez modelu (rozhodnutí 2): jediná živá věc je
+ * Kapitola P2 Parciální tlak a Daltonův zákon (slidy 39–41). Bez modelu (rozhodnutí 2): jediná živá věc je
  * animace částic na slidu 40, kde je asi každá pátá částice kyslík (rozhodnutí 3, js/course/gasParticles.js).
  */
 

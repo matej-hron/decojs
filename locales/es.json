@@ -1512,7 +1512,8 @@
         "home": "Inicio",
         "courses": {
             "label": "Cursos",
-            "p1": "P1 – Física (en checo)"
+            "p1": "P1 – Física (en checo)",
+            "p2": "P2 – Física (en checo)"
         },
         "sandbox": {
             "label": "Sandbox",
@@ -1565,6 +1566,12 @@
             "courseP1Links": {
                 "overview": "Resumen del curso",
                 "density": "Densidad"
+            },
+            "courseP2": "Curso P2 – Física (en checo)",
+            "courseP2Desc": "La clase de física CMAS P★★ que sigue: presiones parciales, disolución de gases, visión, audición y calor bajo el agua. Por ahora solo en checo.",
+            "courseP2Links": {
+                "overview": "Resumen del curso",
+                "partialPressure": "Presión parcial"
             },
             "statusNew": "Nuevo",
             "sandbox": "Sandbox",

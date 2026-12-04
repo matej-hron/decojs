@@ -169,7 +169,7 @@ test('Archimédův zákon: těžké otázky č. 49 (hustota tělesa) a č. 47 (z
 
 const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
-const coursePages = ['p1/index.html', 'p1/hustota.html', 'p1/tlak.html', 'p1/stlacovani-plynu.html', 'p1/archimeduv-zakon.html', 'p1/dalton.html', 'p1/henry.html', 'p1/videni.html', 'p1/slyseni.html', 'p1/teplo.html', 'p1/zdroje.html'];
+const coursePages = ['p1/index.html', 'p1/hustota.html', 'p1/tlak.html', 'p1/stlacovani-plynu.html', 'p1/archimeduv-zakon.html', 'p2/dalton.html', 'p2/henry.html', 'p2/videni.html', 'p2/slyseni.html', 'p2/teplo.html', 'p1/zdroje.html'];
 
 test('stránky kurzu: vložené bloky pojmů existují a jsou v sw.js', () => {
     const sw = read('sw.js');
@@ -228,7 +228,10 @@ test('graf hustoty: osa obsáhne křivku s okrajem, dílky jsou hezké', () => {
 // --- rozcestník --------------------------------------------------------------
 
 import { answersHtml, chapterDetailsHtml, chaptersHtml, questionsHtml } from '../js/course/hubPage.js';
-import { P1_CHAPTERS, P1_QUESTIONS, chapterBySlug, chapterNeighbours, titleKicker } from '../js/course/p1Course.js';
+import { P1_CHAPTERS, P1_QUESTIONS, P2_CHAPTERS, P2_COURSE, P2_QUESTIONS, chapterBySlug, chapterNeighbours, courseOfChapter, titleKicker } from '../js/course/courses.js';
+
+/** Hotové kapitoly obou kurzů se svou složkou. */
+const READY = [...P1_CHAPTERS.map(c => ({ c, dir: 'p1' })), ...P2_CHAPTERS.map(c => ({ c, dir: 'p2' }))].filter(x => x.c.status === 'ready');
 import { renderTitleSlide, titleTopicsHtml, withNbsp } from '../js/course/chapter.js';
 
 test('rozcestník: hotové kapitoly jsou odkazy, ostatní jen tlumené', () => {
@@ -237,26 +240,34 @@ test('rozcestník: hotové kapitoly jsou odkazy, ostatní jen tlumené', () => {
     assert.match(html, /href="tlak\.html"/);
     assert.match(html, /href="stlacovani-plynu\.html"/);
     assert.match(html, /href="archimeduv-zakon\.html"/);
-    assert.match(html, /href="dalton\.html"/);
-    assert.match(html, /href="henry\.html"/);
-    assert.match(html, /href="videni\.html"/);
-    assert.match(html, /href="slyseni\.html"/);
-    assert.match(html, /href="teplo\.html"/);
+    assert.doesNotMatch(html, /dalton|henry|videni|slyseni|teplo/, 'kapitoly P★★ jsou v kurzu P2');
     assert.doesNotMatch(html, /připravujeme/);
     assert.equal((html.match(/is-planned/g) || []).length, P1_CHAPTERS.filter(c => c.status !== 'ready').length);
-    for (const c of P1_CHAPTERS) {
-        if (c.status === 'ready') assert.ok(existsSync(new URL(`p1/${c.slug}.html`, ROOT)), `chybí p1/${c.slug}.html`);
-    }
+    for (const { c, dir } of READY) assert.ok(existsSync(new URL(`${dir}/${c.slug}.html`, ROOT)), `chybí ${dir}/${c.slug}.html`);
+});
+
+test('rozcestník P2: hotové kapitoly jsou odkazy, plánované tlumené, otázky míří do P2', () => {
+    const html = chaptersHtml(P2_CHAPTERS);
+    for (const slug of ['dalton', 'henry', 'videni', 'slyseni', 'teplo']) assert.match(html, new RegExp(`href="${slug}\\.html"`), slug);
+    assert.equal((html.match(/is-planned/g) || []).length, 2, 'stavová rovnice a výpočty s plyny');
+    assert.match(html, /Stavová rovnice plynu/);
+    assert.match(html, /Výpočty s plyny/);
+    assert.deepEqual(P2_CHAPTERS.map(c => c.slug), ['stavova-rovnice', 'vypocty-s-plyny', 'dalton', 'henry', 'videni', 'slyseni', 'teplo']);
+    for (const c of P2_CHAPTERS) assert.equal(courseOfChapter(c.slug), P2_COURSE, c.slug);
+    for (const q of P2_QUESTIONS) for (const slug of q.answeredIn) assert.equal(courseOfChapter(slug), P2_COURSE, slug);
+    assert.equal((questionsHtml(P2_QUESTIONS).match(/<li>/g) || []).length, 3);
+    // Otázka P1 s odpovědí v P2 odkazuje do druhého kurzu a nese jeho úroveň.
+    assert.match(answersHtml(), /href="\.\.\/p2\/henry\.html"[^<]*>[^<]*<\/a> \(P★★\)/);
 });
 
 test('rozcestník: každá otázka slidu 6 míří na existující kapitolu', () => {
     for (const q of P1_QUESTIONS) for (const s of q.answeredIn) assert.ok(chapterBySlug(s), s);
-    assert.equal((questionsHtml().match(/<li>/g) || []).length, 6);
+    assert.equal((questionsHtml().match(/<li>/g) || []).length, 3);
     assert.deepEqual(chapterNeighbours('hustota'), { prev: null, next: chapterBySlug('tlak') });
     assert.deepEqual(chapterNeighbours('tlak'), { prev: chapterBySlug('hustota'), next: chapterBySlug('stlacovani-plynu') });
     assert.deepEqual(chapterNeighbours('stlacovani-plynu'), { prev: chapterBySlug('tlak'), next: chapterBySlug('archimeduv-zakon') });
-    assert.deepEqual(chapterNeighbours('archimeduv-zakon'), { prev: chapterBySlug('stlacovani-plynu'), next: chapterBySlug('dalton') });
-    assert.deepEqual(chapterNeighbours('dalton'), { prev: chapterBySlug('archimeduv-zakon'), next: chapterBySlug('henry') });
+    assert.deepEqual(chapterNeighbours('archimeduv-zakon'), { prev: chapterBySlug('stlacovani-plynu'), next: null }, 'z P1 se do P2 nepřechází');
+    assert.deepEqual(chapterNeighbours('dalton'), { prev: null, next: chapterBySlug('henry') });
     assert.deepEqual(chapterNeighbours('henry'), { prev: chapterBySlug('dalton'), next: chapterBySlug('videni') });
     assert.deepEqual(chapterNeighbours('videni'), { prev: chapterBySlug('henry'), next: chapterBySlug('slyseni') });
     assert.deepEqual(chapterNeighbours('slyseni'), { prev: chapterBySlug('videni'), next: chapterBySlug('teplo') });
@@ -269,14 +280,14 @@ test('rozcestník: slide 6 a 7 ukazují jen text slidu, zbytek je ve „Více“
     assert.equal((answersHtml().match(/Odpověď v kapitole/g) || []).length, P1_QUESTIONS.length);
     assert.doesNotMatch(answersHtml(), /Tlak \(připravujeme\)/);
     assert.match(answersHtml(), /href="tlak\.html"/);
-    assert.match(chapterDetailsHtml(), /Hustota: P★, slidy 8–9/);
+    assert.match(chapterDetailsHtml(), /Hustota a složení vzduchu: P★, slidy 8–9, 38/);
 });
 
 // --- šablona kapitoly: začíná rovnou prvním slidem --------------------------
 
-for (const c of P1_CHAPTERS.filter(ch => ch.status === 'ready')) {
+for (const { c, dir } of READY) {
     test(`kapitola ${c.slug}: titulní slide nese název kapitoly z dat kurzu a témata`, () => {
-        const doc = new JSDOM(readFileSync(new URL(`p1/${c.slug}.html`, ROOT), 'utf8')).window.document;
+        const doc = new JSDOM(readFileSync(new URL(`${dir}/${c.slug}.html`, ROOT), 'utf8')).window.document;
         const h1 = doc.querySelector('main .course-slide[data-slide-type="title"] > h1');
         assert.equal(h1.textContent.replace(/\s+/g, ' ').trim(), c.title);
         assert.ok(Array.isArray(c.topics) && c.topics.length >= 2 && c.topics.length <= 4, `${c.slug}: 2–4 témata`);
@@ -284,7 +295,7 @@ for (const c of P1_CHAPTERS.filter(ch => ch.status === 'ready')) {
     });
 
     test(`kapitola ${c.slug}: hned první je slide s jediným h1`, () => {
-        const html = readFileSync(new URL(`p1/${c.slug}.html`, ROOT), 'utf8');
+        const html = readFileSync(new URL(`${dir}/${c.slug}.html`, ROOT), 'utf8');
         const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
         assert.equal((main.match(/<h1[\s>]/g) || []).length, 1, 'jediné h1');
         assert.match(main, /^<main[^>]*>\s*(?:<!--.*?-->\s*)*<section id="[^"]+" class="course-section">\s*<div class="course-slide"[^>]*>\s*<h1>/,
@@ -292,7 +303,7 @@ for (const c of P1_CHAPTERS.filter(ch => ch.status === 'ready')) {
     });
 
     test(`kapitola ${c.slug}: úvod je na začátku prvního „Více“, mimo sdílený blok`, () => {
-        const html = readFileSync(new URL(`p1/${c.slug}.html`, ROOT), 'utf8');
+        const html = readFileSync(new URL(`${dir}/${c.slug}.html`, ROOT), 'utf8');
         const more = html.slice(html.indexOf('<details class="course-more">'));
         assert.match(more, /^<details class="course-more">\s*<summary>.*?<\/summary>\s*<div class="course-more-body">\s*<div class="course-chapter-intro">/s);
         if (more.includes('data-concept')) {
@@ -304,7 +315,7 @@ for (const c of P1_CHAPTERS.filter(ch => ch.status === 'ready')) {
 
 // --- pevná scéna: stejná šablona na rozcestníku i v kapitolách ---------------
 
-for (const page of ['p1/index.html', ...P1_CHAPTERS.filter(c => c.status === 'ready').map(c => `p1/${c.slug}.html`)]) {
+for (const page of ['p1/index.html', 'p2/index.html', ...READY.map(({ c, dir }) => `${dir}/${c.slug}.html`)]) {
     test(`${page}: bez lišty kurzu, každá zastávka je slide v sekci`, () => {
         const html = readFileSync(new URL(page, ROOT), 'utf8');
         const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
@@ -337,9 +348,9 @@ for (const page of ['p1/index.html', ...P1_CHAPTERS.filter(c => c.status === 're
 
 // --- model se otevírá z náhledu na svém slidu ---------------------------------
 
-for (const c of P1_CHAPTERS.filter(ch => ch.status === 'ready')) {
+for (const { c, dir } of READY) {
     test(`kapitola ${c.slug}: každý model je v překryvu a má náhled na slidu`, () => {
-        const html = readFileSync(new URL(`p1/${c.slug}.html`, ROOT), 'utf8');
+        const html = readFileSync(new URL(`${dir}/${c.slug}.html`, ROOT), 'utf8');
         const models = [...html.matchAll(/class="course-model course-slide[^"]*" id="([^"]+)"/g)].map(m => m[1]);
         // Kapitola bez modelu (Dalton, rozhodnutí 2) nesmí mít ani náhled, který by nic neotevřel.
         const thumbs = [...html.matchAll(/data-open-model="([^"]+)"/g)].map(m => m[1]);
@@ -353,7 +364,7 @@ for (const c of P1_CHAPTERS.filter(ch => ch.status === 'ready')) {
 
 test('Hustota: slide 9 má jedno „Více“ a v něm oba výklady i řešený příklad', () => {
     const html = readFileSync(new URL('p1/hustota.html', ROOT), 'utf8');
-    const section = html.slice(html.indexOf('<section id="teplota"'), html.indexOf('<section id="procvic"'));
+    const section = html.slice(html.indexOf('<section id="teplota"'), html.indexOf('<section id="slozeni"'));
     assert.equal((section.match(/<details class="course-more">/g) || []).length, 1);
     const more = section.slice(section.indexOf('<details class="course-more">'), section.indexOf('<dialog'));
     for (const part of ['data-concept="water-anomaly"', 'data-concept="lake-stratification"', 'id="priklad-lom"']) {
@@ -375,7 +386,7 @@ test('kurz P1 píše jednotku v hranatých závorkách, jako přednáška (style
     assert.match(html, /<th scope="col">Hustota \[kg\/m³\]<\/th>/);
     assert.match(html, /<var>ρ<\/var> = <var>m<\/var>\/<var>V<\/var> <span class="course-unit">\[kg\/m³\]<\/span>/);
     assert.doesNotMatch(html, /Jednotka hustoty/);
-    for (const file of ['p1/hustota.html', 'p1/index.html', 'p1/tlak.html', 'js/components/waterColumn/pressureLayer.js', 'js/course/tlakPage.js', 'p1/stlacovani-plynu.html', 'js/components/waterColumn/gasVolumeLayer.js', 'js/course/stlacovaniPage.js', 'js/course/boyleModel.js', 'js/components/DensityCurve.js', 'js/components/LakeCycle.js', 'js/components/WaterColumn.js', 'js/course/hustotaPage.js', 'p1/archimeduv-zakon.html', 'js/course/archimedesPage.js', 'js/course/buoyancyModel.js', 'js/components/waterColumn/buoyancyLayer.js', 'p1/dalton.html', 'js/course/daltonPage.js', 'js/course/gasParticles.js', 'p1/henry.html', 'js/course/henryPage.js', 'p1/videni.html', 'js/course/videniPage.js', 'p1/slyseni.html', 'js/course/slyseniPage.js', 'p1/teplo.html', 'js/course/teploPage.js']) {
+    for (const file of ['p1/hustota.html', 'p1/index.html', 'p1/tlak.html', 'js/components/waterColumn/pressureLayer.js', 'js/course/tlakPage.js', 'p1/stlacovani-plynu.html', 'js/components/waterColumn/gasVolumeLayer.js', 'js/course/stlacovaniPage.js', 'js/course/boyleModel.js', 'js/components/DensityCurve.js', 'js/components/LakeCycle.js', 'js/components/WaterColumn.js', 'js/course/hustotaPage.js', 'p1/archimeduv-zakon.html', 'js/course/archimedesPage.js', 'js/course/buoyancyModel.js', 'js/components/waterColumn/buoyancyLayer.js', 'p2/dalton.html', 'js/course/daltonPage.js', 'js/course/gasParticles.js', 'p2/henry.html', 'js/course/henryPage.js', 'p2/videni.html', 'js/course/videniPage.js', 'p2/slyseni.html', 'js/course/slyseniPage.js', 'p2/teplo.html', 'js/course/teploPage.js']) {
         const src = readFileSync(new URL(file, ROOT), 'utf8');
         assert.doesNotMatch(src, /(hustota|teplota|hloubka|Hustota)[^\n'"]{0,12} \/ (\(|m\b|°C|kg)/, file);
     }
@@ -385,9 +396,11 @@ test('kurz P1 píše jednotku v hranatých závorkách, jako přednáška (style
 
 // --- úvodní slidy 2 až 5: text přesně ze slidů -------------------------------
 
-test('rozcestník: slidy 2 až 5 mají text ze slidů a žádné „Více“', () => {
+test('rozcestníky: úvodní slidy mají text ze slidů a žádné „Více“ (osnova P★ v P1, osnova P★★ v P2)', () => {
     const dom = new JSDOM(readFileSync(new URL('p1/index.html', ROOT), 'utf8')).window.document;
-    const items = (id) => [...dom.querySelectorAll(`#${id} .course-core li`)]
+    const p2 = new JSDOM(readFileSync(new URL('p2/index.html', ROOT), 'utf8')).window.document;
+    assert.equal(dom.querySelector('#osnova-p2'), null, 'osnova P★★ je jen na rozcestníku P2');
+    const items = (id, d = id === 'osnova-p2' ? p2 : dom) => [...d.querySelectorAll(`#${id} .course-core li`)]
         .map(li => [...li.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim());
     const title = (id) => dom.querySelector(`#${id} h2`).textContent.trim();
     assert.equal(title('plan'), 'Fyzika – plán');
@@ -405,7 +418,7 @@ test('rozcestník: slidy 2 až 5 mají text ze slidů a žádné „Více“', (
         'Nebezpečí malých hloubek.',
         'Archimedův zákon, vyvážení potápěče, změny vyvážení během ponoru.',
     ]);
-    assert.equal(dom.querySelector('#osnova-p2 .course-quote-head').textContent.replace(/\s+/g, ' ').trim(), 'P★★: T1 Potápěčská fyzika (2 × 45 min)');
+    assert.equal(p2.querySelector('#osnova-p2 .course-quote-head').textContent.replace(/\s+/g, ' ').trim(), 'P★★: T1 Potápěčská fyzika (2 × 45 min)');
     assert.deepEqual(items('osnova-p2'), [
         'opakování Boyleův – Mariottův zákon, rozšíření na stavovou rovnici ideálního plynu, důsledky jednotlivých dějů (isotermický, isochorický, isobarický) na potápěčskou praxi (výpočty jednoduchých příkladů s využitím stavové rovnice ideálního plynu, přepouštění plynů)',
         'parciální tlak plynu (vysvětlení pojmu), výpočet parciálního tlaku',
@@ -423,9 +436,12 @@ test('rozcestník: slidy 2 až 5 mají text ze slidů a žádné „Více“', (
     assert.equal(title('literatura'), 'Fyzika – literatura');
     assert.deepEqual(items('literatura'), ['Fyzika (Jahns)',
         'Potápění s přístrojem (Vrbovský, Jahns, Štětina, Růžička, Nachtigal, Hrdina)', 'Deco for Divers (Powell)']);
-    for (const id of ['plan', 'osnova-p1', 'osnova-p2']) {
+    for (const id of ['plan', 'osnova-p1']) {
         assert.equal(dom.querySelector(`#${id} details`), null, `${id} bez „Více“`);
     }
+    assert.equal(p2.querySelector('#osnova-p2 details'), null, 'osnova-p2 bez „Více“');
+    assert.equal(p2.querySelector('#plan'), null, 'plán přednášek je jen v P1');
+    for (const id of ['literatura', 'proc', 'kapitoly']) assert.ok(p2.getElementById(id), `P2 #${id}`);
     // Literatura má ve „Více“ plné citace s anotací (Matej, 2026-11-17).
     const more = dom.querySelector('#literatura details.course-more').textContent;
     assert.match(more, /Jahns, Jan\.\s+\(2008\)\.\s+Fyzika\./);
@@ -450,7 +466,7 @@ test('typy slidů jsou zdokumentované a vzorník ukazuje každý z nich', () =>
 // --- T22: sousední slidy se stejným nadpisem mají stejnou velikost písma -------------
 
 test('T22: sousední slidy se stejným nadpisem (pokračování) mají stejné data-slide-fit', () => {
-    const pages = readdirSync(new URL('p1/', ROOT)).filter(f => f.endsWith('.html')).map(f => `p1/${f}`);
+    const pages = ['p1', 'p2'].flatMap(dir => readdirSync(new URL(`${dir}/`, ROOT)).filter(f => f.endsWith('.html')).map(f => `${dir}/${f}`));
     const mismatched = [];
     for (const page of pages) {
         const doc = new JSDOM(read(page)).window.document;
@@ -472,15 +488,19 @@ test('T22: sousední slidy se stejným nadpisem (pokračování) mají stejné d
 
 // --- titulní slide (T29, varianta B) -------------------------------------------
 
-test('titulní slide: „Kapitola N z 9“ a na kurzu počet kapitol a slidů, z dat kurzu', () => {
-    assert.equal(titleKicker('hustota'), 'Kapitola 1 z 9');
-    assert.equal(titleKicker('tlak'), 'Kapitola 2 z 9');
-    assert.equal(titleKicker('teplo'), 'Kapitola 9 z 9');
-    assert.equal(titleKicker(null), '9 kapitol · 81 slidů');
+test('titulní slide: „Kapitola N z M“ v kurzu kapitoly a na kurzu počet kapitol a slidů, z dat kurzu', () => {
+    assert.equal(titleKicker('hustota'), 'Kapitola 1 z 4');
+    assert.equal(titleKicker('tlak'), 'Kapitola 2 z 4');
+    assert.equal(titleKicker('archimeduv-zakon'), 'Kapitola 4 z 4');
+    assert.equal(titleKicker(null), '4 kapitoly · 46 slidů', 'rozcestník P1 (v Node bez adresy je kurz P1)');
+    // P2: kapitoly se počítají v kurzu P2, nehotové (stavová rovnice, výpočty) se do pořadí počítají, do slidů ne
+    assert.equal(titleKicker('dalton'), 'Kapitola 3 z 7');
+    assert.equal(titleKicker('teplo'), 'Kapitola 7 z 7');
+    assert.equal(titleKicker(null, P2_CHAPTERS, P2_COURSE.indexSlides), '7 kapitol · 39 slidů');
     assert.equal(titleKicker('neznama'), '');
     const few = [{ slug: 'a', status: 'ready', courseSlides: 1 }, { slug: 'b', status: 'planned' }];
-    assert.equal(titleKicker(null, few), '2 kapitoly · 8 slidů');
-    assert.equal(titleKicker(null, [{ slug: 'a', status: 'planned' }]), '1 kapitola · 7 slidů');
+    assert.equal(titleKicker(null, few), '2 kapitoly · 7 slidů');
+    assert.equal(titleKicker(null, [{ slug: 'a', status: 'planned' }]), '1 kapitola · 6 slidů');
     assert.equal(titleKicker('b', few), 'Kapitola 2 z 2');
 });
 
@@ -500,7 +520,7 @@ test('titulní slide: renderTitleSlide doplní řádek kapitoly a témata za nad
     renderTitleSlide(slide, 'tlak');
     assert.deepEqual([...slide.children].map(el => el.tagName + (el.className ? `.${el.className}` : '')),
         ['H1', 'P.course-slide-kicker', 'P.course-slide-topics']);
-    assert.equal(slide.querySelector('.course-slide-kicker').textContent, 'Kapitola 2 z 9');
+    assert.equal(slide.querySelector('.course-slide-kicker').textContent, 'Kapitola 2 z 4');
     assert.equal(slide.querySelector('.course-slide-topics').textContent,
         'jednotky · atmosférický a\u00a0hydrostatický tlak · celkový tlak · tlak v\u00a0plynu');
     const content = doc.querySelector('main .course-slide[data-slide-type="figure"]');
@@ -514,7 +534,7 @@ test('titulní slide kurzu: řádek s počty, podnadpis a autor bez „předná�
     const doc = new JSDOM(readFileSync(new URL('p1/index.html', ROOT), 'utf8')).window.document;
     const slide = doc.querySelector('main .course-slide[data-slide-type="title"]');
     renderTitleSlide(slide, null);
-    assert.equal(slide.querySelector('.course-slide-kicker').textContent, '9 kapitol · 81 slidů');
+    assert.equal(slide.querySelector('.course-slide-kicker').textContent, '4 kapitoly · 46 slidů');
     assert.equal(slide.querySelector('.course-slide-topics'), null);
     assert.equal(slide.querySelector('.course-slide-author').textContent, 'Matěj Hron');
     assert.equal(slide.querySelector('.course-slide-org').textContent, 'Svaz potápěčů České republiky');

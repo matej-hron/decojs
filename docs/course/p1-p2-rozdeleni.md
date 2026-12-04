@@ -1,4 +1,33 @@
-# Rozdělení kurzu fyziky na P1 a P2 – návrh
+# Rozdělení kurzu fyziky na P1 a P2
+
+## Rozhodnutí (Matěj, 2026-12-04)
+
+Návrh níže prošel otázku po otázce. Platí tato rozhodnutí, kde se od návrhu liší, mají přednost:
+
+1. **Dalton a Henry z P1 úplně ven.** Mechanismus dekompresní nemoci patří do přednášky o nehodách.
+2. **Vidění, Slyšení, Teplo** se přesouvají do P2 beze změny, doplnění z Jahnse přijde později.
+3. **Tělní dutiny a vyrovnávání tlaku** nechat na fyziologii, nová kapitola v P1 **nebude**.
+4. **Doplnění P1: jen složení vzduchu.** Slide 38 se přesunul do kapitoly Hustota („Hustota a složení vzduchu“).
+   Hustota vzduchu ani přetlak/podtlak se nepřidávají.
+5. **Slide „Tlak v plynu“ (`pV = nRT`) zůstává v P1** (kapitola Tlak).
+6. **Nové obsahy P2 (připravit postupně):** Stavová rovnice a děje, Výpočty s plyny, Dalton: MOD a EAD,
+   Henry: dynamika a přesycení.
+7. **Postup:** nejdřív struktura (jeden commit), pak nové kapitoly P2 jednu po druhé.
+
+### Stav po kroku 1 (struktura)
+
+- P1 (`p1/`): Hustota a složení vzduchu, Tlak, Stlačování plynů, Archimédův zákon. 4 kapitoly, 46 slidů.
+- P2 (`p2/`): Stavová rovnice plynu *(připravujeme)*, Výpočty s plyny *(připravujeme)*,
+  Parciální tlak a Daltonův zákon, Henry, Vidění, Slyšení, Teplo. 5 hotových kapitol, 39 slidů.
+- Rozcestník P2 (`p2/index.html`) má osnovu P★★ (slide 4), literaturu, otázky a obsah.
+- Data kurzů: `js/course/p1Course.js`, `js/course/p2Course.js`; společné funkce v `js/course/courses.js`,
+  kurz se pozná ze složky v adrese. Číslování slidů a přechody mezi kapitolami jsou v každém kurzu zvlášť.
+- Oba kurzy se šifrují stejným kódem (`P1_COURSE_CODE`). Použité materiály jsou společné v `p1/zdroje.html`.
+- Staré adresy `p1/dalton.html` apod. se nepřesměrovávají (šifrování potřebuje celou stránku, stub by neprošel).
+
+---
+
+## Původní návrh
 
 Podklady:
 - osnova výcviku SPČR (citovaná na slidech 3–4 v `p1/index.html`):

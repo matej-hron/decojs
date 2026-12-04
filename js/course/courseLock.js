@@ -1,5 +1,5 @@
 /**
- * Zámek kurzu na webu. Publikované `p1/*.html` obsahují jen šifrovaný obsah (šifruje
+ * Zámek kurzu na webu. Publikované `p1/*.html` a `p2/*.html` obsahují jen šifrovaný obsah (šifruje
  * `scripts/course-encrypt.mjs` při sestavení), kód kurzu je klíčem k šifře: kód ani jeho hash
  * se nikam neukládá, prohlížeč si po zadání pamatuje jen odvozený klíč.
  * Ze zdroje (`python3 -m http.server`) stránky běží čitelně a tenhle zámek se nespouští.
@@ -13,6 +13,7 @@ export const COURSE_ENCRYPTED = false;
 export const PBKDF2_ITERATIONS = 600000;
 /** Pevná sůl: redeploy nesmí studenty odhlásit. */
 const PBKDF2_SALT = 'aDiOwsTeYUe0NBlBa/iEtg==';
+/** Jeden klíč pro oba kurzy (P1 i P2); jméno zůstává kvůli už přihlášeným studentům. */
 const KEY_STORAGE = 'deco-theory-p1-course-key';
 
 /** @param {Uint8Array} bytes @returns {string} */

@@ -8,7 +8,7 @@
  * Zastávka = každý `.course-slide` kromě modelů (ty se otevírají z náhledu), včetně „Procvič si“. Každá
  * kapitola končí sekcí `#procvic`, proto krok zpět z další kapitoly vede obyčejnou kotvou
  * a slide je po načtení rovnou na místě. Pozici scény určuje `scroll-margin-top` v CSS.
- * Pořadí kapitol je z `js/course/p1Course.js`, nehotové se přeskakují. Tlačítka jsou v patičce
+ * Pořadí kapitol je z kurzu stránky (`js/course/courses.js`), nehotové se přeskakují, do druhého kurzu se nepřechází. Tlačítka jsou v patičce
  * každého slidu, vedle čísla slidu v kurzu z celkového počtu („12 / 74“, viz `courseSlideNumbering`).
  * Číslo slidu z přednášky (`data-slide-number`) zůstává skryté, slouží k dohledání.
  *
@@ -16,7 +16,7 @@
  * v hlavičce překryvu modelu (`modelOverlay.js`) a klávesa O (i z překryvu a celé obrazovky).
  */
 
-import { P1_CHAPTERS, courseSlideNumbering } from './p1Course.js';
+import { activeCourse, courseOfChapter, courseSlideNumbering } from './courses.js';
 
 /** Kotva poslední zastávky každé kapitoly (hlídá test). */
 const LAST_STOP_HASH = '#procvic';
@@ -58,7 +58,7 @@ export function stopAnchor(stop) {
  *   `slug` je kapitola, `null` rozcestník
  * @returns {{stop: number}|{href: string}|null} zastávka na téže stránce, jiná stránka, nebo nikam
  */
-export function nextTarget({ slug = null, index, count, dir, chapters = P1_CHAPTERS }) {
+export function nextTarget({ slug = null, index, count, dir, chapters = (courseOfChapter(slug) ?? activeCourse()).chapters }) {
     const to = index + dir;
     if (to >= 0 && to < count) return { stop: to };
 
@@ -164,13 +164,13 @@ export const TOC_LINK_HTML = `<a class="course-toc-link" href="${TOC_HREF}" aria
  * Patička slidu: vlevo „☰ Obsah“ a jméno přednášky, vpravo číslo slidu z celkového počtu („12 / 74“) a ‹ ›.
  * @param {number|null} number pořadí slidu v kurzu; `null` = bez čísla (stránka, která se nečísluje)
  * @param {number|null} total počet slidů kurzu
- * @param {{toc?: boolean}} [opts] `toc: false` na slidu Obsah samotném
+ * @param {{toc?: boolean, title?: string}} [opts] `toc: false` na slidu Obsah samotném; `title` jméno kurzu
  * @returns {string} HTML
  */
-export function slideFootHtml(number, total, { toc = true } = {}) {
+export function slideFootHtml(number, total, { toc = true, title = activeCourse().short } = {}) {
     const label = number ? ` aria-label="slide ${number} z ${total}"` : '';
     const text = number ? `${number} / ${total}` : '';
-    return `<span class="course-foot-left">${toc ? TOC_LINK_HTML : ''}<span class="course-foot-title">P1 – Fyzika</span></span>
+    return `<span class="course-foot-left">${toc ? TOC_LINK_HTML : ''}<span class="course-foot-title">${title}</span></span>
         <span class="course-foot-right">
             <span class="course-foot-number"${label}>${text}</span>
             <span class="course-slide-nav" role="group" aria-label="Přepínání slidů">
@@ -190,11 +190,12 @@ function goToToc(slug) {
 
 function renderFeet(slug) {
     const numbering = courseSlideNumbering(slug);
+    const title = (courseOfChapter(slug) ?? activeCourse()).short;
     collectStops(document).forEach((stop, i) => {
         const foot = document.createElement('div');
         foot.className = 'course-foot';
         const toc = !(slug === null && stopAnchor(stop) === TOC_ANCHOR);
-        foot.innerHTML = numbering ? slideFootHtml(numbering.first + i, numbering.total, { toc }) : slideFootHtml(null, null, { toc });
+        foot.innerHTML = numbering ? slideFootHtml(numbering.first + i, numbering.total, { toc, title }) : slideFootHtml(null, null, { toc, title });
         foot.querySelectorAll('[data-step]').forEach(btn => btn.addEventListener('click', () => {
             step(slug, Number(btn.dataset.step), stop);
         }));

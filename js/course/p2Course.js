@@ -1,0 +1,42 @@
+/**
+ * Kurz P2 – Fyzika (CMAS P★★, osnova T1): pořadí kapitol a motivační otázky. Jen data,
+ * pomocné funkce jsou v `js/course/courses.js`. Rozdělení P1/P2: `docs/course/p1-p2-rozdeleni.md`.
+ *
+ * Hotové kapitoly přešly z kurzu P1, nové („planned“) se píšou podle Jahnse (Fyzika pro potápěče, SPČR 2008).
+ * Kapitola se stavem 'ready' má stránku `p2/<slug>.html`; 'planned' je na rozcestníku jako „připravujeme“.
+ */
+
+/** Počet slidů rozcestníku `p2/index.html` (titulní slide až Obsah); čísluje se od nich. */
+export const P2_INDEX_SLIDES = 5;
+
+/** @type {import('./p1Course.js').Chapter[]} */
+export const P2_CHAPTERS = [
+    { slug: 'stavova-rovnice', title: 'Stavová rovnice plynu', slides: 'nové', level: 'P★★', status: 'planned' },
+    { slug: 'vypocty-s-plyny', title: 'Výpočty s plyny', slides: 'nové', level: 'P★★', status: 'planned' },
+    { slug: 'dalton', title: 'Parciální tlak a Daltonův zákon', slides: '39–41', level: 'P★★', status: 'ready', courseSlides: 6,
+        topics: ['Daltonův zákon', 'parciální tlak', 'meze dýchaných plynů'] },
+    { slug: 'henry', title: 'Rozpouštění plynů v kapalinách', slides: '42–47', level: 'P★★', status: 'ready', courseSlides: 8,
+        topics: ['Henryho zákon', 'sycení tkání', 'bubliny při výstupu'] },
+    { slug: 'videni', title: 'Vidění pod vodou', slides: '48–54', level: 'P★★', status: 'ready', courseSlides: 9,
+        topics: ['barvy pod vodou', 'Snellovo okno', 'lom světla', 'vidění bez masky'] },
+    { slug: 'slyseni', title: 'Slyšení pod vodou', slides: '55–56', level: 'P★★', status: 'ready', courseSlides: 3,
+        topics: ['rychlost zvuku ve vodě', 'odkud zvuk přichází'] },
+    { slug: 'teplo', title: 'Přenos tepla', slides: '57–60', level: 'P★★', status: 'ready', courseSlides: 8,
+        topics: ['vedení, proudění a záření', 'neoprenový oblek', 'oblek v hloubce'] },
+];
+
+/**
+ * Otázky ze slidu „Fyzika – proč“ přednášky, na které odpovídá až P2.
+ * @type {{question: string, answeredIn: string[]}[]}
+ */
+export const P2_QUESTIONS = [
+    { question: 'Jak hluboko můžu?', answeredIn: ['dalton'] },
+    { question: 'Co mám dělat, když chci hloub?', answeredIn: ['dalton'] },
+    { question: 'Jak dlouho tam můžu být?', answeredIn: ['henry'] },
+];
+
+/** Kurz P2 pro `js/course/courses.js`. */
+export const P2_COURSE = {
+    id: 'p2', title: 'Kurz P2 – Fyzika', short: 'P2 – Fyzika', level: 'P★★',
+    chapters: P2_CHAPTERS, questions: P2_QUESTIONS, indexSlides: P2_INDEX_SLIDES,
+};
