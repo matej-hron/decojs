@@ -94,6 +94,11 @@ When looking into decompression theory concepts, follow these primary sources:
    - Hearing underwater (Slyšení) - sound speed 1500 m/s vs 330 m/s in air
    - Heat transfer (Přenos tepla) - water conducts heat 25x better than air
 
+4. **"Fyzika pro potápěče" by Jan Jahns (SPČR 2008)** (private, not in this repo):
+   Full Markdown transcription with page markers lives in the private repo
+   `matej-hron/cmas-elearning`, folder `zdroje/jahns-fyzika-pro-potapece/`
+   (start at `text/00-obsah.md`). Copyrighted - never copy its text into this public repo.
+
 ## Notation
 
 Physical quantities follow ČSN EN ISO 80000-1 and Czech typographic convention:
