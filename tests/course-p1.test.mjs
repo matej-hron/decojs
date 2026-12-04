@@ -248,10 +248,8 @@ test('rozcestník: hotové kapitoly jsou odkazy, ostatní jen tlumené', () => {
 
 test('rozcestník P2: hotové kapitoly jsou odkazy, plánované tlumené, otázky míří do P2', () => {
     const html = chaptersHtml(P2_CHAPTERS);
-    for (const slug of ['stavova-rovnice', 'dalton', 'henry', 'videni', 'slyseni', 'teplo']) assert.match(html, new RegExp(`href="${slug}\\.html"`), slug);
-    assert.equal((html.match(/is-planned/g) || []).length, 1, 'výpočty s plyny');
-    assert.match(html, /href="stavova-rovnice\.html"/);
-    assert.match(html, /<li class="is-planned">Výpočty s plyny<\/li>/);
+    for (const slug of ['stavova-rovnice', 'vypocty-s-plyny', 'dalton', 'henry', 'videni', 'slyseni', 'teplo']) assert.match(html, new RegExp(`href="${slug}\\.html"`), slug);
+    assert.doesNotMatch(html, /is-planned/, 'všechny kapitoly P2 jsou hotové');
     assert.deepEqual(P2_CHAPTERS.map(c => c.slug), ['stavova-rovnice', 'vypocty-s-plyny', 'dalton', 'henry', 'videni', 'slyseni', 'teplo']);
     for (const c of P2_CHAPTERS) assert.equal(courseOfChapter(c.slug), P2_COURSE, c.slug);
     for (const q of P2_QUESTIONS) for (const slug of q.answeredIn) assert.equal(courseOfChapter(slug), P2_COURSE, slug);
@@ -267,7 +265,7 @@ test('rozcestník: každá otázka slidu 6 míří na existující kapitolu', ()
     assert.deepEqual(chapterNeighbours('tlak'), { prev: chapterBySlug('hustota'), next: chapterBySlug('stlacovani-plynu') });
     assert.deepEqual(chapterNeighbours('stlacovani-plynu'), { prev: chapterBySlug('tlak'), next: chapterBySlug('archimeduv-zakon') });
     assert.deepEqual(chapterNeighbours('archimeduv-zakon'), { prev: chapterBySlug('stlacovani-plynu'), next: null }, 'z P1 se do P2 nepřechází');
-    assert.deepEqual(chapterNeighbours('dalton'), { prev: chapterBySlug('stavova-rovnice'), next: chapterBySlug('henry') });
+    assert.deepEqual(chapterNeighbours('dalton'), { prev: chapterBySlug('vypocty-s-plyny'), next: chapterBySlug('henry') });
     assert.deepEqual(chapterNeighbours('henry'), { prev: chapterBySlug('dalton'), next: chapterBySlug('videni') });
     assert.deepEqual(chapterNeighbours('videni'), { prev: chapterBySlug('henry'), next: chapterBySlug('slyseni') });
     assert.deepEqual(chapterNeighbours('slyseni'), { prev: chapterBySlug('videni'), next: chapterBySlug('teplo') });
@@ -493,10 +491,10 @@ test('titulní slide: „Kapitola N z M“ v kurzu kapitoly a na kurzu počet ka
     assert.equal(titleKicker('tlak'), 'Kapitola 2 z 4');
     assert.equal(titleKicker('archimeduv-zakon'), 'Kapitola 4 z 4');
     assert.equal(titleKicker(null), '4 kapitoly · 46 slidů', 'rozcestník P1 (v Node bez adresy je kurz P1)');
-    // P2: kapitoly se počítají v kurzu P2, nehotová (výpočty s plyny) se do pořadí počítá, do slidů ne
+    // P2: kapitoly se počítají v kurzu P2
     assert.equal(titleKicker('dalton'), 'Kapitola 3 z 7');
     assert.equal(titleKicker('teplo'), 'Kapitola 7 z 7');
-    assert.equal(titleKicker(null, P2_CHAPTERS, P2_COURSE.indexSlides), '7 kapitol · 48 slidů');
+    assert.equal(titleKicker(null, P2_CHAPTERS, P2_COURSE.indexSlides), '7 kapitol · 55 slidů');
     assert.equal(titleKicker('neznama'), '');
     const few = [{ slug: 'a', status: 'ready', courseSlides: 1 }, { slug: 'b', status: 'planned' }];
     assert.equal(titleKicker(null, few), '2 kapitoly · 7 slidů');

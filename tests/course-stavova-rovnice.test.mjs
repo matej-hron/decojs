@@ -16,13 +16,13 @@ const section = (id) => doc.getElementById(id);
 const text = (el) => el.textContent.replace(/\s+/g, ' ').trim();
 const K = (t) => t + 273;
 
-test('Stavová rovnice: první hotová kapitola P2, před Daltonem', () => {
+test('Stavová rovnice: první kapitola P2, před Výpočty s plyny', () => {
     const c = chapterBySlug('stavova-rovnice');
     assert.equal(c.status, 'ready');
     assert.equal(courseOfChapter('stavova-rovnice').id, 'p2');
     assert.equal(doc.body.dataset.courseChapter, 'stavova-rovnice');
     assert.equal(chapterNeighbours('stavova-rovnice').prev, null);
-    assert.equal(chapterNeighbours('dalton').prev?.slug, 'stavova-rovnice');
+    assert.equal(chapterNeighbours('stavova-rovnice').next?.slug, 'vypocty-s-plyny');
     assert.equal(slides.length, c.courseSlides);
 });
 

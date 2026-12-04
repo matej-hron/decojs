@@ -13,7 +13,8 @@ export const P2_INDEX_SLIDES = 5;
 export const P2_CHAPTERS = [
     { slug: 'stavova-rovnice', title: 'Stavová rovnice plynu', slides: 'nové', level: 'P★★', status: 'ready', courseSlides: 9,
         topics: ['teplota v kelvinech', 'stavová rovnice', 'lahev na slunci', 'zamrzání automatiky'] },
-    { slug: 'vypocty-s-plyny', title: 'Výpočty s plyny', slides: 'nové', level: 'P★★', status: 'planned' },
+    { slug: 'vypocty-s-plyny', title: 'Výpočty s plyny', slides: 'nové', level: 'P★★', status: 'ready', courseSlides: 7,
+        topics: ['přepouštění mezi lahvemi', 'plnění z kaskády', 'vzduch na výstup'] },
     { slug: 'dalton', title: 'Parciální tlak a Daltonův zákon', slides: '39–41', level: 'P★★', status: 'ready', courseSlides: 6,
         topics: ['Daltonův zákon', 'parciální tlak', 'meze dýchaných plynů'] },
     { slug: 'henry', title: 'Rozpouštění plynů v kapalinách', slides: '42–47', level: 'P★★', status: 'ready', courseSlides: 8,
