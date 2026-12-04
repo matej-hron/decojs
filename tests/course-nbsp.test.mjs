@@ -9,7 +9,7 @@ import { JSDOM } from 'jsdom';
 
 const ROOT = new URL('../', import.meta.url);
 const pages = (dir) => readdirSync(new URL(dir, ROOT)).filter((f) => f.endsWith('.html')).map((f) => dir + f);
-const PAGES = [...pages('p1/'), ...pages('concepts/cs/')];
+const PAGES = [...pages('p1/'), ...pages('p2/'), ...pages('concepts/cs/')];
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'VAR']);
 const NBSP = ' ';
@@ -37,7 +37,7 @@ function offenders(rel) {
     return found;
 }
 
-test('za jednopísmennou předložkou a spojkou je v textu nedělitelná mezera (p1/ a concepts/cs/)', () => {
+test('za jednopísmennou předložkou a spojkou je v textu nedělitelná mezera (p1/, p2/ a concepts/cs/)', () => {
     assert.ok(PAGES.length >= 19, 'stránky kurzu i české pojmy');
     const bad = PAGES.flatMap(offenders);
     assert.deepEqual(bad, []);

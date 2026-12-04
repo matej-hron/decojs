@@ -30,14 +30,14 @@ const maxDepth = (limit, fraction) => {
     return { p, exact: (p - 1) * 10, floor: h };
 };
 
-test('Dalton: kapitola je hotová v P2, slidy 39–41, před Henrym', () => {
+test('Dalton: kapitola je hotová v P2, slidy 39–41, za Stavovou rovnicí, před Henrym', () => {
     const c = chapterBySlug('dalton');
     assert.equal(c.status, 'ready');
     assert.equal(c.slides, '39–41');
     assert.equal(courseOfChapter('dalton').id, 'p2');
     assert.equal(doc.body.dataset.courseChapter, 'dalton');
     assert.equal(chapterNeighbours('archimeduv-zakon').next, null, 'z P1 se do P2 nepřechází');
-    assert.equal(chapterNeighbours('dalton').prev, null, 'první hotová kapitola P2');
+    assert.equal(chapterNeighbours('dalton').prev?.slug, 'stavova-rovnice');
     assert.equal(chapterNeighbours('dalton').next?.slug, 'henry');
     const answered = (q) => P2_QUESTIONS.find(x => x.question === q).answeredIn;
     assert.ok(answered('Jak hluboko můžu?').includes('dalton'));

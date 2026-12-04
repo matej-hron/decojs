@@ -118,14 +118,17 @@ export function stepParticles(particles, box, radius, dt = 1) {
 /**
  * Spustí animaci v prvku `<g data-gas-particles>` uvnitř SVG.
  * @param {SVGGElement} group
- * @param {Partial<typeof PARTICLE_DEFAULTS> & {box?: Box}} [options] jinak z `data-box` a `data-oxygen-every`
+ * @param {Partial<typeof PARTICLE_DEFAULTS> & {box?: Box}} [options] jinak z `data-box`, `data-oxygen-every`,
+ *   `data-speed` a `data-count`
  * @returns {{stop: () => void, particles: Particle[]}}
  */
 export function mountGasParticles(group, options = {}) {
     const [bx, by, bw, bh] = (group.dataset.box ?? '0 0 600 420').split(/\s+/).map(Number);
     const box = options.box ?? { x: bx, y: by, width: bw, height: bh };
     const oxygenEvery = options.oxygenEvery ?? Number(group.dataset.oxygenEvery ?? 0);
-    const opts = { ...PARTICLE_DEFAULTS, ...options, oxygenEvery };
+    // Nepovinné `data-speed` (teplejší plyn = rychlejší částice) a `data-count` (menší nádoba).
+    const fromData = Object.fromEntries(['speed', 'count'].filter(k => group.dataset[k]).map(k => [k, Number(group.dataset[k])]));
+    const opts = { ...PARTICLE_DEFAULTS, ...fromData, ...options, oxygenEvery };
     const particles = createParticles(box, opts);
     const doc = group.ownerDocument;
     const circles = particles.map((p) => {

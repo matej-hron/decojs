@@ -35,7 +35,7 @@ export function chaptersHtml(chapters = activeCourse().chapters) {
 
 /** „Více“ pod slidem 7: úroveň a slidy každé kapitoly. */
 export function chapterDetailsHtml(chapters = activeCourse().chapters) {
-    return chapters.map(c => `<li>${c.title}: ${c.level}, slidy ${c.slides}</li>`).join('');
+    return chapters.map(c => `<li>${c.title}: ${c.level}, ${c.slides === 'nové' ? 'nová kapitola, v přednášce zatím není' : `slidy ${c.slides}`}</li>`).join('');
 }
 
 /** Slide 6: jen otázky. */

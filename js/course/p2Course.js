@@ -11,7 +11,8 @@ export const P2_INDEX_SLIDES = 5;
 
 /** @type {import('./p1Course.js').Chapter[]} */
 export const P2_CHAPTERS = [
-    { slug: 'stavova-rovnice', title: 'Stavová rovnice plynu', slides: 'nové', level: 'P★★', status: 'planned' },
+    { slug: 'stavova-rovnice', title: 'Stavová rovnice plynu', slides: 'nové', level: 'P★★', status: 'ready', courseSlides: 9,
+        topics: ['teplota v kelvinech', 'stavová rovnice', 'lahev na slunci', 'zamrzání automatiky'] },
     { slug: 'vypocty-s-plyny', title: 'Výpočty s plyny', slides: 'nové', level: 'P★★', status: 'planned' },
     { slug: 'dalton', title: 'Parciální tlak a Daltonův zákon', slides: '39–41', level: 'P★★', status: 'ready', courseSlides: 6,
         topics: ['Daltonův zákon', 'parciální tlak', 'meze dýchaných plynů'] },
