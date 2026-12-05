@@ -117,6 +117,67 @@
             </details>
         </section>
 
+        <!-- Nový slide (J kap. 7, s. 56–58, obr. 31–32): pokus s pístem nad vodou, model js/components/PistonDissolution.js. -->
+        <section id="pist" class="course-section">
+            <div class="course-slide" data-slide-type="models" data-slide-fit="compact">
+                <h2>Pokus: píst nad vodou</h2>
+                <div class="course-core">
+                    <div class="course-row">
+                        <ul>
+                            <li>Zatížíme píst: plyn se hned stlačí. Pak píst <span class="course-highlight">ještě pomalu klesá</span>,
+                                plyn se rozpouští ve vodě.</li>
+                            <li>Odlehčíme pomalu: plyn se z&nbsp;vody vrací nenápadně.</li>
+                            <li>Odlehčíme najednou: <span class="course-highlight">voda zašumí bublinkami.</span></li>
+                        </ul>
+                        <button type="button" class="course-thumb" data-open-model="model-pist" aria-label="Otevřít model: píst nad vodou">
+                            <span class="course-thumb-plot" id="nahled-pist"></span>
+                            <span class="course-thumb-hint">Otevřít model</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <details class="course-more">
+                <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
+                <div class="course-more-body">
+                    <p>Pokus je myšlenkový, podle J.&nbsp;Jahnse (<em>Fyzika pro potápěče</em>, s.&nbsp;56–58): ve válci je voda a&nbsp;nad ní
+                        dusík pod lehkým pístem. Když na píst položíme závaží, které zdvojnásobí tlak, plyn se podle Boyle-Mariottova zákona
+                        hned stlačí na polovinu. Píst se ale nezastaví, pomalu klesá dál: část plynu se rozpouští ve vodě a&nbsp;zpod pístu mizí.
+                        Zastaví se, až je voda plynem nasycená. Dvojnásobný tlak, dvojnásobek rozpuštěného plynu (Henry).</p>
+                    <p>S&nbsp;olejem místo vody by píst klesl asi 5× víc, ale trvalo by to mnohem déle. Tak se chová tuková tkáň: pojme hodně
+                        dusíku, ale sytí se pomalu (viz <a href="#rozpustnost">Rozpouštění plynu v&nbsp;kapalině</a>).</p>
+                    <p>Při pomalém odlehčení plyn z&nbsp;vody odchází nenápadně. Při rychlém je voda chvíli přesycená a&nbsp;plyn z&nbsp;ní uniká
+                        bublinkami, jako ze sodovky po otevření. To je výstup potápěče: pomalý výstup a&nbsp;zastávky dají dusíku čas odejít
+                        bez bublin (viz <a href="#presyceni">Přesycení</a>).</p>
+                    <p>Model je zjednodušený: rozpustnost je mnohokrát zvětšená a&nbsp;poločas zkrácený na 3&nbsp;sekundy, aby byl pohyb pístu
+                        vidět. Bubliny vzniknou, když je voda přesycená víc než 1,4×.</p>
+                </div>
+            </details>
+            <dialog class="course-sim" aria-labelledby="titulek-pist">
+                <div class="course-model course-slide chart-container" id="model-pist">
+                    <div class="chart-header">
+                        <h3 id="titulek-pist">Model: píst nad vodou</h3>
+                        <div class="course-sim-actions">
+                            <button type="button" class="btn btn-small btn-icon" data-fullscreen-for="model-pist" title="Celá obrazovka">
+                                <span class="fullscreen-icon">⛶</span>
+                                <span class="fullscreen-text">Celá obrazovka</span>
+                            </button>
+                            <button type="button" class="btn btn-small btn-icon course-sim-close" title="Zavřít model" aria-label="Zavřít model">✕</button>
+                        </div>
+                    </div>
+                    <div class="course-model-controls">
+                        <button type="button" class="btn course-step-btn" data-pist="zatizit" autofocus>zatížit na 2&nbsp;bar</button>
+                        <button type="button" class="btn course-step-btn" data-pist="pomalu">odlehčit pomalu</button>
+                        <button type="button" class="btn course-step-btn" data-pist="najednou">odlehčit najednou</button>
+                        <button type="button" class="btn course-step-btn" data-pist="znovu">znovu</button>
+                        <p class="course-readout" data-pist-readout aria-live="polite"></p>
+                    </div>
+                    <div class="course-plot course-figure" data-pist-plot></div>
+                    <p class="course-simplification">Tečky jsou částice plynu, nad vodou volné, ve vodě rozpuštěné. Rozpustnost je zvětšená
+                        a&nbsp;poločas zkrácený na 3&nbsp;s, aby byl pohyb pístu vidět (J s.&nbsp;56–58).</p>
+                </div>
+            </dialog>
+        </section>
+
         <!-- Slide 43: zavřená lahev, sycení -->
         <section id="lahev" class="course-section">
             <div class="course-slide" data-slide-number="43" data-slide-type="figure" data-slide-fit="compact">
@@ -459,6 +520,9 @@
                         o&nbsp;1&nbsp;%: v&nbsp;testu vyjde po prvním poločase ve 30&nbsp;m 195&nbsp;kPa, tady 1,98&nbsp;bar (198&nbsp;kPa).</p>
                     <p>Skutečné výpočty dekomprese navíc odečítají vodní páru v&nbsp;plicích a&nbsp;počítají s&nbsp;mnoha tkáněmi naráz. To dělá
                         počítač, ne potápěč. Vyzkoušej si to v&nbsp;<a href="../sandbox/tissue-saturation.html">simulátoru sycení tkání</a>.</p>
+                    <p>Odkud se poločasy berou: rychlost sycení je úměrná rozdílu, který tkáni ještě zbývá. Z&nbsp;toho vyjde exponenciální
+                        křivka, Haldaneova rovnice. Krok za krokem ji ukazuje <a href="../sandbox/haldane.html">Pískoviště: Haldaneova rovnice</a>,
+                        sycení při sestupu a&nbsp;výstupu <a href="../sandbox/schreiner.html">Schreinerova rovnice</a> (J s.&nbsp;59–61).</p>
                 </div>
             </details>
         </section>
@@ -488,7 +552,8 @@
                         než kolik je okolní tlak, a&nbsp;dusík z&nbsp;tkání odchází snáz (kyslíkové okénko).</p>
                     <p>Historie: J.&nbsp;S.&nbsp;Haldane v&nbsp;roce 1908 zjistil, že nasycený potápěč bez potíží vystoupí z&nbsp;hloubky, kde je tlak
                         dvakrát větší než na hladině. Dnešní modely (Bühlmann) mají pro každou tkáň vlastní mez, tzv. <a href="../m-values.html">M-hodnotu</a>:
-                        rychlé tkáně snesou přesycení větší, pomalé menší.</p>
+                        rychlé tkáně snesou přesycení větší, pomalé menší. Vyzkoušej si je v&nbsp;<a href="../sandbox/m-values.html">Pískovišti:
+                        M-hodnoty</a>, jak bublina roste při výstupu, ukazuje <a href="../sandbox/bubble-mechanics.html">Pískoviště: mechanika bublin</a>.</p>
                     <p>Riziko bublin roste i&nbsp;s&nbsp;tím, co přesycení zvětšuje nebo zpomaluje vysycování: rychlý výstup, opakované ponory,
                         námaha po ponoru, chlad, dehydratace, let letadlem nebo cesta do hor po ponoru (okolní tlak klesne pod 1&nbsp;bar).</p>
                 </div>

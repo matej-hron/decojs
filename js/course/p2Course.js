@@ -17,7 +17,7 @@ export const P2_CHAPTERS = [
         topics: ['přepouštění mezi lahvemi', 'plnění z kaskády', 'vzduch na výstup'] },
     { slug: 'dalton', title: 'Parciální tlak a Daltonův zákon', slides: '39–41 a nové', level: 'P★★', status: 'ready', courseSlides: 8,
         topics: ['Daltonův zákon', 'parciální tlak', 'meze dýchaných plynů', 'nitrox: MOD a EAD'] },
-    { slug: 'henry', title: 'Rozpouštění plynů v kapalinách', slides: '42–47 a nové', level: 'P★★', status: 'ready', courseSlides: 11,
+    { slug: 'henry', title: 'Rozpouštění plynů v kapalinách', slides: '42–47 a nové', level: 'P★★', status: 'ready', courseSlides: 12,
         topics: ['Henryho zákon', 'sycení tkání', 'bubliny při výstupu'] },
     { slug: 'videni', title: 'Vidění pod vodou', slides: '48–54', level: 'P★★', status: 'ready', courseSlides: 9,
         topics: ['barvy pod vodou', 'Snellovo okno', 'lom světla', 'vidění bez masky'] },
