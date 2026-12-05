@@ -7,10 +7,22 @@ import {
     slideKeyDirection, stopAnchor,
 } from '../js/course/slideNav.js';
 import { addTocLink } from '../js/course/modelOverlay.js';
-import { P1_CHAPTERS, P1_INDEX_SLIDES, courseSlideNumbering } from '../js/course/p1Course.js';
+import { P1_CHAPTERS, P1_INDEX_SLIDES, P2_CHAPTERS, P2_INDEX_SLIDES, courseSlideNumbering } from '../js/course/courses.js';
 
 const ROOT = new URL('../', import.meta.url);
-const COURSE_PAGES = ['p1/index.html', ...P1_CHAPTERS.filter(c => c.status === 'ready').map(c => `p1/${c.slug}.html`)];
+const readyPages = (dir, chapters) => chapters.filter(c => c.status === 'ready').map(c => [`${dir}/${c.slug}.html`, c.slug]);
+/** [stránka, slug] kurzu P1 a P2 v pořadí kurzu, rozcestník první. */
+const P1_PAGES = [['p1/index.html', null], ...readyPages('p1', P1_CHAPTERS)];
+const P2_PAGES = [['p2/index.html', null], ...readyPages('p2', P2_CHAPTERS)];
+const COURSE_PAGES = [...P1_PAGES, ...P2_PAGES].map(([page]) => page);
+/** Spustí `fn` jako na stránce v `path` (kurz se pozná z adresy). */
+const atPath = (path, fn) => {
+    const saved = Object.getOwnPropertyDescriptor(globalThis, 'location');
+    Object.defineProperty(globalThis, 'location', { value: { pathname: `/${path}` }, configurable: true, writable: true });
+    try { return fn(); } finally {
+        if (saved) Object.defineProperty(globalThis, 'location', saved); else delete globalThis.location;
+    }
+};
 const pageDom = (path) => new JSDOM(readFileSync(new URL(path, ROOT), 'utf8')).window.document;
 
 const ready = (slug) => ({ slug, status: 'ready' });
@@ -59,15 +71,22 @@ describe('nextTarget: přes hranice stránek', () => {
 
     it('výchozí pořadí bere ze skutečného kurzu', () => {
         assert.deepEqual(nextTarget({ slug: null, index: 2, count: 3, dir: 1 }), { href: 'hustota.html' });
-        // Hustota → Tlak → Stlačování plynů → Archimédův zákon → Dalton → Henry → Vidění a zpět; za Viděním zatím rozcestník.
+        // P1: Hustota → Tlak → Stlačování plynů → Archimédův zákon a zpět; za Archimédem rozcestník P1 (do P2 se nepřechází).
         assert.deepEqual(nextTarget({ slug: 'hustota', index: 5, count: 6, dir: 1 }), { href: 'tlak.html' });
         assert.deepEqual(nextTarget({ slug: 'tlak', index: 0, count: 14, dir: -1 }), { href: 'hustota.html#procvic' });
         assert.deepEqual(nextTarget({ slug: 'tlak', index: 13, count: 14, dir: 1 }), { href: 'stlacovani-plynu.html' });
         assert.deepEqual(nextTarget({ slug: 'stlacovani-plynu', index: 0, count: 10, dir: -1 }), { href: 'tlak.html#procvic' });
         assert.deepEqual(nextTarget({ slug: 'stlacovani-plynu', index: 9, count: 10, dir: 1 }), { href: 'archimeduv-zakon.html' });
         assert.deepEqual(nextTarget({ slug: 'archimeduv-zakon', index: 0, count: 9, dir: -1 }), { href: 'stlacovani-plynu.html#procvic' });
-        assert.deepEqual(nextTarget({ slug: 'archimeduv-zakon', index: 8, count: 9, dir: 1 }), { href: 'dalton.html' });
-        assert.deepEqual(nextTarget({ slug: 'dalton', index: 0, count: 6, dir: -1 }), { href: 'archimeduv-zakon.html#procvic' });
+        assert.deepEqual(nextTarget({ slug: 'archimeduv-zakon', index: 8, count: 9, dir: 1 }), { href: 'index.html#kapitoly' });
+        // P2: Stavová rovnice je první hotová kapitola, krok zpět z ní vede na Obsah rozcestníku P2.
+        assert.deepEqual(nextTarget({ slug: 'stavova-rovnice', index: 0, count: 9, dir: -1 }), { href: 'index.html#kapitoly' });
+        assert.deepEqual(nextTarget({ slug: 'stavova-rovnice', index: 8, count: 9, dir: 1 }), { href: 'vypocty-s-plyny.html' });
+        assert.deepEqual(nextTarget({ slug: 'vypocty-s-plyny', index: 6, count: 7, dir: 1 }), { href: 'dalton.html' });
+        assert.deepEqual(nextTarget({ slug: 'dalton', index: 0, count: 6, dir: -1 }), { href: 'vypocty-s-plyny.html#procvic' });
+        assert.deepEqual(nextTarget({ slug: 'dalton', index: 5, count: 6, dir: 1 }), { href: 'henry.html' });
+        assert.deepEqual(nextTarget({ slug: 'henry', index: 0, count: 8, dir: -1 }), { href: 'dalton.html#procvic' });
+        assert.deepEqual(nextTarget({ slug: 'teplo', index: 7, count: 8, dir: 1 }), { href: 'index.html#kapitoly' });
         assert.deepEqual(nextTarget({ slug: 'dalton', index: 5, count: 6, dir: 1 }), { href: 'henry.html' });
         assert.deepEqual(nextTarget({ slug: 'henry', index: 0, count: 8, dir: -1 }), { href: 'dalton.html#procvic' });
         assert.deepEqual(nextTarget({ slug: 'henry', index: 7, count: 8, dir: 1 }), { href: 'videni.html' });
@@ -160,17 +179,17 @@ describe('slideKeyDirection: kdy klávesy patří slidům', () => {
 describe('zastávky na skutečných stránkách', () => {
     it('kapitola: titulní slide, pak jeden slide přednášky je jedna zastávka, modely zastávky nejsou', () => {
         const anchors = collectStops(pageDom('p1/hustota.html')).map(stopAnchor);
-        assert.deepEqual(anchors, ['hustota', 'definice', 'teplota', 'procvic']);
+        assert.deepEqual(anchors, ['hustota', 'definice', 'teplota', 'slozeni', 'procvic']);
     });
 
-    it('rozcestník: titulní slide, slidy 2 až 5, otázky, Obsah, v pořadí přednášky', () => {
-        const anchors = collectStops(pageDom('p1/index.html')).map(stopAnchor);
-        assert.deepEqual(anchors, ['', 'plan', 'osnova-p1', 'osnova-p2', 'literatura', 'proc', 'kapitoly']);
+    it('rozcestník: titulní slide, úvodní slidy, otázky, Obsah, v pořadí přednášky', () => {
+        assert.deepEqual(collectStops(pageDom('p1/index.html')).map(stopAnchor), ['', 'plan', 'osnova-p1', 'literatura', 'proc', 'kapitoly']);
+        assert.deepEqual(collectStops(pageDom('p2/index.html')).map(stopAnchor), ['', 'osnova-p2', 'literatura', 'proc', 'kapitoly']);
     });
 
     it('každá hotová kapitola končí zastávkou „Procvič si“', () => {
-        for (const c of P1_CHAPTERS.filter(ch => ch.status === 'ready')) {
-            assert.equal(stopAnchor(collectStops(pageDom(`p1/${c.slug}.html`)).at(-1)), 'procvic', c.slug);
+        for (const [page] of [...P1_PAGES, ...P2_PAGES].filter(([, slug]) => slug)) {
+            assert.equal(stopAnchor(collectStops(pageDom(page)).at(-1)), 'procvic', page);
         }
     });
 
@@ -221,8 +240,9 @@ describe('patička slidu', () => {
 
     it('číslo z přednášky zůstává skryté v data-slide-number (dohledání v PowerPointu)', () => {
         const numbers = (page) => collectStops(pageDom(page)).map(s => s.dataset.slideNumber ?? null);
-        assert.deepEqual(numbers('p1/index.html'), [null, '2', '3', '4', '5', '6', '7']);
-        assert.deepEqual(numbers('p1/hustota.html'), [null, '8', '9', null], 'titulní slide kapitoly v přednášce není');
+        assert.deepEqual(numbers('p1/index.html'), [null, '2', '3', '5', '6', '7']);
+        assert.deepEqual(numbers('p2/index.html'), [null, '4', '5', '6', '7'], 'P2 přebírá slide 4 (osnova P★★) a slidy 5–7 rozcestníku');
+        assert.deepEqual(numbers('p1/hustota.html'), [null, '8', '9', '38', null], 'titulní slide kapitoly v přednášce není; 38 = složení vzduchu');
     });
 });
 
@@ -265,19 +285,19 @@ describe('cesta na obsah kurzu (D17)', () => {
     });
 
     it('překryv modelu dostane „☰ Obsah“ v hlavičce před „Celá obrazovka“ (jednou)', () => {
-        const pages = ['hustota', 'tlak', 'stlacovani-plynu', 'archimeduv-zakon', 'henry'];
+        const pages = ['p1/hustota', 'p1/tlak', 'p1/stlacovani-plynu', 'p1/archimeduv-zakon', 'p2/henry'];
         let dialogs = 0;
-        for (const slug of pages) {
-            for (const dialog of pageDom(`p1/${slug}.html`).querySelectorAll('dialog.course-sim')) {
+        for (const page of pages) {
+            for (const dialog of pageDom(`${page}.html`).querySelectorAll('dialog.course-sim')) {
                 addTocLink(dialog);
                 addTocLink(dialog);
                 const actions = dialog.querySelector('.course-sim-actions');
                 const links = actions.querySelectorAll('a.course-sim-toc');
-                assert.equal(links.length, 1, slug);
+                assert.equal(links.length, 1, page);
                 assert.equal(links[0].getAttribute('href'), TOC_HREF);
                 assert.equal(links[0].getAttribute('aria-label'), 'Obsah kurzu');
-                assert.equal(actions.firstElementChild, links[0], `${slug}: před „Celá obrazovka“`);
-                assert.ok(links[0].nextElementSibling.matches('[data-fullscreen-for]'), slug);
+                assert.equal(actions.firstElementChild, links[0], `${page}: před „Celá obrazovka“`);
+                assert.ok(links[0].nextElementSibling.matches('[data-fullscreen-for]'), page);
                 dialogs += 1;
             }
         }
@@ -349,30 +369,44 @@ describe('číslování slidů kurzu (D16)', () => {
 
     it('počty slidů v datech kurzu sedí se stránkami (přidáš slide → uprav courseSlides)', () => {
         assert.equal(collectStops(pageDom('p1/index.html')).length, P1_INDEX_SLIDES, 'P1_INDEX_SLIDES');
-        for (const c of P1_CHAPTERS.filter(ch => ch.status === 'ready')) {
-            assert.ok(Number.isInteger(c.courseSlides), `${c.slug}: chybí courseSlides v js/course/p1Course.js`);
-            assert.equal(collectStops(pageDom(`p1/${c.slug}.html`)).length, c.courseSlides, `${c.slug}: courseSlides`);
+        assert.equal(collectStops(pageDom('p2/index.html')).length, P2_INDEX_SLIDES, 'P2_INDEX_SLIDES');
+        for (const [dir, chapters] of [['p1', P1_CHAPTERS], ['p2', P2_CHAPTERS]]) {
+            for (const c of chapters.filter(ch => ch.status === 'ready')) {
+                assert.ok(Number.isInteger(c.courseSlides), `${c.slug}: chybí courseSlides v js/course/${dir}Course.js`);
+                assert.equal(collectStops(pageDom(`${dir}/${c.slug}.html`)).length, c.courseSlides, `${c.slug}: courseSlides`);
+            }
         }
     });
 
-    it('patičky na všech stránkách: 1, 2, … bez mezer, včetně titulních a Procvič si; číslo přednášky se nezobrazí', () => {
-        const shown = [];
-        const saved = globalThis.document;
-        try {
-            for (const [page, slug] of [['p1/index.html', null], ...P1_CHAPTERS.filter(c => c.status === 'ready').map(c => [`p1/${c.slug}.html`, c.slug])]) {
-                globalThis.document = pageDom(page);
-                initSlideNav(slug);
-                for (const n of document.querySelectorAll('.course-foot-number')) shown.push([page, n.textContent, n.getAttribute('aria-label')]);
+    it('patičky na všech stránkách: 1, 2, … bez mezer, včetně titulních a Procvič si; každý kurz zvlášť; číslo přednášky se nezobrazí', () => {
+        const feet = (pages) => {
+            const shown = [];
+            const saved = globalThis.document;
+            try {
+                for (const [page, slug] of pages) {
+                    atPath(page, () => {
+                        globalThis.document = pageDom(page);
+                        initSlideNav(slug);
+                        for (const n of document.querySelectorAll('.course-foot-number')) shown.push([page, n.textContent, n.getAttribute('aria-label')]);
+                        const titles = new Set([...document.querySelectorAll('.course-foot-title')].map(t => t.textContent));
+                        assert.deepEqual([...titles], [page.startsWith('p2/') ? 'P2 – Fyzika' : 'P1 – Fyzika'], `${page}: jméno kurzu v patičce`);
+                    });
+                }
+            } finally {
+                globalThis.document = saved;
             }
-        } finally {
-            globalThis.document = saved;
+            return shown;
+        };
+        for (const [pages, total] of [[P1_PAGES, 46], [P2_PAGES, 60]]) {
+            assert.equal(atPath(pages[0][0], () => courseSlideNumbering(null).total), total, pages[0][0]);
+            const shown = feet(pages);
+            assert.deepEqual(shown.map(([, text]) => text), Array.from({ length: total }, (_, i) => `${i + 1} / ${total}`));
+            assert.deepEqual(shown.map(([, , label]) => label), Array.from({ length: total }, (_, i) => `slide ${i + 1} z ${total}`));
         }
-        const total = courseSlideNumbering(null).total;
-        assert.deepEqual(shown.map(([, text]) => text), Array.from({ length: total }, (_, i) => `${i + 1} / ${total}`));
-        assert.deepEqual(shown.map(([, , label]) => label), Array.from({ length: total }, (_, i) => `slide ${i + 1} z ${total}`));
-        const hustota = shown.filter(([page]) => page === 'p1/hustota.html').map(([, text]) => text);
-        assert.deepEqual(hustota, [`8 / ${total}`, `9 / ${total}`, `10 / ${total}`, `11 / ${total}`], 'Hustota: titulní 8, slidy 9, 10 a Procvič si 11');
-        assert.equal(total, 81, 'T29: 74 slidů a titulní slide u 8 kapitol, které ho v přednášce nemají; Henry bez druhého Procvič si (Matej 2026-11-22)');
+        const hustota = feet(P1_PAGES).filter(([page]) => page === 'p1/hustota.html').map(([, text]) => text);
+        assert.deepEqual(hustota, ['7 / 46', '8 / 46', '9 / 46', '10 / 46', '11 / 46'], 'Hustota: titulní 7, slidy 8, 9, 38 a Procvič si 11');
+        const dalton = feet(P2_PAGES).filter(([page]) => page === 'p2/dalton.html').map(([, text]) => text);
+        assert.equal(dalton[0], '22 / 60', 'Dalton za rozcestníkem (5), Stavovou rovnicí (9) a Výpočty s plyny (7)');
     });
 
     it('stránka mimo kurz (nehotová nebo neznámá kapitola) čísla nemá', () => {
@@ -386,9 +420,10 @@ describe('číslování slidů kurzu (D16)', () => {
         }
     });
 
-    it('texty neodkazují na slidy číslem, jen názvem s odkazem (p1/*.html, concepts/cs/*.html)', () => {
+    it('texty neodkazují na slidy číslem, jen názvem s odkazem (p1/*.html, p2/*.html, concepts/cs/*.html)', () => {
         const files = [
             ...readdirSync(new URL('p1/', ROOT)).filter(f => f.endsWith('.html')).map(f => `p1/${f}`),
+            ...readdirSync(new URL('p2/', ROOT)).filter(f => f.endsWith('.html')).map(f => `p2/${f}`),
             ...readdirSync(new URL('concepts/cs/', ROOT)).filter(f => f.endsWith('.html')).map(f => `concepts/cs/${f}`),
         ];
         const found = [];

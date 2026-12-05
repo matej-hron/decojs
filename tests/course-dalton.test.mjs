@@ -1,4 +1,4 @@
-// Kurz P1 – kapitola Složení vzduchu a Daltonův zákon (slidy 38–41): obsah slidů, opravy z rozhodnutí 7,
+// Kurz P2 – kapitola Parciální tlak a Daltonův zákon (slidy 39–41; slide 38 Složení vzduchu je v P1, kapitola Hustota): obsah slidů, opravy z rozhodnutí 7,
 // meze a výsledky slidu 41 (rozhodnutí 4 a 5), slide 40 s obarvenými částicemi (rozhodnutí 3), pojmy, procvičování.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,11 +7,11 @@ import { JSDOM } from 'jsdom';
 
 import { pressureAt } from '../js/physics/pressure.js';
 import { createParticles, stepParticles, PARTICLE_DEFAULTS } from '../js/course/gasParticles.js';
-import { P1_QUESTIONS, chapterBySlug, chapterNeighbours } from '../js/course/p1Course.js';
+import { P2_QUESTIONS, chapterBySlug, chapterNeighbours, courseOfChapter } from '../js/course/courses.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
-const html = read('p1/dalton.html');
+const html = read('p2/dalton.html');
 const doc = new JSDOM(html).window.document;
 const slides = [...doc.querySelectorAll('main > section > .course-slide')];
 const slide = (n) => doc.querySelector(`.course-slide[data-slide-number="${n}"]`);
@@ -30,31 +30,33 @@ const maxDepth = (limit, fraction) => {
     return { p, exact: (p - 1) * 10, floor: h };
 };
 
-test('Dalton: kapitola je hotová, slidy 38–41, za Archimédem', () => {
+test('Dalton: kapitola je hotová v P2, slidy 39–41, za Výpočty s plyny, před Henrym', () => {
     const c = chapterBySlug('dalton');
     assert.equal(c.status, 'ready');
-    assert.equal(c.slides, '38–41');
+    assert.equal(c.slides, '39–41 a nové');
+    assert.equal(courseOfChapter('dalton').id, 'p2');
     assert.equal(doc.body.dataset.courseChapter, 'dalton');
-    assert.equal(chapterNeighbours('archimeduv-zakon').next?.slug, 'dalton');
-    assert.equal(chapterNeighbours('dalton').prev?.slug, 'archimeduv-zakon');
-    const answered = (q) => P1_QUESTIONS.find(x => x.question === q).answeredIn;
+    assert.equal(chapterNeighbours('archimeduv-zakon').next, null, 'z P1 se do P2 nepřechází');
+    assert.equal(chapterNeighbours('dalton').prev?.slug, 'vypocty-s-plyny');
+    assert.equal(chapterNeighbours('dalton').next?.slug, 'henry');
+    const answered = (q) => P2_QUESTIONS.find(x => x.question === q).answeredIn;
     assert.ok(answered('Jak hluboko můžu?').includes('dalton'));
     assert.ok(answered('Co mám dělat, když chci hloub?').includes('dalton'), 'rozhodnutí 9a');
 });
 
-test('Dalton: titulní slide, pak slidy 38–41 včetně 40 a dvě Procvič si', () => {
-    assert.deepEqual(slides.map(s => s.dataset.slideNumber ?? null), [null, '38', '39', '40', '41', null, null]);
+test('Dalton: titulní slide, pak slidy 39–41 včetně 40 a dvě Procvič si', () => {
+    assert.deepEqual(slides.map(s => s.dataset.slideNumber ?? null), [null, '39', '40', '41', null, null, null, null]);
     assert.equal(slides[0].dataset.slideType, 'title');
-    assert.equal(text(slides[0].querySelector('h1')), 'Složení vzduchu a Daltonův zákon');
+    assert.equal(text(slides[0].querySelector('h1')), 'Parciální tlak a Daltonův zákon');
     assert.equal(doc.querySelectorAll('h1').length, 1);
     assert.deepEqual(slides.slice(-2).map(s => s.dataset.slideType), ['practice', 'practice']);
     assert.equal(slides.at(-1).closest('section').id, 'procvic', 'krok zpět z další kapitoly míří na #procvic');
-    for (let n = 38; n <= 41; n++) {
+    for (let n = 39; n <= 41; n++) {
         assert.equal(slide(n).closest('section').querySelectorAll(':scope > details.course-more').length, 1, `Více pod slidem ${n}`);
     }
-    const got = Object.fromEntries([38, 39, 40, 41].map(n => [n, [text(slide(n).querySelector('h1, h2')), slide(n).dataset.slideType]]));
+    const got = Object.fromEntries([39, 40, 41].map(n => [n, [text(slide(n).querySelector('h1, h2')), slide(n).dataset.slideType]]));
     assert.deepEqual(got, {
-        38: ['Složení vzduchu', 'figure'], 39: ['Daltonův zákon', 'content'],
+        39: ['Daltonův zákon', 'content'],
         40: ['Tlak v plynu', 'figure'], 41: ['Daltonův zákon, použití', 'calc'],
     });
 });
@@ -72,9 +74,12 @@ test('Dalton: opravy z rozhodnutí 7 a překlepy', () => {
     assert.match(s39, /<var>p<\/var><sub>O₂<\/sub> = <var>p<\/var> · <var>f<\/var><sub>O₂<\/sub>/);
     assert.doesNotMatch(text(slide(39)).split('John Dalton')[0], /\bn\b/);
     assert.match(text(slide(39)), /kyslík 0,21, dusík 0,79/);
-    // slide 38: koláč s poctivými poměry 78 / 21 / 1 %
-    assert.match(text(slide(38)), /Dusík 78 %.*Kyslík 21 %.*Ostatní 1 %/);
-    assert.match(slide(38).querySelector('svg').getAttribute('aria-label'), /dusík 78 %, kyslík 21 %, ostatní plyny 1 %/);
+    // slide 38 (koláč 78 / 21 / 1 %) je v P1, kapitola Hustota: Dalton na něj odkazuje
+    const hustota = new JSDOM(read('p1/hustota.html')).window.document;
+    const s38 = hustota.querySelector('#slozeni .course-slide[data-slide-number="38"]');
+    assert.match(text(s38), /Dusík 78 %.*Kyslík 21 %.*Ostatní 1 %/);
+    assert.match(s38.querySelector('svg').getAttribute('aria-label'), /dusík 78 %, kyslík 21 %, ostatní plyny 1 %/);
+    assert.ok(doc.querySelector('a[href="../p1/hustota.html#slozeni"]'));
 });
 
 test('Dalton: slide 41 má meze podle rozhodnutí 4 a 5, výsledky 56 m a 40 m zaokrouhlené dolů', () => {
@@ -120,7 +125,7 @@ test('Dalton: slide 40 je animace s každou pátou částicí jako kyslík (rozh
         'Asi pětina částic je kyslík. Dělá asi pětinu nárazů do stěn, a tedy asi pětinu tlaku.');
     assert.ok(!slide(40).querySelector('img'), 'žádný GIF: obarvit ho nejde');
     assert.match(more(40), /slide Tlak v plynu v kapitole Tlak/);
-    assert.ok(slide(40).closest('section').querySelector('details.course-more a[href="tlak.html#plyn"]'), 'D16: proklik podle názvu');
+    assert.ok(slide(40).closest('section').querySelector('details.course-more a[href="../p1/tlak.html#plyn"]'), 'D16: proklik podle názvu');
 });
 
 test('Animace částic: pětina kyslíku, částice zůstávají v nádobě, kyslík dělá asi pětinu nárazů', () => {
@@ -154,12 +159,12 @@ test('Dalton: pojmy, portrét, procvičování a zdroje', () => {
     assert.match(concept('breathing-gas-limits'), /jeho mez je 4 bar/);
     assert.doesNotMatch(concept('breathing-gas-limits'), /1,6/);
     const blocks = [...doc.querySelectorAll('.course-practice')].map(el => [el.dataset.quizSource, el.dataset.questionIds]);
-    assert.deepEqual(blocks, [['data/quiz-physics.json', '5,81'], ['data/quiz-accidents.json', '35,22']], 'rozhodnutí 10: bez 88 a 57');
+    assert.deepEqual(blocks, [['data/quiz-physics.json', '5,81,87,89'], ['data/quiz-accidents.json', '35,22']], 'rozhodnutí 10: bez 88 a 57; 87 a 89 k MOD');
     const img = slide(39).querySelector('.course-portrait img');
     assert.equal(img.getAttribute('src'), '../images/course/p1/dalton.jpg');
     assert.ok(existsSync(new URL('images/course/p1/dalton.jpg', ROOT)));
     assert.match(read('images/course/p1/SOURCES.md'), /images\/course\/p1\/dalton\.jpg.*PD-old-100-expired/);
-    for (const href of ['../pressure.html#daltons-law', '../pressure.html#partial-pressure-limits', 'tlak.html#plyn', 'tlak.html#tabulka']) {
+    for (const href of ['../pressure.html#daltons-law', '../pressure.html#partial-pressure-limits', '../p1/tlak.html#plyn', '../p1/tlak.html#tabulka']) {
         assert.ok(doc.querySelector(`a[href="${href}"]`), href);
     }
     const pressure = read('pressure.html');
@@ -200,4 +205,20 @@ test('Dalton: opravy z review R9', () => {
     assert.match(intro(), /ale při vysokém tlaku škodí/);
     // odkaz na helium ve slidu 47
     assert.ok(slide(41).closest('section').querySelector('a[href="henry.html#rozpustnost"]'));
+});
+
+test('Dalton: nové slidy MOD a EAD (nitrox) – výsledky odpovídají výpočtu', () => {
+    const sec = (id) => text(doc.getElementById(id).querySelector('.course-slide'));
+    assert.deepEqual(slides.slice(4, 6).map(s => [s.closest('section').id, s.dataset.slideType]), [['mod', 'calc'], ['ead', 'calc']]);
+    const mod = maxDepth(1.4, 0.32);
+    assert.ok(Math.abs(mod.exact - 33.75) < 1e-9);
+    assert.equal(mod.floor, 33);
+    assert.match(sec('mod'), /a\) 33 m, b\) EAN35/);
+    assert.equal(Math.floor(1.4 / pressureAt(30).total * 100), 35);
+    const pN2 = pressureAt(30).total * 0.68;
+    const ead = (pN2 / 0.79 - 1) * 10;
+    assert.ok(Math.abs(ead - 24.43) < 0.01, String(ead));
+    assert.match(sec('ead'), /≈ 24,4 m/);
+    assert.match(sec('ead'), /EAD asi 25 m/);
+    assert.doesNotMatch(sec('mod') + sec('ead'), /\d\.\d|1,6/);
 });

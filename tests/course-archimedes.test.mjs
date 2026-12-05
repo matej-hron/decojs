@@ -11,7 +11,7 @@ import {
 import { A1_SCENARIO, BUOYANCY_PARAMS } from '../js/course/buoyancyModel.js';
 import { formatKg } from '../js/components/waterColumn/buoyancyLayer.js';
 import { THUMB_STEP } from '../js/course/archimedesPage.js';
-import { P1_QUESTIONS, chapterBySlug, chapterNeighbours } from '../js/course/p1Course.js';
+import { P1_QUESTIONS, chapterBySlug, chapterNeighbours } from '../js/course/courses.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');

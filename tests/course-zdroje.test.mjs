@@ -12,7 +12,9 @@ const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
 const doc = (rel) => new JSDOM(read(rel)).window.document;
 
 const SOURCES_PAGE = 'p1/zdroje.html';
-const chapters = readdirSync(new URL('p1/', ROOT)).filter(f => f.endsWith('.html') && f !== 'zdroje.html').map(f => `p1/${f}`);
+/** Stránky obou kurzů; zdroje.html je jedna společná v p1/. */
+const chapters = ['p1', 'p2'].flatMap(dir => readdirSync(new URL(`${dir}/`, ROOT))
+    .filter(f => f.endsWith('.html') && f !== 'zdroje.html').map(f => `${dir}/${f}`));
 /** Soubory z tabulky v SOURCES.md (vlastní SVG jako telo-profil.svg v ní nejsou). */
 const SOURCED = new Set([...read('images/course/p1/SOURCES.md').matchAll(/^\| `images\/([^`]+)`/gm)].map(m => `../images/${m[1]}`));
 /** Převzatý obrázek: fotka z images/course/p1/, animace částic nebo cokoli ze SOURCES.md (i SVG vložené přes <image>, U1). */
@@ -39,7 +41,7 @@ for (const { page, img } of borrowed) {
         const a = links[0];
         assert.equal(a.textContent.trim(), 'zdroj');
         assert.ok(!a.hasAttribute('style'), 'styl jen třídou');
-        const m = a.getAttribute('href').match(/^zdroje\.html#([\w-]+)$/);
+        const m = a.getAttribute('href').match(page.startsWith('p2/') ? /^\.\.\/p1\/zdroje\.html#([\w-]+)$/ : /^zdroje\.html#([\w-]+)$/);
         assert.ok(m, a.getAttribute('href'));
         const entry = doc(SOURCES_PAGE).getElementById(m[1]);
         assert.ok(entry, `kotva #${m[1]} v zdroje.html`);
@@ -52,7 +54,7 @@ for (const { page, img } of borrowed) {
 test('zdroje.html: každá položka má použití s odkazem zpět, autora, licenci, zdroj a úpravy', () => {
     const d = doc(SOURCES_PAGE);
     assert.equal(d.getElementById('castice'), null, 'T28: GIF částic kurz nepoužívá, položka odpadla');
-    const back = { manometr: 'tlak.html#jednotky', pascal: 'tlak.html#hydrostaticky', ucho: 'stlacovani-plynu.html#dutiny', dalton: 'dalton.html#zakon', henry: 'henry.html#zakon', 'tuzka-hladina': 'videni.html#tyc', 'snellovo-okno': 'videni.html#okno', silfra: 'teplo.html#procvic' };
+    const back = { manometr: 'tlak.html#jednotky', pascal: 'tlak.html#hydrostaticky', ucho: 'stlacovani-plynu.html#dutiny', dalton: '../p2/dalton.html#zakon', henry: '../p2/henry.html#zakon', 'tuzka-hladina': '../p2/videni.html#tyc', 'snellovo-okno': '../p2/videni.html#okno', silfra: '../p2/teplo.html#procvic' };
     for (const [id, href] of Object.entries(back)) {
         const entry = d.getElementById(id);
         assert.ok(entry, id);

@@ -20,11 +20,12 @@ const NAV_ITEMS = [
         label: 'Courses',
         href: 'p1/index.html',
         // Chapters are not in the menu, but the course stays highlighted on them.
-        activeFolder: 'p1/',
+        activeFolder: ['p1/', 'p2/'],
         // On the published site the course appears only after it is unlocked.
         courseOnly: true,
         submenu: [
-            { href: 'p1/index.html', labelKey: 'nav.courses.p1', label: 'P1 – Physics' }
+            { href: 'p1/index.html', labelKey: 'nav.courses.p1', label: 'P1 – Physics' },
+            { href: 'p2/index.html', labelKey: 'nav.courses.p2', label: 'P2 – Physics' }
         ]
     },
     {
@@ -86,7 +87,7 @@ function resolveLabel(item) {
 }
 
 /** One-level page folders that need a '../' prefix for root-relative links */
-const SUBFOLDERS = ['sandbox', 'lab', 'p1'];
+const SUBFOLDERS = ['sandbox', 'lab', 'p1', 'p2'];
 
 /**
  * Get the current page path from the URL
@@ -120,13 +121,13 @@ function getPathPrefix() {
 
 /**
  * Check if a nav item's own link should be highlighted on the current page:
- * it points at the page, or the page is in the item's `activeFolder`.
+ * it points at the page, or the page is in one of the item's `activeFolder` folders.
  */
 function isLinkActive(item, currentPage) {
     if (item.href && item.href.split('#')[0] === currentPage) {
         return true;
     }
-    return Boolean(item.activeFolder && currentPage.startsWith(item.activeFolder));
+    return [item.activeFolder ?? []].flat().some(f => currentPage.startsWith(f));
 }
 
 /**

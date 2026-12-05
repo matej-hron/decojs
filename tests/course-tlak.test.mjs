@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 
 import { pressureAt } from '../js/physics/pressure.js';
 import { formatBar } from '../js/components/waterColumn/pressureLayer.js';
-import { chapterBySlug } from '../js/course/p1Course.js';
+import { chapterBySlug } from '../js/course/courses.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
@@ -130,7 +130,7 @@ test('Tlak: slide 22 má animaci částic jako slide 40, bez kyslíku a bez GIFu
     assert.equal(svg.querySelectorAll('.fig-o2').length, 0);
     assert.ok(!slide(22).querySelector('a.course-source'), 'vlastní kresba, bez odkazu zdroj');
     // Stejná nádoba jako na slidu 40.
-    const dalton = new JSDOM(read('p1/dalton.html')).window.document.querySelector('#castice .course-slide');
+    const dalton = new JSDOM(read('p2/dalton.html')).window.document.querySelector('#castice .course-slide');
     const dg = dalton.querySelector('g[data-gas-particles]');
     assert.equal(g.dataset.box, dg.dataset.box);
     assert.equal(svg.getAttribute('viewBox'), dg.closest('svg').getAttribute('viewBox'));
@@ -159,7 +159,7 @@ test('Tlak: animace částic stojí při prefers-reduced-motion (T28)', async ()
 });
 
 test('Tlak a Dalton: slide Tlak v plynu má zlomek nRT/V a implikace ve dvou sloupcích (T28)', () => {
-    const d40 = new JSDOM(read('p1/dalton.html')).window.document.querySelector('#castice .course-slide');
+    const d40 = new JSDOM(read('p2/dalton.html')).window.document.querySelector('#castice .course-slide');
     for (const s of [slide(22), d40]) {
         const frac = s.querySelector('.course-formula .course-frac');
         assert.ok(frac, 'zlomek');
@@ -293,7 +293,7 @@ test('Tlak: „Více“ má texty a sdílené pojmy, žádné „Připravujeme�
     assert.match(limits[1], /^30 m: některé systémy výcviku omezují hloubku se vzduchem víc, na 30 m \(kvůli dusíkové narkóze\)/);
     assert.match(more(20), /1,4 \/ 0,21 ≈ 6,7\s?bar/);
     assert.doesNotMatch(more(20), /28\s?m|40,5|66\s?m|1,6\s?bar|pN₂ asi [34]/, 'žádné meze z pN₂ 3 nebo 4 bar ani 1,6 bar');
-    assert.match(more(20), /Co je parciální tlak a proč jsou to meze, vysvětlí kapitola Složení vzduchu a Daltonův zákon\./);
+    assert.match(more(20), /Co je parciální tlak a proč jsou to meze, vysvětlí v kurzu P2 kapitola Parciální tlak a Daltonův zákon\./);
     // T12: Boyle je jádro P★, nad rámec jsou jen izobarický a izochorický děj
     const h22 = text(slide(22).closest('section').querySelector('details.course-more h3'));
     assert.equal(h22, 'Tři zvláštní děje');

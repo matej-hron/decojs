@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>Daltonův zákon – Kurz P1 – Fyzika - Deco Theory</title>
-    <meta name="description" content="Kurz P1 – Fyzika, kapitola Složení vzduchu a Daltonův zákon: z čeho je vzduch, parciální tlak, meze kyslíku a dusíku a maximální hloubka se vzduchem.">
+    <title>Parciální tlak a&nbsp;Daltonův zákon – Kurz P2 – Fyzika - Deco Theory</title>
+    <meta name="description" content="Kurz P2 – Fyzika, kapitola Parciální tlak a Daltonův zákon: parciální tlak, meze kyslíku a dusíku, maximální hloubka se vzduchem a nitroxem (MOD) a ekvivalentní vzduchová hloubka (EAD).">
 
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#2980b9">
@@ -36,7 +36,7 @@
         <!-- Titulní slide kapitoly (v přednášce není): kolikátá kapitola a témata doplní chapter.js z p1Course.js -->
         <section id="dalton" class="course-section">
             <div class="course-slide" data-slide-type="title">
-                <h1>Složení vzduchu a&nbsp;Daltonův zákon</h1>
+                <h1>Parciální tlak a&nbsp;Daltonův zákon</h1>
             </div>
             <details class="course-more">
                 <summary>Více <span class="course-summary-hint">o&nbsp;kapitole</span></summary>
@@ -49,56 +49,13 @@
                         <div class="course-hooks">
                             <p><strong>Navazuje na:</strong></p>
                             <ul>
-                                <li><a href="tlak.html#celkovy">celkový tlak v&nbsp;hloubce</a>: z&nbsp;něj se počítají <strong>parciální tlaky</strong>,</li>
-                                <li><a href="tlak.html#plyn">tlak v&nbsp;plynu</a>: tlak dělají nárazy částic do stěn (tady viz <a href="#castice">Tlak v&nbsp;plynu</a>),</li>
-                                <li><a href="tlak.html#tabulka">tabulku hloubek</a>: tady se vysvětlí, odkud jsou meze 40&nbsp;m a&nbsp;56&nbsp;m.</li>
+                                <li><a href="../p1/hustota.html#slozeni">složení vzduchu</a> z&nbsp;kurzu P1: 21&nbsp;% kyslíku a&nbsp;79&nbsp;% dusíku,</li>
+                                <li><a href="../p1/tlak.html#celkovy">celkový tlak v&nbsp;hloubce</a>: z&nbsp;něj se počítají <strong>parciální tlaky</strong>,</li>
+                                <li><a href="../p1/tlak.html#plyn">tlak v&nbsp;plynu</a>: tlak dělají nárazy částic do stěn (tady viz <a href="#castice">Tlak v&nbsp;plynu</a>),</li>
+                                <li><a href="../p1/tlak.html#tabulka">tabulku hloubek</a>: tady se vysvětlí, odkud jsou meze 40&nbsp;m a&nbsp;56&nbsp;m.</li>
                             </ul>
                         </div>
                     </div>
-                    <p>Osnova výcviku SPČR řadí parciální tlaky a&nbsp;Henryho zákon až do kurzu P★★. Tady je otevíráme jen v&nbsp;principu,
-                        aby bylo jasné, odkud se berou meze hloubky a&nbsp;proč se tkáně sytí dusíkem (další kapitola).</p>
-                </div>
-            </details>
-        </section>
-
-        <!-- Slide 38: v přednášce první slide kapitoly (titulní slide v ní není, kurz ho má navíc) -->
-        <section id="slozeni" class="course-section">
-            <div class="course-slide" data-slide-number="38" data-slide-type="figure">
-                <h2>Složení vzduchu</h2>
-                <div class="course-core">
-                    <div>
-                        <ul>
-                            <li><span class="course-highlight">Dusík</span> 78&nbsp;%</li>
-                            <li><span class="course-highlight">Kyslík</span> 21&nbsp;%</li>
-                            <li>Ostatní 1&nbsp;%: vzácné plyny (hlavně argon) a&nbsp;oxid uhličitý</li>
-                        </ul>
-                    </div>
-                    <figure class="course-figure course-illustration">
-                        <svg viewBox="0 0 600 420" role="img" aria-label="Koláčový graf složení suchého vzduchu: dusík 78 %, kyslík 21 %, ostatní plyny 1 %">
-                            <rect class="fig-paper" width="600" height="420" rx="16"/>
-                            <path class="fig-n2" d="M215 210L394.9 216.3A180 180 0 1 1 254.9 34.5Z"/>
-                            <path class="fig-o2" d="M215 210L254.9 34.5A180 180 0 0 1 394.9 205.0Z"/>
-                            <path class="fig-other-gas" d="M215 210L394.9 205.0A180 180 0 0 1 394.9 216.3Z"/>
-                            <path class="fig-leader" d="M400 210.6H430"/>
-                            <text x="140" y="262" text-anchor="middle" class="fig-label-xl fig-label-light">dusík</text>
-                            <text x="140" y="304" text-anchor="middle" class="fig-label-xl fig-label-light">78&nbsp;%</text>
-                            <text x="305" y="132" text-anchor="middle" class="fig-label-xl">kyslík</text>
-                            <text x="305" y="174" text-anchor="middle" class="fig-label-xl">21&nbsp;%</text>
-                            <text x="440" y="202" class="fig-label-xl">ostatní</text>
-                            <text x="440" y="244" class="fig-label-xl">1&nbsp;%</text>
-                        </svg>
-                        <figcaption>Suchý vzduch</figcaption>
-                    </figure>
-                </div>
-            </div>
-            <details class="course-more">
-                <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
-                <div class="course-more-body">
-                    <p>Ve vzduchu je 78&nbsp;% dusíku, 21&nbsp;% kyslíku a&nbsp;asi 1&nbsp;% ostatních plynů: skoro celé je to argon
-                        (0,93&nbsp;%), oxidu uhličitého je jen asi 0,04&nbsp;%. Argon a&nbsp;další vzácné plyny se v&nbsp;těle chovají podobně
-                        jako dusík: nespotřebujeme je, jen se rozpouštějí. Proto se ve výpočtech počítají s&nbsp;dusíkem a&nbsp;vzduch se bere
-                        jako 21&nbsp;% kyslíku a&nbsp;79&nbsp;% dusíku. Oxidu uhličitého je ve vzduchu tak málo, že se nepočítá.</p>
-                    <p>Graf je pro suchý vzduch. Vlhký vzduch obsahuje navíc vodní páru, ale v&nbsp;lahvi je vzduch suchý.</p>
                 </div>
             </details>
         </section>
@@ -114,7 +71,7 @@
                         <p class="course-formula"><var>p</var> = <var>p</var><sub>N₂</sub> + <var>p</var><sub>O₂</sub></p>
                         <figure class="course-figure course-portrait">
                             <img src="../images/course/p1/dalton.jpg" width="240" height="320" alt="John Dalton, rytina">
-                            <figcaption>John Dalton (1766–1844) <a class="course-source" href="zdroje.html#dalton">zdroj</a></figcaption>
+                            <figcaption>John Dalton (1766–1844) <a class="course-source" href="../p1/zdroje.html#dalton">zdroj</a></figcaption>
                         </figure>
                     </div>
                     <div>
@@ -129,7 +86,7 @@
                 <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
                 <div class="course-more-body">
                     <div class="course-concept" data-concept="partial-pressure"></div>
-                    <p><var>p</var> je celkový tlak v&nbsp;hloubce, stejný jako v&nbsp;kapitole Tlak (viz <a href="tlak.html#celkovy">Celkový tlak</a>).
+                    <p><var>p</var> je celkový tlak v&nbsp;hloubce, stejný jako v&nbsp;kapitole Tlak (viz <a href="../p1/tlak.html#celkovy">Celkový tlak</a>).
                         Na slidu přednášky se značí <var>p</var><sub>c</sub>.</p>
                     <p>Dusíku je ve 30&nbsp;m 4 · 0,79 = 3,16&nbsp;bar, s&nbsp;kyslíkem 0,84&nbsp;bar dohromady 4&nbsp;bar.</p>
                     <p>V&nbsp;Deco Theory: <a href="../pressure.html#daltons-law">Daltonův zákon s&nbsp;tabulkou parciálních tlaků</a>.</p>
@@ -171,7 +128,7 @@
             <details class="course-more">
                 <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
                 <div class="course-more-body">
-                    <p>Slide je v&nbsp;přednášce stejný jako slide <a href="tlak.html#plyn">Tlak v&nbsp;plynu</a> v&nbsp;kapitole Tlak, tady jsou jen částice obarvené. Díváme se na ně
+                    <p>Slide je v&nbsp;přednášce stejný jako slide <a href="../p1/tlak.html#plyn">Tlak v&nbsp;plynu</a> v&nbsp;kapitole Tlak, tady jsou jen částice obarvené. Díváme se na ně
                         jinak: ve vzduchu je asi pětina částic kyslík. Každá částice, kyslíku i&nbsp;dusíku, přispívá k&nbsp;tlaku v&nbsp;průměru
                         stejně, takže kyslík obstará asi pětinu tlaku. To je jeho parciální tlak. Zbylé čtyři pětiny
                         tlaku dělá dusík.</p>
@@ -218,14 +175,83 @@
                         to nehrozí, týká se to směsí s&nbsp;malým podílem kyslíku.</p>
                     <p>V&nbsp;testech SPČR najdeš i&nbsp;1,6&nbsp;bar (160&nbsp;kPa). To je hranice, kde hrozí otrava kyslíkem, ne hodnota, se
                         kterou se plánuje. Plánuje se s&nbsp;1,4&nbsp;bar.</p>
-                    <p>Ve výpočtech bereme kyslík 0,21 a&nbsp;dusík 0,79: argon a&nbsp;ostatní vzácné plyny se počítají k&nbsp;dusíku (viz <a href="#slozeni">Složení vzduchu</a>).
+                    <p>Ve výpočtech bereme kyslík 0,21 a&nbsp;dusík 0,79: argon a&nbsp;ostatní vzácné plyny se počítají k&nbsp;dusíku (viz <a href="../p1/hustota.html#slozeni">Složení vzduchu</a>).
                         S&nbsp;„pětinou“ kyslíku (0,2) by mez vyšla 60&nbsp;m, tedy hlouběji, než je bezpečné. Hloubku vždy zaokrouhlujeme
                         dolů, na mělčí: 56,7&nbsp;m je mez, 56&nbsp;m je bezpečná strana.</p>
                     <p>Hlouběji než 20&nbsp;m smíš až po dalším výcviku (P★★ a&nbsp;výš), a&nbsp;i&nbsp;pak jen do hloubky, kterou ti tvoje kvalifikace
                         dovoluje. Pro velké hloubky se místo části dusíku dýchá helium (viz <a href="henry.html#rozpustnost">Rozpouštění plynu v&nbsp;kapalině</a>: rozpouští se méně a&nbsp;nenarkotizuje),
                         to už je technické potápění.</p>
-                    <p>Tyhle meze jsou v&nbsp;<a href="tlak.html#tabulka">tabulce hloubek</a> v&nbsp;kapitole Tlak. V&nbsp;Deco Theory:
+                    <p>Tyhle meze jsou v&nbsp;<a href="../p1/tlak.html#tabulka">tabulce hloubek</a> v&nbsp;kapitole Tlak. V&nbsp;Deco Theory:
                         <a href="../pressure.html#partial-pressure-limits">meze parciálních tlaků</a>.</p>
+                </div>
+            </details>
+        </section>
+
+        <!-- Doplnění P★★ (v přednášce zatím není): nitrox, MOD a EAD; Jahns kap. 6 (s. 55) má výběr směsi pro hloubku -->
+        <section id="mod" class="course-section">
+            <div class="course-slide" data-slide-type="calc" data-slide-fit="compact">
+                <h2>Nitrox: maximální hloubka</h2>
+                <div class="course-core">
+                    <p><span class="course-highlight">Nitrox</span> je vzduch obohacený kyslíkem, třeba EAN32 (32&nbsp;% kyslíku, 68&nbsp;% dusíku).
+                        Víc kyslíku znamená mělčí mez: <span class="course-highlight">MOD</span> (maximální provozní hloubka).</p>
+                    <p><span class="course-highlight">Příklad:</span> a) MOD pro EAN32 při <var>p</var><sub>O₂</sub> = 1,4&nbsp;bar?
+                        b) Jaký nejbohatší nitrox se hodí na ponor do 30&nbsp;m?</p>
+                    <details class="course-answer">
+                        <summary>Ukázat postup</summary>
+                        <ol class="course-calc-steps">
+                            <li>a) <span class="course-eq"><var>p</var> = 1,4 / 0,32 = 4,375&nbsp;bar</span>,
+                                <span class="course-eq"><var>h</var> = (4,375 − 1) · 10&nbsp;m ≈ 33,8&nbsp;m</span></li>
+                            <li>b) ve 30&nbsp;m <span class="course-eq"><var>p</var> = 4&nbsp;bar</span>,
+                                <span class="course-eq"><var>f</var><sub>O₂</sub> = 1,4 / 4 = 0,35</span></li>
+                        </ol>
+                        <p class="course-calc-result"><span>a) 33&nbsp;m, b) EAN35</span> MOD zaokrouhleno dolů, podíl kyslíku dolů</p>
+                    </details>
+                </div>
+            </div>
+            <details class="course-more">
+                <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
+                <div class="course-more-body">
+                    <p>Je to stejný výpočet jako u&nbsp;vzduchu (viz <a href="#meze">Daltonův zákon, použití</a>), jen s&nbsp;jiným podílem
+                        kyslíku. Obrácený výpočet b) dává nejvyšší podíl kyslíku pro danou hloubku, tzv. nejlepší směs (best mix).</p>
+                    <p>MOD je mez, ne cíl, a&nbsp;zaokrouhluje se vždy na mělčí stranu, podíl kyslíku na menší. Na lahev s&nbsp;nitroxem se
+                        píše změřený podíl kyslíku a&nbsp;MOD a&nbsp;potápěč si složení sám změří analyzátorem.</p>
+                    <p>V&nbsp;testech SPČR se počítá i&nbsp;s&nbsp;mezí 1,6&nbsp;bar: EAN32 pak vyjde 40&nbsp;m. Plánuje se s&nbsp;1,4&nbsp;bar,
+                        1,6&nbsp;bar je hranice, kde hrozí otrava kyslíkem (viz <a href="#meze">Daltonův zákon, použití</a>).</p>
+                    <p>Nitrox se smí dýchat až po specializačním kurzu. Tady je jako příklad Daltonova zákona.</p>
+                </div>
+            </details>
+        </section>
+
+        <section id="ead" class="course-section">
+            <div class="course-slide" data-slide-type="calc" data-slide-fit="compact">
+                <h2>Nitrox: ekvivalentní vzduchová hloubka</h2>
+                <div class="course-core">
+                    <p>S&nbsp;nitroxem dýcháme méně dusíku. <span class="course-highlight">EAD</span> je hloubka, ve které by měl stejný
+                        parciální tlak dusíku vzduch.</p>
+                    <p><span class="course-highlight">Příklad:</span> Jaká je EAD pro EAN32 ve 30&nbsp;m?</p>
+                    <details class="course-answer">
+                        <summary>Ukázat postup</summary>
+                        <ol class="course-calc-steps">
+                            <li>dusík s&nbsp;EAN32 ve 30&nbsp;m: <span class="course-eq"><var>p</var><sub>N₂</sub> = 4 · 0,68 = 2,72&nbsp;bar</span></li>
+                            <li>vzduch se stejným dusíkem: <span class="course-eq"><var>p</var> = 2,72 / 0,79 ≈ 3,44&nbsp;bar</span>,
+                                <span class="course-eq"><var>h</var> = (3,44 − 1) · 10&nbsp;m ≈ 24,4&nbsp;m</span></li>
+                        </ol>
+                        <p class="course-calc-result"><span>EAD asi 25&nbsp;m</span> zaokrouhleno nahoru, na hlubší</p>
+                    </details>
+                </div>
+            </div>
+            <details class="course-more">
+                <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
+                <div class="course-more-body">
+                    <p>Oba kroky dohromady dávají vzorec (tlak v&nbsp;barech podle <var>p</var> = 1 + <var>h</var>/10):</p>
+                    <p class="course-formula">EAD = (<var>f</var><sub>N₂</sub> / 0,79) · (<var>h</var> + 10&nbsp;m) − 10&nbsp;m</p>
+                    <p>K&nbsp;čemu to je: tkáně se sytí dusíkem podle jeho parciálního tlaku (viz <a href="henry.html#syceni">Henryho zákon – sycení</a>).
+                        S&nbsp;EAN32 ve 30&nbsp;m se tělo sytí jako se vzduchem v&nbsp;25&nbsp;m, takže bezdekompresní čas je delší. Počítač
+                        nastavený na nitrox to počítá sám.</p>
+                    <p>Tady se zaokrouhluje opačně než u&nbsp;MOD: na hlubší stranu, protože větší hloubka znamená víc dusíku a&nbsp;kratší
+                        bezdekompresní čas.</p>
+                    <p>Na narkózu nitrox skoro nepomáhá: kyslík v&nbsp;hloubce omamuje podobně jako dusík. Méně dusíku tedy neznamená
+                        jasnější hlavu.</p>
                 </div>
             </details>
         </section>
@@ -235,7 +261,7 @@
                 <h2>Procvič si: Daltonův zákon</h2>
                 <div class="course-core">
                     <p class="course-note">Otázky z&nbsp;testů SPČR/CMAS. Klikni na odpověď.</p>
-                    <div class="course-practice" data-quiz-source="data/quiz-physics.json" data-question-ids="5,81"></div>
+                    <div class="course-practice" data-quiz-source="data/quiz-physics.json" data-question-ids="5,81,87,89"></div>
                     <p><a href="../quiz-physics.html?kategorie=dekomprese-syceni">Všechny otázky z&nbsp;testu fyziky na dekompresi a&nbsp;sycení →</a></p>
                 </div>
             </div>
@@ -256,7 +282,7 @@
     </main>
 
     <footer>
-        <p>Kurz P1 – Fyzika podle přednášky pro CMAS P★/P★★. Jen pro vzdělávací účely.</p>
+        <p>Kurz P2 – Fyzika podle přednášky pro CMAS P★★. Jen pro vzdělávací účely.</p>
         <span class="version-number"></span>
     </footer>
 

@@ -19,7 +19,7 @@ Rozložení odpovídá originálu přednášky (`resources/FyzikaP12_2025.pdf`, 
   Pod slidem může být jedno `<details class="course-more">` (Více).
 - **Číslo slidu v patičce je pořadí v kurzu** („12 / 74“): všechny slidy za sebou, rozcestník a pak hotové kapitoly
   v pořadí obsahu, včetně titulních slidů a Procvič si. Překryvy modelů se nečíslují (nejsou to zastávky). Patičku
-  doplní `js/course/slideNav.js` sám podle `courseSlideNumbering` v `js/course/p1Course.js`; celkový počet se sečte
+  doplní `js/course/slideNav.js` sám podle `courseSlideNumbering` v `js/course/courses.js` (každý kurz zvlášť); celkový počet se sečte
   z dat kurzu, nikde není natvrdo.
 - **Počet slidů kapitoly je v datech kurzu:** `courseSlides` u každé hotové kapitoly v `P1_CHAPTERS` (rozcestník
   `P1_INDEX_SLIDES`). Přidáš nebo ubereš slide, uprav číslo; nová kapitola ho dostane, když přejde na `ready`.
@@ -89,7 +89,7 @@ s nadpisem nic není. Statické, bez animace. Bubliny jen od 769 px, na telefonu
 V HTML je jen nadpis (kurz navíc podnadpis a autora). Zbytek doplní `renderTitleSlide` (`js/course/chapter.js`)
 z dat kurzu, nic se nepíše ručně:
 - `.course-slide-kicker` nad nadpisem drobně „Kapitola 2 z 9“, na kurzu „9 kapitol · 81 slidů“ (`titleKicker`
-  v `p1Course.js`, počty se počítají). Normální písmo, ne verzálky. V HTML je za nadpisem, takže ho čtečka přečte
+  v `p1Course.js` a `p2Course.js`, počty se počítají). Normální písmo, ne verzálky. V HTML je za nadpisem, takže ho čtečka přečte
   až po něm; nad nadpis ho dá CSS (na projektoru absolutně, nadpis se neposune).
 - `.course-slide-topics` pod nadpisem témata kapitoly (`topics` u kapitoly v `P1_CHAPTERS`, 2–4) oddělená „·“.
 

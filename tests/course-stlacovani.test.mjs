@@ -9,7 +9,7 @@ import { volumeAtDepth, gasUsed, timeToReserve, sacFromPressureDrop } from '../j
 import { pressureAt } from '../js/physics/pressure.js';
 import { formatBar } from '../js/components/waterColumn/pressureLayer.js';
 import { formatLitres } from '../js/components/waterColumn/gasVolumeLayer.js';
-import { chapterBySlug, chapterNeighbours } from '../js/course/p1Course.js';
+import { chapterBySlug, chapterNeighbours } from '../js/course/courses.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');

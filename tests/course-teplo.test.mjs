@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
-import { P1_CHAPTERS, chapterBySlug, chapterNeighbours } from '../js/course/p1Course.js';
+import { P2_CHAPTERS, chapterBySlug, chapterNeighbours } from '../js/course/courses.js';
 import { endOfChaptersLabel } from '../js/course/chapter.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
-const html = read('p1/teplo.html');
+const html = read('p2/teplo.html');
 const doc = new JSDOM(html).window.document;
 const slides = [...doc.querySelectorAll('main > section > .course-slide')];
 const slide = (n) => doc.querySelector(`.course-slide[data-slide-number="${n}"]`);
@@ -70,7 +70,7 @@ test('Teplo: slide 57 má opravená čísla: 3 000× na litr, 25× vedení', () 
     assert.match(m, /asi 3 500×, podle teploty vzduchu vždy přes 3 000×/);
     assert.ok(Math.abs(WATER.rho / airDensity(20) - 830) < 10, 'litr vody váží asi 800× víc');
     assert.match(m, /v 15 m je kolem 6 °C a u dna 4 °C/);
-    assert.ok(slide(57).closest('section').querySelector('a[href="hustota.html?mesic=8#model-lom"]'));
+    assert.ok(slide(57).closest('section').querySelector('a[href="../p1/hustota.html?mesic=8#model-lom"]'));
 });
 
 test('Teplo: slide 58 drží text přednášky, výklad upřesní vyzařování pod vodou', () => {
@@ -98,7 +98,7 @@ test('Teplo: slide 59 říká, že izolace s hloubkou klesá (rozhodnutí 2), zd
     assert.match(m, /Bezpečnost: v hloubce ti bude v mokrém obleku zima dřív než u hladiny/);
     assert.match(m, /ve 20 m je neopren asi o 64 % tenčí, izolace podle odhadu klesne asi o 41 %/);
     const links = [...doc.querySelectorAll('#neopren-hloubka details a')].map(a => a.getAttribute('href'));
-    for (const href of ['stlacovani-plynu.html#boyle', 'archimeduv-zakon.html?krok=2#model-vztlak',
+    for (const href of ['../p1/stlacovani-plynu.html#boyle', '../p1/archimeduv-zakon.html?krok=2#model-vztlak',
         'https://pmc.ncbi.nlm.nih.gov/articles/PMC12608526/']) {
         assert.ok(links.includes(href), href);
     }
@@ -148,19 +148,19 @@ test('Teplo: slide 60 je konec přednášky s fotkou z Commons a odkazem „zdro
     const img = slide(60).querySelector('figure img');
     assert.equal(img.getAttribute('src'), '../images/course/p1/silfra.jpg');
     assert.ok(img.getAttribute('alt').length > 20);
-    assert.equal(slide(60).querySelector('figcaption a.course-source').getAttribute('href'), 'zdroje.html#silfra');
+    assert.equal(slide(60).querySelector('figcaption a.course-source').getAttribute('href'), '../p1/zdroje.html#silfra');
 });
 
 test('Teplo: za poslední kapitolou „připravujeme“ jen dokud některá kapitola chybí', () => {
-    const ready = P1_CHAPTERS.map(c => ({ ...c, status: 'ready' }));
+    const ready = P2_CHAPTERS.map(c => ({ ...c, status: 'ready' }));
     assert.equal(endOfChaptersLabel(ready), 'Konec kurzu — zpět na přehled kurzu →');
     assert.match(endOfChaptersLabel([...ready, { slug: 'x', status: 'planned' }]), /^Další kapitoly připravujeme/);
-    assert.equal(endOfChaptersLabel(), P1_CHAPTERS.every(c => c.status === 'ready')
+    assert.equal(endOfChaptersLabel(P2_CHAPTERS), P2_CHAPTERS.every(c => c.status === 'ready')
         ? 'Konec kurzu — zpět na přehled kurzu →' : 'Další kapitoly připravujeme — zpět na přehled kurzu →');
 });
 
 test('Teplo a Slyšení: texty neodkazují čísly slidů, ale názvem s proklikem (D16)', () => {
-    for (const page of ['p1/teplo.html', 'p1/slyseni.html']) {
+    for (const page of ['p2/teplo.html', 'p2/slyseni.html']) {
         const d = new JSDOM(read(page)).window.document;
         const prose = [...d.querySelectorAll('main details, main figcaption, main .course-core')].map(text).join(' ');
         assert.doesNotMatch(prose, /\bslid(e|u|em|y)\s+\d/i, page);

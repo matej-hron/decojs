@@ -2,16 +2,21 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { NAV_ITEMS, isLinkActive } from '../js/nav.js';
-import { P1_CHAPTERS } from '../js/course/p1Course.js';
+import { P1_CHAPTERS, P2_CHAPTERS } from '../js/course/courses.js';
 import { selectSiteFiles } from '../scripts/build-pages.mjs';
 
 const KEYS = [
     ['nav', 'courses', 'label'],
     ['nav', 'courses', 'p1'],
+    ['nav', 'courses', 'p2'],
     ['home', 'topics', 'courseP1'],
     ['home', 'topics', 'courseP1Desc'],
     ['home', 'topics', 'courseP1Links', 'overview'],
     ['home', 'topics', 'courseP1Links', 'density'],
+    ['home', 'topics', 'courseP2'],
+    ['home', 'topics', 'courseP2Desc'],
+    ['home', 'topics', 'courseP2Links', 'overview'],
+    ['home', 'topics', 'courseP2Links', 'partialPressure'],
     ['home', 'topics', 'statusNew'],
 ];
 
@@ -20,11 +25,12 @@ describe('Courses menu', () => {
 
     it('lists only courses, no chapters', () => {
         assert.ok(courses, 'Courses menu item exists');
-        assert.deepEqual(courses.submenu.map(s => s.href), ['p1/index.html']);
+        assert.deepEqual(courses.submenu.map(s => s.href), ['p1/index.html', 'p2/index.html']);
     });
 
-    it('stays active on the course overview and on every chapter', () => {
-        const pages = ['p1/index.html', ...P1_CHAPTERS.map(c => `p1/${c.slug}.html`)];
+    it('stays active on both course overviews and on every chapter', () => {
+        const pages = ['p1/index.html', ...P1_CHAPTERS.map(c => `p1/${c.slug}.html`),
+            'p2/index.html', ...P2_CHAPTERS.map(c => `p2/${c.slug}.html`)];
         for (const page of pages) {
             assert.ok(isLinkActive(courses, page), page);
         }
@@ -44,8 +50,8 @@ describe('Courses menu', () => {
 });
 
 describe('publishing', () => {
-    it('ships p1/ and concepts/', () => {
-        assert.deepEqual(selectSiteFiles(['p1/index.html', 'concepts/cs/x.html']), ['p1/index.html', 'concepts/cs/x.html']);
+    it('ships p1/, p2/ and concepts/', () => {
+        assert.deepEqual(selectSiteFiles(['p1/index.html', 'p2/index.html', 'concepts/cs/x.html']), ['p1/index.html', 'p2/index.html', 'concepts/cs/x.html']);
     });
 });
 

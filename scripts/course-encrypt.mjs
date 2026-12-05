@@ -1,5 +1,5 @@
 /**
- * Šifrování kurzu při sestavení: z `p1/*.html` ve výstupu zbude prázdná stránka se zámkem
+ * Šifrování kurzu při sestavení: z `p1/*.html` a `p2/*.html` ve výstupu zbude prázdná stránka se zámkem
  * (`js/course/courseLock.js`), text slidů a výkladu je v ní jen v AES-256-GCM. Zdrojové soubory
  * zůstávají čitelné, kontrola odkazů v build-pages.mjs běží nad nimi.
  * Stránka, která nemá očekávanou stavbu, sestavení shodí: nikdy se nepublikuje čitelně.
@@ -7,6 +7,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deriveCourseKey, normalizeCode, toBase64 } from '../js/course/courseLock.js';
+
+/** Složky kurzů, jejichž stránky se šifrují (oba kurzy mají stejný kód). */
+export const COURSE_DIRS = ['p1', 'p2'];
 
 const FLAG_SOURCE = 'export const COURSE_ENCRYPTED = false;';
 const FLAG_BUILT = 'export const COURSE_ENCRYPTED = true;';
@@ -71,11 +74,12 @@ export async function encryptCoursePage(html, rawKey) {
  * @param {string} code
  */
 export async function encryptCourse(outDir, files, code) {
-    const leaked = files.filter(f => f.startsWith('p1/') && !f.endsWith('.html'));
-    if (leaked.length) throw new Error(`unencrypted files in p1/: ${leaked.join(', ')}`);
+    const inCourse = f => COURSE_DIRS.some(d => f.startsWith(`${d}/`));
+    const leaked = files.filter(f => inCourse(f) && !f.endsWith('.html'));
+    if (leaked.length) throw new Error(`unencrypted files in ${COURSE_DIRS.join('/, ')}/: ${leaked.join(', ')}`);
 
     const rawKey = await deriveCourseKey(requireCourseCode(code));
-    for (const f of files.filter(f => f.startsWith('p1/'))) {
+    for (const f of files.filter(inCourse)) {
         const path = join(outDir, f);
         writeFileSync(path, await encryptCoursePage(readFileSync(path, 'utf8'), rawKey));
     }

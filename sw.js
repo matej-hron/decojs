@@ -1,5 +1,5 @@
 // Service Worker for Deco Theory PWA
-const CACHE_NAME = 'deco-theory-0.6.326';
+const CACHE_NAME = 'deco-theory-0.6.328';
 
 // Files to cache for offline use
 const STATIC_ASSETS = [
@@ -36,12 +36,15 @@ const STATIC_ASSETS = [
   './p1/tlak.html',
   './p1/stlacovani-plynu.html',
   './p1/archimeduv-zakon.html',
-  './p1/dalton.html',
-  './p1/henry.html',
-  './p1/videni.html',
-  './p1/slyseni.html',
-  './p1/teplo.html',
   './p1/zdroje.html',
+  './p2/index.html',
+  './p2/stavova-rovnice.html',
+  './p2/vypocty-s-plyny.html',
+  './p2/dalton.html',
+  './p2/henry.html',
+  './p2/videni.html',
+  './p2/slyseni.html',
+  './p2/teplo.html',
   './css/course.css',
   './concepts/cs/density.html',
   './concepts/cs/water-anomaly.html',
@@ -62,7 +65,9 @@ const STATIC_ASSETS = [
   './concepts/cs/tissue-saturation.html',
   './concepts/cs/underwater-vision.html',
   './concepts/cs/lake-stratification.html',
+  './js/course/courses.js',
   './js/course/p1Course.js',
+  './js/course/p2Course.js',
   './js/course/chapter.js',
   './js/course/slideNav.js',
   './js/course/modelOverlay.js',
@@ -76,6 +81,8 @@ const STATIC_ASSETS = [
   './js/course/stlacovaniPage.js',
   './js/course/archimedesPage.js',
   './js/course/daltonPage.js',
+  './js/course/stavovaRovnicePage.js',
+  './js/course/vypoctyPage.js',
   './js/course/gasParticles.js',
   './js/course/henryPage.js',
   './js/course/videniPage.js',
