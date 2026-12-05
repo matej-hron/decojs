@@ -1774,7 +1774,7 @@
         }
       ],
       "correct": "c",
-      "explanation": "Výstup 20→5 m (2 min, průměr 2,25 bar): 30×2,25×2 = 135 l. Deko 5 m (3 min, 1,5 bar): 30×1,5×3 = 135 l. Výstup 5→0 m (0,5 min, 1,25 bar): 30×1,25×0,5 = 19 l. Celkem ≈ 289 l. Tlak = 289/10 ≈ 29 bar → s rezervou 2,36 MPa.",
+      "explanation": "Výstup 20→5 m trvá 1,5 min (15 m rychlostí 10 m/min), střední hloubka 12,5 m, tedy 2,25 bar: 30×2,25×1,5 ≈ 101 l. Zastávka 3 min v 5 m (1,5 bar): 30×1,5×3 = 135 l. Celkem 236 l, v 10litrovém přístroji to je 236/10 = 23,6 bar = 2,36 MPa. Test nepočítá výstup z 5 m na hladinu (0,5 min při 1,25 bar, asi 19 l); s ním by vyšlo asi 25,5 bar.",
       "category": "spotreba-planovani"
     },
     {
