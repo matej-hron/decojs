@@ -130,7 +130,7 @@ function showForm(where, message = '') {
         <h1>Kurz</h1>
         <div class="course-core">
             <div class="course-lock-form">
-                <p>Stránka je jen pro účastníky kurzu CMAS ${COURSE_LABEL[where.course]} zapsané v evidenci DeepBlue.</p>
+                <p>Stránka je jen pro účastníky kurzu CMAS ${COURSE_LABEL[where.course]} zapsané v evidenci DeepBlue a pro instruktory.</p>
                 <p><a class="btn course-step-btn" href="${evidenceUrl(where.course, where.page)}">Přihlásit se v evidenci</a></p>
                 <p class="course-lock-error" role="alert"></p>
             </div>
