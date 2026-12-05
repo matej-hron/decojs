@@ -11,9 +11,6 @@ import { COURSES, deriveCourseKey, toBase64 } from '../js/course/courseLock.js';
 /** Složky kurzů, jejichž stránky se šifrují; každý kurz svým klíčem (viz deriveCourseKey). */
 export const COURSE_DIRS = COURSES;
 
-const FLAG_SOURCE = 'export const COURSE_ENCRYPTED = false;';
-const FLAG_BUILT = 'export const COURSE_ENCRYPTED = true;';
-
 /**
  * @param {string} secret hodnota COURSE_KEY_SECRET, stejná jako secret evidence studentů
  * @throws když chybí nebo je kratší než 32 znaků
@@ -72,7 +69,7 @@ export async function encryptCoursePage(html, rawKey) {
 }
 
 /**
- * Zašifruje všechny stránky kurzů ve výstupu, každou klíčem jejího kurzu, a přepne příznak v kopii zámku.
+ * Zašifruje všechny stránky kurzů ve výstupu, každou klíčem jejího kurzu.
  * @param {string} outDir
  * @param {string[]} files publikované soubory
  * @param {string} secret
@@ -90,9 +87,4 @@ export async function encryptCourse(outDir, files, secret) {
             writeFileSync(path, await encryptCoursePage(readFileSync(path, 'utf8'), rawKey));
         }
     }
-
-    const lockPath = join(outDir, 'js/course/courseLock.js');
-    const lock = readFileSync(lockPath, 'utf8');
-    if (!lock.includes(FLAG_SOURCE)) throw new Error('COURSE_ENCRYPTED flag not found in courseLock.js');
-    writeFileSync(lockPath, lock.replace(FLAG_SOURCE, FLAG_BUILT));
 }

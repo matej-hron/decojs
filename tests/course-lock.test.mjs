@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-    COURSE_ENCRYPTED, EVIDENCE_ORIGIN, coursePage, courseVisible, decryptPage, deriveCourseKey, evidenceUrl, fromBase64, toBase64,
+    EVIDENCE_ORIGIN, coursePage, decryptPage, deriveCourseKey, evidenceUrl, fromBase64, toBase64,
 } from '../js/course/courseLock.js';
 import { encryptCoursePage, encryptPayload, requireCourseSecret } from '../scripts/course-encrypt.mjs';
 import { registerServiceWorker } from '../js/swRegister.js';
@@ -92,19 +92,11 @@ describe('stránka kurzu', () => {
         await assert.rejects(encryptCoursePage('<main>text</main>', k));
     });
 
-    it('zdroj zůstává čitelný a kurz je v něm v menu; na webu až po odemčení', () => {
-        assert.equal(COURSE_ENCRYPTED, false);
-        const only = (course) => (c) => (c === course ? 'klic' : null);
-        assert.equal(courseVisible(undefined, false, only(null)), true);
-        assert.equal(courseVisible(undefined, true, only(null)), false);
-        assert.equal(courseVisible(undefined, true, only('p2')), true);
-        assert.equal(courseVisible('p1', true, only('p2')), false);
-        assert.equal(courseVisible('p2', true, only('p2')), true);
-    });
-
-    it('úvodní stránka má kartu kurzu ve výchozím stavu skrytou', () => {
-        assert.match(source('index.html'), /<div class="topic-card available" data-course-card="p1" hidden>/);
-        assert.match(source('index.html'), /<div class="topic-card available" data-course-card="p2" hidden>/);
+    it('kurzy jsou vidět vždycky: karty na úvodní stránce i menu', () => {
+        assert.match(source('index.html'), /<div class="topic-card available" data-course-card="p1">/);
+        assert.match(source('index.html'), /<div class="topic-card available" data-course-card="p2">/);
+        assert.match(source('js/nav.js'), /href: 'p1\/index\.html'/);
+        assert.ok(!source('js/nav.js').includes('courseOnly'));
     });
 
     it('zámek je v STATIC_ASSETS', () => {
@@ -199,10 +191,6 @@ describe('sestavení', () => {
         const k = await key('p1');
         assert.deepEqual((await decryptPage(chapter, k)).bodyAttrs, [['data-course-chapter', 'hustota']]);
         assert.deepEqual((await decryptPage(boyle, k)).bodyAttrs, [['data-course-chapter', 'stlacovani-plynu']]);
-    });
-
-    it('příznak zámku je přepnutý jen ve výstupu', () => {
-        assert.match(readFileSync(join(out, 'js/course/courseLock.js'), 'utf8'), /export const COURSE_ENCRYPTED = true;/);
     });
 
     it('pojmy kurzu zůstávají veřejné', () => {

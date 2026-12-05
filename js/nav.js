@@ -11,7 +11,6 @@
 
 import { translate } from './i18n.js';
 import { initAppBanner } from './appBanner.js';
-import { courseVisible } from './course/courseLock.js';
 
 const NAV_ITEMS = [
     { href: 'index.html', labelKey: 'nav.home', label: 'Home' },
@@ -21,8 +20,7 @@ const NAV_ITEMS = [
         href: 'p1/index.html',
         // Chapters are not in the menu, but the course stays highlighted on them.
         activeFolder: ['p1/', 'p2/'],
-        // On the published site the course appears only after it is unlocked.
-        courseOnly: true,
+        // Always listed: a locked course page offers sign-in through the student evidence.
         submenu: [
             { href: 'p1/index.html', labelKey: 'nav.courses.p1', label: 'P1 – Physics' },
             { href: 'p2/index.html', labelKey: 'nav.courses.p2', label: 'P2 – Physics' }
@@ -150,7 +148,7 @@ function generateNavHTML(currentPage) {
     let html = '';
     const prefix = getPathPrefix();
 
-    for (const item of NAV_ITEMS.filter(i => !i.courseOnly || courseVisible())) {
+    for (const item of NAV_ITEMS) {
         const isActive = isActiveItem(item, currentPage);
         const itemLabel = resolveLabel(item);
 
@@ -169,8 +167,7 @@ function generateNavHTML(currentPage) {
             }
 
             html += `<ul class="nav-dropdown-menu">`;
-            // Course submenus list only the courses unlocked on this device (p1/…, p2/…).
-            for (const sub of item.submenu.filter(sub => !item.courseOnly || courseVisible(sub.href.split('/')[0]))) {
+            for (const sub of item.submenu) {
                 // For submenu items on the current page, use just the hash
                 let subHref = sub.href;
                 if (sub.href.split('#')[0] === currentPage && sub.href.includes('#')) {
@@ -270,21 +267,12 @@ function initNavigation() {
 
     // Re-render nav whenever language changes so translated labels appear.
     document.addEventListener('languagechange', renderNav);
-    document.addEventListener('courseunlocked', renderNav);
-}
-
-/** Course cards on the home page are hidden in the HTML, so a locked course never flashes. Each has its own key. */
-function showCourseCards() {
-    document.querySelectorAll('[data-course-card]').forEach((card) => {
-        if (courseVisible(card.dataset.courseCard)) card.hidden = false;
-    });
 }
 
 // Auto-initialize when DOM is ready. Also offer the Android app banner site-wide
 // (self-guards: only on Android, only if not previously dismissed).
 function initPage() {
     initNavigation();
-    showCourseCards();
     initAppBanner();
 }
 if (typeof document !== 'undefined') {

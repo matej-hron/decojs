@@ -9,9 +9,6 @@
  * Soubor načítá prohlížeč i Node (sestavení), proto žádné importy a nic na úrovni modulu bez `document`.
  */
 
-/** Sestavení v `_site` přepíše na `true`. Řídí jen to, jestli je kurz vidět v menu a na úvodní stránce. */
-export const COURSE_ENCRYPTED = false;
-
 /** Kurzy se zámkem; jméno je složka webu i parametr pro evidenci. */
 export const COURSES = ['p1', 'p2'];
 
@@ -99,18 +96,6 @@ function forgetKey(course) {
     try {
         localStorage.removeItem(keyStorage(course));
     } catch { /* není co mazat */ }
-}
-
-/**
- * Patří kurz do menu a na úvodní stránku? Ze zdroje vždy, na webu až po odemčení.
- * @param {string} [course] bez kurzu: aspoň jeden z nich
- * @param {boolean} [encrypted]
- * @param {(course: string) => string|null} [storedKey]
- * @returns {boolean}
- */
-export function courseVisible(course, encrypted = COURSE_ENCRYPTED, storedKey = readStoredKey) {
-    if (!encrypted) return true;
-    return (course ? [course] : COURSES).some(c => Boolean(storedKey(c)));
 }
 
 /** Vloží obsah a teprve pak načte modul stránky: ten počítá s hotovým obsahem. */
