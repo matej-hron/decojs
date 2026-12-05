@@ -638,6 +638,14 @@ html:has(.course-page) { scrollbar-gutter: stable; } /* posuvník nemění ší�
 .course-figure svg .fig-rubber { fill: var(--slide-on-accent); }
 .course-figure svg .fig-heat { fill: none; stroke: var(--slide-wind-warm); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
 .course-figure svg .fig-heat-head { fill: var(--slide-wind-warm); }
+/* Model tepelné bilance (P2 Teplo): sloupec produkce tepla proti ztrátám oblekem a dýcháním. */
+.hb-prod { fill: var(--slide-wind-warm); }
+.hb-suit { fill: var(--slide-water); }
+.hb-breath { fill: var(--slide-highlight); opacity: 0.75; }
+.hb-axis { stroke: var(--slide-fg); stroke-width: 2; }
+.hb-value, .hb-label { fill: var(--slide-fg); font-size: 24px; }
+.hb-value { font-weight: 600; }
+.hb-in { fill: #fff; font-size: 20px; font-weight: 600; }
 /* BCD a zátěžový opasek (A9, slide 35): křídlo s deskou zezadu. Vesta tmavá, popruhy tmavé se světlým okrajem,
    přezky a deska světlé, olovo šedé (žlutá fig-weight patří závaží na pístu a plynu). Vzorník variant: docs/course/vzornik-bcd.html. */
 .course-figure svg .fig-bcd { fill: var(--slide-on-accent); stroke: var(--slide-on-accent); stroke-width: 3; stroke-linejoin: round; }

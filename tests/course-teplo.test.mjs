@@ -30,7 +30,7 @@ const perLitre = (celsius) => (WATER.c * WATER.rho) / (AIR.c * airDensity(celsiu
 test('Teplo: kapitola je hotová, slidy 57–60, P★★, poslední kapitola kurzu', () => {
     const c = chapterBySlug('teplo');
     assert.equal(c.status, 'ready');
-    assert.equal(c.slides, '57–60');
+    assert.equal(c.slides, '57–60 a nové');
     assert.equal(c.level, 'P★★');
     assert.equal(doc.body.dataset.courseChapter, 'teplo');
     assert.deepEqual([chapterNeighbours('teplo').prev?.slug, chapterNeighbours('teplo').next], ['slyseni', null]);
@@ -38,7 +38,8 @@ test('Teplo: kapitola je hotová, slidy 57–60, P★★, poslední kapitola kur
 
 test('Teplo: titulní slide, zastávky 57, 58, 59 (rozdělený na dvě, nevešel se), dvě Procvič si a nakonec slide 60 s kotvou #procvic', () => {
     assert.deepEqual(slides.map(s => [s.dataset.slideNumber ?? null, s.dataset.slideType]), [
-        [null, 'title'], ['57', 'content'], ['58', 'content'], ['59', 'figure'], ['59', 'figure'], [null, 'practice'], [null, 'practice'], ['60', 'figure'],
+        [null, 'title'], ['57', 'content'], ['58', 'content'], ['59', 'figure'], ['59', 'figure'],
+        [null, 'models'], [null, 'content'], [null, 'content'], [null, 'practice'], [null, 'practice'], ['60', 'figure'],
     ]);
     assert.equal(text(slides[0].querySelector('h1')), 'Přenos tepla');
     assert.equal(text(slide(57).querySelector('h2')), 'Přenos tepla');
@@ -50,7 +51,8 @@ test('Teplo: titulní slide, zastávky 57, 58, 59 (rozdělený na dvě, nevešel
     // Sousední slidy „Přenos tepla“ mají stejné písmo (T22).
     assert.deepEqual(slides.slice(1, 5).map(s => s.dataset.slideFit), ['compact', 'compact', 'compact', 'compact']);
     assert.deepEqual(doc59.map(s => s.closest('section').id), ['neopren', 'neopren-hloubka']);
-    assert.equal(doc.querySelector('dialog, .course-thumb'), null, 'bez modelu (rozhodnutí 9)');
+    assert.deepEqual([...doc.querySelectorAll('[data-open-model]')].map(b => b.dataset.openModel), ['model-bilance'],
+        'jediný model: tepelná bilance (Matej 2026-12: aha momenty z J kap. 10)');
 });
 
 test('Teplo: slide 57 má opravená čísla: 3 000× na litr, 25× vedení', () => {
@@ -167,4 +169,38 @@ test('Teplo a Slyšení: texty neodkazují čísly slidů, ale názvem s proklik
     }
     assert.ok(doc.querySelector('details a[href="#neopren"]'));
     assert.ok(doc.querySelector('details a[href="#neopren-hloubka"]'));
+});
+
+test('Teplo: nové slidy tepelná bilance, dýchání a suchý vzduch drží čísla z modelu (J kap. 9 a 10)', async () => {
+    const { heatBalance, suitLoss, evaporationLoss, warmingLoss } = await import('../js/physics/heatBalance.js');
+    const { balanceReadout, balanceSvg, BALANCE_PARAMS } = await import('../js/course/teploPage.js');
+    const sec = (id) => text(doc.getElementById(id).querySelector('.course-slide'));
+    assert.deepEqual(slides.slice(5, 8).map(s => s.closest('section').id), ['bilance', 'dychani', 'suchy-vzduch']);
+    // J s. 83: neopren 6,4 mm ve 20 m, voda 15 °C → 703,8 W; suchý oblek k = 4 → asi 120 W.
+    assert.ok(Math.abs(suitLoss('neopren7', 20, 15) - 703.8) < 1e-9);
+    assert.ok(Math.abs(suitLoss('suchy', 20, 15) - 122.4) < 1e-9);
+    assert.match(sec('bilance'), /asi 700 W\. Dvakrát víc, než tělo vyrobí\./);
+    assert.match(sec('bilance'), /Suchým oblekem jen asi 120 W/);
+    // J s. 81: odpaření 54,3 W, ohřátí z 0 °C ve 20 m 63,6 W, na hladině 21,2 W, ve 40 m 105,9 W.
+    assert.ok(Math.abs(evaporationLoss(30) - 54.3) < 0.1);
+    assert.ok(Math.abs(warmingLoss(30, 20, 0) - 63.6) < 0.1);
+    assert.ok(Math.abs(warmingLoss(30, 0, 0) - 21.2) < 0.1);
+    assert.ok(Math.abs(warmingLoss(30, 40, 0) - 105.9) < 0.1);
+    const b = heatBalance({ suit: 'neopren7', effort: 'prace', depth: 20, water: 15 });
+    assert.ok(b.breathing > 85 && b.breathing < 120, String(b.breathing));
+    assert.match(sec('dychani'), /asi 100 W, skoro třetina tepla/);
+    assert.equal(balanceReadout(b).main.replace(/\u00a0/g, ' '), 'Tělo vyrobí 350 W, ztrácíš 800 W');
+    assert.match(balanceReadout(b).sub, /2,3× víc tepla/);
+    assert.match(balanceReadout(heatBalance({ suit: 'suchy', effort: 'prace', depth: 20, water: 15 })).sub, /stačí/);
+    assert.deepEqual(Object.keys(BALANCE_PARAMS), ['oblek', 'zatez', 'hloubka', 'voda']);
+    const svg = balanceSvg(b);
+    assert.match(svg, /<rect class="hb-prod"[^>]*height="64\.2"/, '350 W z 1 200 W na 220 px');
+    assert.match(svg, /800\u00a0W<\/text>/);
+    assert.match(balanceSvg(heatBalance({ suit: 'neopren5', effort: 'klid', depth: 40, water: 4 })), /↑/, 'přes 1 200 W šipka nahoru');
+    assert.doesNotMatch(balanceSvg(b, { compact: true }), /<text/, 'náhled bez popisků');
+    // J s. 68–69: 0,33 · 17,3 · 18 ≈ 103 g, v 90 l při 200 bar zůstanou necelé 2 g.
+    assert.ok(Math.abs(0.33 * 17.3 * 18 - 102.8) < 0.1);
+    assert.ok(0.09 * 17.3 < 2);
+    assert.match(sec('suchy-vzduch'), /za hodinu plnění asi decilitr vody/);
+    for (const id of ['model-bilance']) assert.ok(doc.getElementById(id)?.closest('dialog.course-sim'), id);
 });

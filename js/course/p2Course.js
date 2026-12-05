@@ -23,8 +23,8 @@ export const P2_CHAPTERS = [
         topics: ['barvy pod vodou', 'Snellovo okno', 'lom světla', 'vidění bez masky'] },
     { slug: 'slyseni', title: 'Slyšení pod vodou', slides: '55–56', level: 'P★★', status: 'ready', courseSlides: 3,
         topics: ['rychlost zvuku ve vodě', 'odkud zvuk přichází'] },
-    { slug: 'teplo', title: 'Přenos tepla', slides: '57–60', level: 'P★★', status: 'ready', courseSlides: 8,
-        topics: ['vedení, proudění a záření', 'neoprenový oblek', 'oblek v hloubce'] },
+    { slug: 'teplo', title: 'Přenos tepla', slides: '57–60 a nové', level: 'P★★', status: 'ready', courseSlides: 11,
+        topics: ['vedení, proudění a záření', 'neoprenový oblek', 'tepelná bilance', 'suchý vzduch'] },
 ];
 
 /**

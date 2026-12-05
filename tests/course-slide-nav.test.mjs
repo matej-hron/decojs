@@ -397,7 +397,7 @@ describe('číslování slidů kurzu (D16)', () => {
             }
             return shown;
         };
-        for (const [pages, total] of [[P1_PAGES, 46], [P2_PAGES, 60]]) {
+        for (const [pages, total] of [[P1_PAGES, 46], [P2_PAGES, 63]]) {
             assert.equal(atPath(pages[0][0], () => courseSlideNumbering(null).total), total, pages[0][0]);
             const shown = feet(pages);
             assert.deepEqual(shown.map(([, text]) => text), Array.from({ length: total }, (_, i) => `${i + 1} / ${total}`));
@@ -406,7 +406,7 @@ describe('číslování slidů kurzu (D16)', () => {
         const hustota = feet(P1_PAGES).filter(([page]) => page === 'p1/hustota.html').map(([, text]) => text);
         assert.deepEqual(hustota, ['7 / 46', '8 / 46', '9 / 46', '10 / 46', '11 / 46'], 'Hustota: titulní 7, slidy 8, 9, 38 a Procvič si 11');
         const dalton = feet(P2_PAGES).filter(([page]) => page === 'p2/dalton.html').map(([, text]) => text);
-        assert.equal(dalton[0], '22 / 60', 'Dalton za rozcestníkem (5), Stavovou rovnicí (9) a Výpočty s plyny (7)');
+        assert.equal(dalton[0], '22 / 63', 'Dalton za rozcestníkem (5), Stavovou rovnicí (9) a Výpočty s plyny (7)');
     });
 
     it('stránka mimo kurz (nehotová nebo neznámá kapitola) čísla nemá', () => {
