@@ -7,6 +7,9 @@ import { JSDOM } from 'jsdom';
 
 import { chapterBySlug, chapterNeighbours, courseOfChapter } from '../js/course/courses.js';
 import { createParticles } from '../js/course/gasParticles.js';
+import { lahevState, lahevReadout, lahevSvg, LAHEV_PARAMS } from '../js/course/lahevModel.js';
+import { pressureAfterTemperatureChange } from '../js/physics/gasLaw.js';
+import { readParams } from '../js/course/modelParams.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
@@ -76,4 +79,23 @@ test('Stavová rovnice: procvičování z otázek fyziky plynu a odkazy do P1', 
     for (const href of ['../p1/tlak.html#celkovy', '../p1/stlacovani-plynu.html#spotreba', '../p1/stlacovani-plynu.html#boyle', '../p1/tlak.html#plyn', '../p1/tlak.html#zajimavost-lahev', '../sandbox/gas-law.html']) {
         assert.ok(doc.querySelector(`a[href="${href}"]`), href);
     }
+});
+
+test('Stavová rovnice: model lahve na slidu Lahev na slunci, stejný výpočet jako Pískoviště', () => {
+    const sec = section('lahev');
+    assert.ok(sec.querySelector('.course-slide button.course-thumb[data-open-model="model-lahev"] #nahled-lahev'));
+    assert.ok(sec.querySelector('dialog.course-sim #model-lahev #lahev-plot'));
+    for (const href of ['?tlak=200&t1=20&t2=50#model-lahev', '?tlak=200&t1=20&t2=8#model-lahev']) {
+        assert.ok(sec.querySelector(`a[data-preset-link][href="${href}"]`), href);
+    }
+    assert.match(read('sandbox/gas-law.html'), /from '\.\.\/js\/physics\/gasLaw\.js'/, 'Pískoviště počítá stejnou funkcí');
+    // výsledky příkladu na slidu (asi 220 a 192 bar)
+    assert.equal(Math.round(pressureAfterTemperatureChange(200, 20, 50)), 220);
+    assert.equal(Math.round(pressureAfterTemperatureChange(200, 20, 8)), 192);
+    const sun = lahevReadout(lahevState({ tlak: 200, t1: 20, t2: 50 }));
+    assert.equal(sun.main, 'Manometr ukáže 220,5\u00a0bar (+20,5\u00a0bar)');
+    assert.match(sun.sub, /pracovním tlakem/);
+    assert.match(lahevReadout(lahevState({ tlak: 200, t1: 20, t2: 8 })).sub, /neubylo/);
+    assert.deepEqual(readParams('?tlak=999&t1=40&t2=x', LAHEV_PARAMS), { tlak: 300, t1: 40, t2: 50 });
+    assert.ok(!lahevSvg(lahevState({ tlak: 200, t1: 20, t2: 50 })).includes('NaN'));
 });

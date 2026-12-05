@@ -243,7 +243,13 @@
                         </ol>
                         <p class="course-calc-result"><span>a) asi 220&nbsp;bar, b) asi 192&nbsp;bar</span></p>
                     </details>
-                    <p class="course-alert">Lahev nenech na slunci ani v&nbsp;rozpáleném autě.</p>
+                    <div class="course-row">
+                        <p class="course-alert">Lahev nenech na slunci ani v&nbsp;rozpáleném autě.</p>
+                        <button type="button" class="course-thumb" data-open-model="model-lahev" aria-label="Otevřít model: lahev na slunci a ve vodě">
+                            <span class="course-thumb-plot" id="nahled-lahev"></span>
+                            <span class="course-thumb-hint">Otevřít model</span>
+                        </button>
+                    </div>
                 </div>
             </div>
             <details class="course-more">
@@ -261,8 +267,44 @@
                         dvojnásobek, 200&nbsp;bar (600&nbsp;K je dvakrát 300&nbsp;K). Kov se navíc v&nbsp;žáru oslabí.</p>
                     <p>Ohřátím lahve si vzduch na ponor nepřidáš. V&nbsp;plicích má vzduch vždy 37&nbsp;°C, takže dechů je v&nbsp;lahvi stejně, ať je
                         teplá nebo studená (viz <a href="#izobaricky">Stálý tlak: nádech</a>).</p>
+                    <p>Vyzkoušej v&nbsp;modelu: <a href="?tlak=200&amp;t1=20&amp;t2=50#model-lahev" data-preset-link>a) na slunci →</a>
+                        <a href="?tlak=200&amp;t1=20&amp;t2=8#model-lahev" data-preset-link>b) ve vodě →</a>
+                        <a href="?tlak=200&amp;t1=40&amp;t2=10#model-lahev" data-preset-link>po plnění →</a>
+                        Model je kurzová podoba <a href="../sandbox/gas-law.html">Pískoviště: ohřev a&nbsp;ochlazení lahve</a>.</p>
                 </div>
             </details>
+            <dialog class="course-sim" aria-labelledby="titulek-lahev">
+                <div class="course-model course-slide chart-container" id="model-lahev">
+                    <div class="chart-header">
+                        <h3 id="titulek-lahev">Model: lahev na slunci a&nbsp;ve vodě</h3>
+                        <div class="course-sim-actions">
+                            <button type="button" class="btn btn-small btn-icon" data-fullscreen-for="model-lahev" title="Celá obrazovka">
+                                <span class="fullscreen-icon">⛶</span>
+                                <span class="fullscreen-text">Celá obrazovka</span>
+                            </button>
+                            <button type="button" class="btn btn-small btn-icon course-sim-close" title="Zavřít model" aria-label="Zavřít model">✕</button>
+                        </div>
+                    </div>
+                    <div class="course-model-controls">
+                        <div class="course-slider">
+                            <label for="lahev-tlak">Tlak na manometru <output id="lahev-tlak-hodnota">200&nbsp;bar</output></label>
+                            <input type="range" id="lahev-tlak" min="50" max="300" step="10" value="200" autofocus>
+                        </div>
+                        <div class="course-slider">
+                            <label for="lahev-t1">Teplota před <output id="lahev-t1-hodnota">20&nbsp;°C</output></label>
+                            <input type="range" id="lahev-t1" min="-10" max="80" step="1" value="20">
+                        </div>
+                        <div class="course-slider">
+                            <label for="lahev-t2">Teplota po <output id="lahev-t2-hodnota">50&nbsp;°C</output></label>
+                            <input type="range" id="lahev-t2" min="-10" max="80" step="1" value="50">
+                        </div>
+                        <p class="course-readout" id="lahev-readout" aria-live="polite"></p>
+                    </div>
+                    <div class="course-plot course-figure" id="lahev-plot"></div>
+                    <p class="course-simplification">Stejný výpočet jako v&nbsp;Pískovišti: <var>p</var><sub>2</sub> = <var>p</var><sub>1</sub> · <var>T</var><sub>2</sub>/<var>T</var><sub>1</sub>
+                        s&nbsp;tlakem z&nbsp;manometru, objem lahve se nemění. Pracovní tlak 200&nbsp;bar, zkušební 300&nbsp;bar.</p>
+                </div>
+            </dialog>
         </section>
 
         <section id="izobaricky" class="course-section">

@@ -731,6 +731,7 @@
 
     <script type="module">
         import { fmtNum } from '../js/format.js';
+        import { toKelvin, pressureAfterTemperatureChange } from '../js/physics/gasLaw.js';
         import { initVideoWalkthroughs } from '../js/components/VideoWalkthrough.js';
         // === DOM Elements ===
         const scenarioSelect = document.getElementById('scenarioSelect');
@@ -834,21 +835,8 @@
         // Fire scenario needs wider temp scale
         let tempScaleMax = TEMP_SCALE_MAX;
 
-        /**
-         * Convert Celsius to Kelvin
-         */
-        function toKelvin(c) {
-            return c + 273.15;
-        }
-
-        /**
-         * Calculate P2 using Gay-Lussac's Law
-         */
-        function calculateP2(p1, t1C, t2C) {
-            const t1K = toKelvin(t1C);
-            const t2K = toKelvin(t2C);
-            return p1 * (t2K / t1K);
-        }
+        /** Gay-Lussac's law, shared with the P2 course model (js/physics/gasLaw.js). */
+        const calculateP2 = pressureAfterTemperatureChange;
 
         /**
          * Get fill color based on temperature

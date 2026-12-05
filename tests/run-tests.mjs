@@ -8403,8 +8403,11 @@ describe('format - static numbers in tables and formulas', () => {
         expect(page.includes('updateAbsolutePressureComparison')).toBe(false);
         expect(page.includes("import { SURFACE_PRESSURE } from '../js/decoModel.js'")).toBe(false);
 
-        const calculateP2Body = page.match(
-            /function calculateP2\(p1, t1C, t2C\) \{([\s\S]*?)\n        \}/,
+        // výpočet je ve sdíleném modulu (stejný pro model kurzu P2), Pískoviště ho jen importuje
+        expect(page.includes('const calculateP2 = pressureAfterTemperatureChange;')).toBe(true);
+        const gasLaw = readFileSync(new URL('../js/physics/gasLaw.js', import.meta.url), 'utf8');
+        const calculateP2Body = gasLaw.match(
+            /export function pressureAfterTemperatureChange\(p1, t1C, t2C\) \{([\s\S]*?)\n\}/,
         )?.[1] || '';
         expect(calculateP2Body.includes('return p1 * (t2K / t1K);')).toBe(true);
         expect(calculateP2Body.includes('SURFACE_PRESSURE')).toBe(false);
