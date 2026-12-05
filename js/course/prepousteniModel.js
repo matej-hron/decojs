@@ -62,7 +62,7 @@ export function transfillSvg({ v1, p1, v2, p2 }, { open = false, compact = false
         <rect class="tf-fill" x="${r1(x)}" y="${r1(fy)}" width="${r1(w)}" height="${r1(bottom - fy)}"/>
         <path class="tf-wall" d="M${r1(x)} ${bottom}V${top + 20}Q${r1(x)} ${top} ${r1(x + 20)} ${top}H${cx - 14}V${top - 24}H${cx + 14}V${top}H${r1(x + w - 20)}Q${r1(x + w)} ${top} ${r1(x + w)} ${top + 20}V${bottom}Z"/>
         ${compact ? '' : `
-        <text class="tf-value" x="${cx}" y="${r1(Math.max(fy, top + 30) + 32)}" text-anchor="middle">${bar(p)}</text>
+        <text class="tf-value" x="${cx}" y="${r1(bottom - fy < 44 ? fy - 10 : Math.max(fy, top + 30) + 32)}" text-anchor="middle">${bar(p)}</text>
         <text class="tf-label" x="${cx}" y="${bottom + 32}" text-anchor="middle">${fmtNum(v, 0, 'cs')}${NBSP}l</text>`}`;
     };
     const hose = `<path class="tf-hose" d="M170 ${top - 24}C170 20 430 20 430 ${top - 24}"/>

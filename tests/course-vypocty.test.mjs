@@ -76,3 +76,21 @@ test('Výpočty s plyny: model přepouštění na slidu, stejný výpočet jako 
     assert.deepEqual(readParams('?v1=50&p1=200&v2=x', PREPOUSTENI_PARAMS), { v1: 20, p1: 200, v2: 15, p2: 80 });
     assert.ok(!transfillSvg(st, { open: true }).includes('NaN'));
 });
+
+test('Výpočty s plyny: model kaskády, postupně 179 bar, naráz jen 154 bar jako příklad na slidu', async () => {
+    const { initialCascade, fillFrom, canFill, singleFill, cascadeReadout, cascadeSvg } = await import('../js/course/kaskadaModel.js');
+    const sec = doc.getElementById('kaskada');
+    assert.ok(sec.querySelector('.course-slide button.course-thumb[data-open-model="model-kaskada"] #nahled-kaskada'));
+    assert.equal(sec.querySelectorAll('dialog.course-sim #model-kaskada [data-kaskada]').length, 4);
+    assert.match(read('sandbox/cascade-filling.html'), /equalizedPressureMany\(\[/, 'Pískoviště počítá stejnou funkcí');
+    let s = initialCascade();
+    assert.match(cascadeReadout(s).sub, /Kterým začneš/);
+    s = fillFrom(s, 0); assert.equal(Math.round(s.bottle), 52);
+    s = fillFrom(s, 1); assert.equal(Math.round(s.bottle), 123);
+    s = fillFrom(s, 2); assert.equal(Math.round(s.bottle), 179);
+    assert.ok([0, 1, 2].every(i => !canFill(s, i)), 'po třech krocích už nic nepřiteče');
+    assert.equal(Math.round(singleFill()), 154);
+    assert.match(cascadeReadout(s).sub, /naráz by to bylo 154 bar/);
+    assert.equal(Math.round(fillFrom(initialCascade(), 2).bottle), 154, 'jen ze 200 bar');
+    assert.ok(!cascadeSvg(s, { active: 2 }).includes('NaN'));
+});

@@ -200,6 +200,10 @@
                         </ol>
                         <p class="course-calc-result"><span>postupně 179&nbsp;bar, naráz jen 154&nbsp;bar</span></p>
                     </details>
+                    <button type="button" class="course-thumb" data-open-model="model-kaskada" aria-label="Otevřít model: plnění z kaskády">
+                        <span class="course-thumb-plot" id="nahled-kaskada"></span>
+                        <span class="course-thumb-hint">Otevřít model</span>
+                    </button>
                 </div>
             </div>
             <details class="course-more">
@@ -211,9 +215,34 @@
                     <p>Na velkých plnírnách kompresor zásobníky průběžně doplňuje a&nbsp;lahev na konci dotlačí na plný tlak.</p>
                     <p>Hmotnost vzduchu: 1&nbsp;000&nbsp;l vzduchu váží asi 1,25&nbsp;kg. Plná 15&nbsp;l lahev na 200&nbsp;bar (3&nbsp;000&nbsp;l) je o&nbsp;3,75&nbsp;kg
                         těžší než prázdná. O&nbsp;tolik se potápěč během ponoru odlehčí (viz <a href="../p1/archimeduv-zakon.html#ubytek-vzduchu">Změna vztlaku během ponoru</a>).</p>
-                    <p>V&nbsp;Pískovišti: <a href="../sandbox/cascade-filling.html">plnění z&nbsp;kaskády</a>.</p>
+                    <p>Vyzkoušej v&nbsp;<a href="#model-kaskada" data-preset-link>modelu kaskády →</a> postupné plnění i&nbsp;plnění jen z&nbsp;nejplnějšího
+                        zásobníku. Víc zásobníků a&nbsp;lahví má <a href="../sandbox/cascade-filling.html">Pískoviště: plnění z&nbsp;kaskády</a>.</p>
                 </div>
             </details>
+            <dialog class="course-sim" aria-labelledby="titulek-kaskada">
+                <div class="course-model course-slide chart-container" id="model-kaskada">
+                    <div class="chart-header">
+                        <h3 id="titulek-kaskada">Model: plnění z&nbsp;kaskády</h3>
+                        <div class="course-sim-actions">
+                            <button type="button" class="btn btn-small btn-icon" data-fullscreen-for="model-kaskada" title="Celá obrazovka">
+                                <span class="fullscreen-icon">⛶</span>
+                                <span class="fullscreen-text">Celá obrazovka</span>
+                            </button>
+                            <button type="button" class="btn btn-small btn-icon course-sim-close" title="Zavřít model" aria-label="Zavřít model">✕</button>
+                        </div>
+                    </div>
+                    <div class="course-model-controls">
+                        <button type="button" class="btn course-step-btn" data-kaskada="0" autofocus>plnit z&nbsp;60&nbsp;bar</button>
+                        <button type="button" class="btn course-step-btn" data-kaskada="1">plnit ze 150&nbsp;bar</button>
+                        <button type="button" class="btn course-step-btn" data-kaskada="2">plnit ze 200&nbsp;bar</button>
+                        <button type="button" class="btn course-step-btn" data-kaskada="znovu">znovu</button>
+                        <p class="course-readout" data-kaskada-readout aria-live="polite"></p>
+                    </div>
+                    <div class="course-plot course-figure" data-kaskada-plot></div>
+                    <p class="course-simplification">Stejný výpočet jako v&nbsp;Pískovišti: propojené lahve vyrovnají tlak, <var>p</var> = Σ(<var>p</var> · <var>V</var>) / Σ<var>V</var>,
+                        po vyrovnání teplot. Zásobníky 40&nbsp;l, lahev 15&nbsp;l jako v&nbsp;příkladu.</p>
+                </div>
+            </dialog>
         </section>
 
         <section id="vystup" class="course-section">

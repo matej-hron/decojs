@@ -666,6 +666,7 @@ html:has(.course-page) { scrollbar-gutter: stable; } /* posuvník nemění ší�
 .lh-arrow { fill: none; stroke: var(--slide-fg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .tf-wall { fill: none; stroke: var(--slide-fg); stroke-width: 4; stroke-linejoin: round; }
 .tf-fill { fill: var(--slide-water); opacity: 0.9; }
+.tf-fill-target { fill: var(--slide-highlight); opacity: 0.8; }
 .tf-hose { fill: none; stroke: var(--slide-fg); stroke-width: 6; opacity: 0.7; }
 .tf-valve { fill: var(--slide-alert); stroke: var(--slide-fg); stroke-width: 3; }
 .tf-valve-open { fill: var(--slide-highlight); }
@@ -1008,6 +1009,11 @@ html:has(dialog.course-sim[open]) { overflow: hidden; }
     align-items: baseline;
 }
 .course-implications > li > .course-highlight { white-space: nowrap; }
+@media (max-width: 768px) { /* telefon: na dva sloupce není místo, důsledek pod příčinu */
+    .course-core .course-implications { display: block; }
+    .course-implications > li { display: block; margin-bottom: 0.4em; }
+    .course-implications > li > .course-highlight { display: block; white-space: normal; }
+}
 
 .course-table {
     border-collapse: collapse;
