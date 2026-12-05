@@ -75,15 +75,16 @@ test('Teplo: slide 57 má opravená čísla: 3 000× na litr, 25× vedení', () 
     assert.ok(slide(57).closest('section').querySelector('a[href="../p1/hustota.html?mesic=8#model-lom"]'));
 });
 
-test('Teplo: slide 58 drží text přednášky, výklad upřesní vyzařování pod vodou', () => {
+test('Teplo: slide 58 drží text přednášky, jen vyzařování upřesněné podle Jahnse (Matej 2026-12)', () => {
     const s = text(slide(58));
-    for (const line of ['Základní způsoby přenosu tepla:', 'Vyzařováním', 'Pro potápění je bezvýznamné.', 'Vedením',
+    for (const line of ['Základní způsoby přenosu tepla:', 'Vyzařováním', 'Pod vodou málo významné, na vzduchu a v suchém obleku se uplatní.', 'Vedením',
         'Uplatňuje se hlavně v tuhých tělesech, např. prostup tepla izolačním oblekem.', 'Prouděním',
         'Velmi účinné. Proudění vody kolem těla plavce by měl zabránit izolační oblek.']) {
         assert.ok(s.includes(line), line);
     }
     assert.match(more(58), /Vyzařování je bezvýznamné pod vodou/);
     assert.match(more(58), /odpařování/);
+    assert.doesNotMatch(text(slide(58)), /Pro potápění je bezvýznamné/);
 });
 
 test('Teplo: slide 59 říká, že izolace s hloubkou klesá (rozhodnutí 2), zdroje a bezpečnost ve Více', () => {
