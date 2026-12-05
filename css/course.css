@@ -657,6 +657,13 @@ html:has(.course-page) { scrollbar-gutter: stable; } /* posuvník nemění ší�
 .pd-wall { fill: none; stroke: var(--slide-fg); stroke-width: 4; }
 .pd-mark { stroke: var(--slide-fg); stroke-width: 2; stroke-dasharray: 4 4; }
 .pd-label { fill: var(--slide-fg); font-size: 20px; }
+.lh-wall { fill: none; stroke: var(--slide-fg); stroke-width: 4; }
+.lh-fill { opacity: 0.9; }
+.lh-mark { stroke: var(--slide-fg); stroke-width: 2; stroke-dasharray: 6 6; opacity: 0.6; }
+.lh-value { fill: #10283a; font-size: 22px; font-weight: 600; }
+.lh-label { fill: var(--slide-fg); font-size: 22px; }
+.lh-small { font-size: 18px; }
+.lh-arrow { fill: none; stroke: var(--slide-fg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 /* BCD a zátěžový opasek (A9, slide 35): křídlo s deskou zezadu. Vesta tmavá, popruhy tmavé se světlým okrajem,
    přezky a deska světlé, olovo šedé (žlutá fig-weight patří závaží na pístu a plynu). Vzorník variant: docs/course/vzornik-bcd.html. */
 .course-figure svg .fig-bcd { fill: var(--slide-on-accent); stroke: var(--slide-on-accent); stroke-width: 3; stroke-linejoin: round; }
