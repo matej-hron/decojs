@@ -28,7 +28,7 @@ test('Stavová rovnice: první kapitola P2, před Výpočty s plyny', () => {
 
 test('Stavová rovnice: titulní slide, šest slidů výkladu a dvě Procvič si; čísla přednášky nemá', () => {
     assert.deepEqual([...doc.querySelectorAll('main > section')].map(s => s.id),
-        ['stavova-rovnice', 'kelviny', 'stavova', 'izochoricky', 'lahev', 'izobaricky', 'adiabaticky', 'procvic-stav', 'procvic']);
+        ['stavova-rovnice', 'opakovani', 'rozcvicka', 'kelviny', 'stavova', 'izochoricky', 'lahev', 'izobaricky', 'adiabaticky', 'procvic-stav', 'procvic']);
     assert.ok(slides.every(s => !s.dataset.slideNumber), 'kapitola v přednášce zatím není');
     assert.equal(text(slides[0].querySelector('h1')), 'Stavová rovnice plynu');
     assert.deepEqual(slides.slice(-2).map(s => s.dataset.slideType), ['practice', 'practice']);
@@ -69,10 +69,11 @@ test('Stavová rovnice: animace dvou nádob, teplá má rychlejší částice', 
 
 test('Stavová rovnice: procvičování z otázek fyziky plynu a odkazy do P1', () => {
     const blocks = [...doc.querySelectorAll('.course-practice')].map(el => [el.dataset.quizSource, el.dataset.questionIds]);
-    assert.deepEqual(blocks, [['data/quiz-physics.json', '21,22,24,27'], ['data/quiz-physics.json', '25,26,28']]);
+    assert.deepEqual(blocks, [['data/quiz-physics.json', '54,43,62'], ['data/quiz-physics.json', '21,22,24,27'], ['data/quiz-physics.json', '25,26,28']]);
     const quiz = JSON.parse(read('data/quiz-physics.json')).questions;
     for (const id of [21, 22, 24, 25, 26, 27, 28]) assert.equal(quiz.find(q => q.id === id)?.category, 'fyzika-plynu', String(id));
-    for (const href of ['../p1/stlacovani-plynu.html#boyle', '../p1/tlak.html#plyn', '../p1/tlak.html#zajimavost-lahev', '../sandbox/gas-law.html']) {
+    for (const id of [54, 43, 62]) assert.ok(quiz.find(q => q.id === id), `rozcvička ${id}`);
+    for (const href of ['../p1/tlak.html#celkovy', '../p1/stlacovani-plynu.html#spotreba', '../p1/stlacovani-plynu.html#boyle', '../p1/tlak.html#plyn', '../p1/tlak.html#zajimavost-lahev', '../sandbox/gas-law.html']) {
         assert.ok(doc.querySelector(`a[href="${href}"]`), href);
     }
 });

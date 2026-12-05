@@ -11,7 +11,7 @@ export const P2_INDEX_SLIDES = 5;
 
 /** @type {import('./p1Course.js').Chapter[]} */
 export const P2_CHAPTERS = [
-    { slug: 'stavova-rovnice', title: 'Stavová rovnice plynu', slides: 'nové', level: 'P★★', status: 'ready', courseSlides: 9,
+    { slug: 'stavova-rovnice', title: 'Stavová rovnice plynu', slides: 'nové', level: 'P★★', status: 'ready', courseSlides: 11,
         topics: ['teplota v kelvinech', 'stavová rovnice', 'lahev na slunci', 'zamrzání automatiky'] },
     { slug: 'vypocty-s-plyny', title: 'Výpočty s plyny', slides: 'nové', level: 'P★★', status: 'ready', courseSlides: 7,
         topics: ['přepouštění mezi lahvemi', 'plnění z kaskády', 'vzduch na výstup'] },
