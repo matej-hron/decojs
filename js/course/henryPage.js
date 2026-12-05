@@ -5,6 +5,7 @@
  *  - slide 46: simulátor sycení tkání (`js/components/TissueSaturationSim.js`, jako v Pískovišti), s předvolbou
  *    hloubky z náhledu (`data-model-params="hloubka=30"`) a s klávesami jen v otevřeném překryvu.
  * Obě jsou vždy česky (pevný překladač), nezávisle na jazyku webu.
+ * Vlastní model kurzu má jen nový slide „Pokus: píst nad vodou“ (J kap. 7, `js/components/PistonDissolution.js`).
  */
 
 import { initChapter } from './chapter.js';
@@ -13,6 +14,7 @@ import { readParams, syncUrl } from './modelParams.js';
 import { createTranslator } from '../i18n.js';
 import { TissueSaturationSim, renderTissueSimMarkup } from '../components/TissueSaturationSim.js';
 import { GasPathway, renderGasPathway } from '../components/GasPathway.js';
+import { initPistonModel, pistonThumb } from '../components/PistonDissolution.js';
 import { registerServiceWorker } from '../swRegister.js';
 
 /** Předvolba simulátoru v adrese: `?hloubka=30` (m, jako posuvník simulátoru 0–40 m). */
@@ -76,9 +78,12 @@ if (typeof document !== 'undefined') {
     registerServiceWorker('../sw.js');
     const translator = createTranslator('cs');
     const host = document.getElementById('syceni-sim');
+    const pistThumb = document.getElementById('nahled-pist');
+    if (pistThumb) pistThumb.innerHTML = pistonThumb();
     const overlays = initModelOverlays({
         'model-syceni': () => initSaturationOverlay({ host, dialog: host.closest('dialog'), translator }),
         'model-vymena': () => initPathwayOverlay({ host: document.getElementById('vymena-host'), translator }),
+        'model-pist': () => initPistonModel(document.getElementById('model-pist')),
     });
     initPresetLinks(overlays);
     initChapter().then(() => overlays.openFromHash());

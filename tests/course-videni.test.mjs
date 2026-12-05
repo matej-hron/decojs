@@ -36,7 +36,7 @@ const points = (d) => [...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map(m => [Num
 test('Vidění: kapitola je hotová, slidy 48–54, P★★, za Henrym', () => {
     const c = chapterBySlug('videni');
     assert.equal(c.status, 'ready');
-    assert.equal(c.slides, '48–54');
+    assert.equal(c.slides, '48–54 a nové');
     assert.equal(c.level, 'P★★');
     assert.equal(doc.body.dataset.courseChapter, 'videni');
     assert.equal(chapterNeighbours('henry').next?.slug, 'videni');
@@ -46,7 +46,9 @@ test('Vidění: kapitola je hotová, slidy 48–54, P★★, za Henrym', () => {
 });
 
 test('Vidění: titulní slide, pak slidy 48–54 a Procvič si, nadpisy a typy', () => {
-    assert.deepEqual(slides.map(s => s.dataset.slideNumber ?? null), [null, '48', '49', '50', '51', '52', '53', '54', null]);
+    assert.deepEqual(slides.map(s => s.dataset.slideNumber ?? null), [null, '48', '49', '50', null, '51', '52', '53', '54', null]);
+    assert.equal(doc.querySelector('#viditelnost > .course-slide').dataset.slideType, 'content');
+    assert.match(text(doc.querySelector('#viditelnost > .course-slide')), /po 5–10 minutách, úplně až po 20–25 minutách/);
     assert.equal(slides[0].dataset.slideType, 'title');
     assert.equal(text(slides[0].querySelector('h1')), 'Vidění pod vodou');
     assert.equal(doc.querySelectorAll('h1').length, 1);

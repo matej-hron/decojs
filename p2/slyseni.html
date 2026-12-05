@@ -42,10 +42,11 @@
                 <summary>Více <span class="course-summary-hint">o&nbsp;kapitole</span></summary>
                 <div class="course-more-body">
                     <div class="course-chapter-intro">
-                        <p>Pod vodou slyšíš jinak než na vzduchu. Zvuk je rychlejší, ale hůř poznáš, odkud přichází. Kapitola je krátká:
-                            dvě věci, které se hodí vědět pro domluvu pod vodou a&nbsp;před výstupem.</p>
+                        <p>Pod vodou slyšíš jinak než na vzduchu. Zvuk je rychlejší, slyšíš ho hlavně kostmi lebky, z&nbsp;hladiny
+                            skoro neprojde a&nbsp;hůř poznáš, odkud přichází. Hodí se to pro domluvu pod vodou a&nbsp;před výstupem.</p>
                     </div>
-                    <p>Osnova výcviku SPČR řadí slyšení pod vodou do kurzu P★★. Tady jen princip, bez detailů.</p>
+                    <p>Osnova výcviku SPČR řadí slyšení pod vodou do kurzu P★★. Tady jen princip, podrobnosti jsou
+                        v&nbsp;J.&nbsp;Jahns: <em>Fyzika pro potápěče</em>, kap.&nbsp;12.</p>
                 </div>
             </details>
         </section>
@@ -100,6 +101,79 @@
             </details>
         </section>
 
+        <!-- Nový slide (J kap. 12.3, s. 97). -->
+        <section id="kosti" class="course-section">
+            <div class="course-slide" data-slide-type="content">
+                <h2>Pod vodou slyšíš kostmi</h2>
+                <div class="course-core">
+                    <ul>
+                        <li>Na vzduchu jde zvuk zvukovodem na bubínek a&nbsp;kůstkami do vnitřního ucha.</li>
+                        <li>Pod vodou tudy projde jen malá část. <span class="course-highlight">Většinu slyšíš kostmi lebky</span>,
+                            ty vedou chvění přímo do vnitřního ucha.</li>
+                        <li>Proto je jedno, jestli máš v&nbsp;uchu vodu.</li>
+                    </ul>
+                </div>
+            </div>
+            <details class="course-more">
+                <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
+                <div class="course-more-body">
+                    <p>Kostní vedení znáš i&nbsp;na suchu: když chroupeš oříšky nebo ti zubař vrtá zub, slyšíš to přes kosti. Na vzduchu se
+                        jinak uplatní jen u&nbsp;velmi silných zvuků, pod vodou tvoří většinu toho, co slyšíš (J s.&nbsp;97).</p>
+                    <p>Proč bubínek pod vodou skoro nepomáhá: voda a&nbsp;vzduch mají velmi odlišnou akustickou impedanci (odpor, který
+                        prostředí klade chvění), voda asi 3&nbsp;500× větší. Chvění vody se proto do vzduchu ve zvukovodu skoro nepředá, a&nbsp;to
+                        ani když je zvukovod zaplavený.</p>
+                    <p>Kostní vedení zkresluje i&nbsp;určení směru, viz <a href="#procvic">poslední slide kapitoly</a>.</p>
+                </div>
+            </details>
+        </section>
+
+        <!-- Nový slide (J kap. 12.3, s. 97–98): zvuk z hladiny pod vodu neprojde. Mezní úhel arcsin(344/1483) ≈ 13°. -->
+        <section id="hladina" class="course-section">
+            <div class="course-slide" data-slide-type="figure">
+                <h2>Z&nbsp;hladiny pod vodu zvuk neprojde</h2>
+                <div class="course-core course-core-figure-wide">
+                    <div>
+                        <p>Zvuk ze vzduchu se od hladiny skoro celý odrazí. Projde jen ten, který dopadá skoro kolmo,
+                            a&nbsp;i&nbsp;z&nbsp;něj málo.</p>
+                        <p><span class="course-highlight">Volat na potápěče pod hladinou nemá cenu.</span></p>
+                        <p>Nad klidnou hladinou se zvuk naopak nese daleko.</p>
+                    </div>
+                    <figure class="course-figure course-illustration">
+                        <svg viewBox="0 0 600 320" role="img" aria-label="Zvuk z úst nad hladinou: šikmé paprsky se od hladiny odrazí zpět nahoru, pod vodu projde jen slabý paprsek, který dopadá skoro kolmo">
+                        <clipPath id="hladina-rohy"><rect width="600" height="320" rx="16"/></clipPath>
+                        <g clip-path="url(#hladina-rohy)">
+                        <rect class="fig-sky" x="0" y="0" width="600" height="170"/>
+                        <rect class="fig-water" x="0" y="170" width="600" height="150"/>
+                        <path class="fig-ray-back" d="M110 170L-50 40M200 170L100 40M265 170L230 40"/>
+                        <path class="fig-ray-edge" d="M300 40L110 170M300 40L200 170M300 40L265 170"/>
+                        <path class="fig-ray" d="M300 40L110 170M300 40L200 170M300 40L265 170"/>
+                        <path class="fig-ray-edge fig-mid" d="M300 40L300 170"/>
+                        <path class="fig-ray fig-mid" d="M300 40L300 170"/>
+                        <path class="fig-ray fig-weak" d="M300 170L300 300"/>
+                        <circle class="fig-sun" cx="300" cy="40" r="16"/>
+                        <text x="24" y="60" class="fig-label-xl">odraz</text>
+                        <text x="330" y="52" class="fig-label-xl">zvuk</text>
+                        <text x="330" y="265" class="fig-label-xl fig-label-light">projde málo</text>
+                        </g>
+                        </svg>
+                        <figcaption>Projde jen zvuk, který dopadá do 13° od kolmice</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <details class="course-more">
+                <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
+                <div class="course-more-body">
+                    <p>Zvuk se na hladině láme podobně jako světlo, jen naopak: ve vodě je rychlejší, a&nbsp;proto se láme od kolmice. Když
+                        dopadá víc než asi 13° od kolmice, pod vodu už nepronikne vůbec a&nbsp;celý se odrazí (13° = arcsin 344/1&nbsp;483, poměr
+                        rychlostí zvuku ve vzduchu a&nbsp;ve vodě při 20&nbsp;°C). Je to stejný jev jako u&nbsp;světla zpod hladiny
+                        (<a href="videni.html#okno">Snellovo okno</a>), jen pro zvuk ze vzduchu.</p>
+                    <p>A&nbsp;i&nbsp;to, co dopadá kolmo, se většinou odrazí, protože voda a&nbsp;vzduch mají velmi odlišnou akustickou
+                        impedanci (viz <a href="#kosti">Pod vodou slyšíš kostmi</a>). Opačně to platí taky: zvuk z&nbsp;vody se nad hladinu
+                        skoro nedostane. Proto se na hladině domlouvej, až mají oba hlavu nad vodou (J s.&nbsp;97–98).</p>
+                </div>
+            </details>
+        </section>
+
         <!-- Slide 56. Kapitola nemá Procvič si (SPČR na slyšení otázky nemá), poslední zastávka proto nese kotvu #procvic:
              krok zpět z další kapitoly míří na ni (js/course/slideNav.js). -->
         <section id="procvic" class="course-section">
@@ -117,7 +191,13 @@
                         Ve vodě je zvuk asi 4,5× rychlejší, a&nbsp;rozdíl mezi ušima je proto asi 4,5× menší. Navíc voda přenáší zvuk přímo
                         do kostí lebky, takže ho obě uši slyší skoro současně. Směr se pod vodou proto určuje mnohem hůř.</p>
                     <p><strong>Prakticky:</strong> signál ťuknutím do lahve kamarád uslyší, ale neví, odkud přišel, a&nbsp;musí se rozhlédnout.
-                        Slyšíš-li loď, nevíš, odkud jede: před výstupem se rozhlédni.</p>
+                        Slyšíš-li loď, nevíš, odkud jede: před výstupem se rozhlédni. Podle toho, jestli hluk šroubu sílí, nebo slábne,
+                        ale poznáš, jestli se blíží, nebo vzdaluje (J s.&nbsp;99).</p>
+                    <p>Proč nefunguje ani druhé vodítko, rozdíl hlasitosti v&nbsp;obou uších: na vzduchu hlava stíní vyšší tóny. Pod vodou
+                        jsou vlny 4,5× delší, a&nbsp;hlava by stínila až tóny kolem 5&nbsp;000&nbsp;Hz, které jsou vzácné.</p>
+                    <p><strong>Ultrazvuk</strong> se pod vodou šíří dobře a&nbsp;potápěči ho využívají: vysílač na lahvi posílá tlak do
+                        počítače na zápěstí, ruční sonar měří vzdálenost ke dnu nebo stěně, podvodní telefon přenáší řeč na stovky metrů
+                        (J s.&nbsp;99–100).</p>
                 </div>
             </details>
         </section>
