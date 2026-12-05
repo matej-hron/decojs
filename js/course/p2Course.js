@@ -17,14 +17,14 @@ export const P2_CHAPTERS = [
         topics: ['přepouštění mezi lahvemi', 'plnění z kaskády', 'vzduch na výstup'] },
     { slug: 'dalton', title: 'Parciální tlak a Daltonův zákon', slides: '39–41 a nové', level: 'P★★', status: 'ready', courseSlides: 8,
         topics: ['Daltonův zákon', 'parciální tlak', 'meze dýchaných plynů', 'nitrox: MOD a EAD'] },
-    { slug: 'henry', title: 'Rozpouštění plynů v kapalinách', slides: '42–47 a nové', level: 'P★★', status: 'ready', courseSlides: 11,
+    { slug: 'henry', title: 'Rozpouštění plynů v kapalinách', slides: '42–47 a nové', level: 'P★★', status: 'ready', courseSlides: 12,
         topics: ['Henryho zákon', 'sycení tkání', 'bubliny při výstupu'] },
-    { slug: 'videni', title: 'Vidění pod vodou', slides: '48–54', level: 'P★★', status: 'ready', courseSlides: 9,
+    { slug: 'videni', title: 'Vidění pod vodou', slides: '48–54 a nové', level: 'P★★', status: 'ready', courseSlides: 10,
         topics: ['barvy pod vodou', 'Snellovo okno', 'lom světla', 'vidění bez masky'] },
-    { slug: 'slyseni', title: 'Slyšení pod vodou', slides: '55–56', level: 'P★★', status: 'ready', courseSlides: 3,
-        topics: ['rychlost zvuku ve vodě', 'odkud zvuk přichází'] },
-    { slug: 'teplo', title: 'Přenos tepla', slides: '57–60', level: 'P★★', status: 'ready', courseSlides: 8,
-        topics: ['vedení, proudění a záření', 'neoprenový oblek', 'oblek v hloubce'] },
+    { slug: 'slyseni', title: 'Slyšení pod vodou', slides: '55–56 a nové', level: 'P★★', status: 'ready', courseSlides: 5,
+        topics: ['rychlost zvuku ve vodě', 'kostní vedení', 'zvuk z hladiny', 'odkud zvuk přichází'] },
+    { slug: 'teplo', title: 'Přenos tepla', slides: '57–60 a nové', level: 'P★★', status: 'ready', courseSlides: 11,
+        topics: ['vedení, proudění a záření', 'neoprenový oblek', 'tepelná bilance', 'suchý vzduch'] },
 ];
 
 /**

@@ -494,7 +494,7 @@ test('titulní slide: „Kapitola N z M“ v kurzu kapitoly a na kurzu počet ka
     // P2: kapitoly se počítají v kurzu P2
     assert.equal(titleKicker('dalton'), 'Kapitola 3 z 7');
     assert.equal(titleKicker('teplo'), 'Kapitola 7 z 7');
-    assert.equal(titleKicker(null, P2_CHAPTERS, P2_COURSE.indexSlides), '7 kapitol · 60 slidů');
+    assert.equal(titleKicker(null, P2_CHAPTERS, P2_COURSE.indexSlides), '7 kapitol · 67 slidů');
     assert.equal(titleKicker('neznama'), '');
     const few = [{ slug: 'a', status: 'ready', courseSlides: 1 }, { slug: 'b', status: 'planned' }];
     assert.equal(titleKicker(null, few), '2 kapitoly · 7 slidů');

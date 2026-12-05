@@ -32,7 +32,7 @@ test('Henry: kapitola je hotová, slidy 42–47, za Daltonem', () => {
 });
 
 test('Henry: titulní slide, pak slidy 42–47 a dvě Procvič si', () => {
-    assert.deepEqual(slides.map(s => s.dataset.slideNumber ?? null), [null, '42', '43', '44', '45', '46', null, null, '47', null, null]);
+    assert.deepEqual(slides.map(s => s.dataset.slideNumber ?? null), [null, '42', null, '43', '44', '45', '46', null, null, '47', null, null]);
     assert.equal(slides[0].dataset.slideType, 'title');
     assert.equal(text(slides[0].querySelector('h1')), 'Rozpouštění plynů v kapalinách');
     assert.equal(doc.querySelectorAll('h1').length, 1);
@@ -254,7 +254,7 @@ test('Henry: animace výměny plynů v překryvu slidu 45, jedna definice s tiss
 test('Henry: nové slidy poločasy a přesycení – výsledky odpovídají výpočtu', () => {
     const sec = (id) => text(doc.getElementById(id).querySelector('.course-slide'));
     const ids = [...doc.querySelectorAll('main > section')].map(s => s.id);
-    assert.deepEqual(ids.slice(6, 8), ['polocasy', 'presyceni']);
+    assert.deepEqual(ids.slice(7, 9), ['polocasy', 'presyceni']);
     const p0 = 0.79, p1 = 4 * 0.79;
     const got = [1, 2, 3].map(n => (p0 + (1 - 0.5 ** n) * (p1 - p0)).toFixed(2).replace('.', ','));
     assert.deepEqual(got, ['1,98', '2,57', '2,86']);
@@ -262,4 +262,30 @@ test('Henry: nové slidy poločasy a přesycení – výsledky odpovídají výp
     assert.match(sec('presyceni'), /přesycená/);
     assert.ok(doc.querySelector('a[href="../sandbox/tissue-saturation.html"]'));
     assert.ok(doc.querySelector('a[href="../m-values.html"]'));
+});
+
+test('Henry: model Pokus: píst nad vodou (J s. 56–58) – Boyle hned, pak pomalé klesání, bubliny jen při rychlém odlehčení', async () => {
+    const { initialState, step, gasVolume, saturation } = await import('../js/physics/dissolution.js');
+    const { pistonSvg, pistonReadout, pistonThumb } = await import('../js/components/PistonDissolution.js');
+    assert.equal(doc.getElementById('pist').querySelector('.course-slide').dataset.slideType, 'models');
+    assert.ok(doc.querySelector('[data-open-model="model-pist"]'));
+    assert.ok(doc.getElementById('model-pist')?.closest('dialog.course-sim'));
+    let s = { ...initialState(1), load: 2 };
+    s = step(s, 0);
+    assert.equal(s.gasPressure, 2, 'odlehčení i zatížení najednou nesmí dát NaN (Infinity · 0)');
+    assert.ok(Math.abs(gasVolume(s) - 0.5) < 1e-9, 'hned po zatížení Boyle: polovina');
+    for (let i = 0; i < 300; i++) s = step(s, 0.1);
+    assert.ok(gasVolume(s) < 0.32 && gasVolume(s) > 0.29, `píst klesl dál: ${gasVolume(s)}`);
+    assert.ok(Math.abs(s.dissolved - 2 * initialState(1).dissolved) < 1e-3, 'dvojnásobný tlak, dvojnásobek rozpuštěného plynu');
+    assert.ok(Math.abs(s.gas + s.dissolved - (1 + initialState(1).dissolved)) < 1e-9, 'plyn nezmizí');
+    let fast = { ...s, load: 1 }, slow = { ...s, load: 1 }, fastBubbles = 0, slowBubbles = 0, maxSlow = 0;
+    for (let i = 0; i < 400; i++) {
+        fast = step(fast, 0.1); slow = step(slow, 0.1, { rampRate: 0.05 });
+        fastBubbles += fast.bubbles; slowBubbles += slow.bubbles; maxSlow = Math.max(maxSlow, saturation(slow));
+    }
+    assert.ok(fastBubbles > 10, String(fastBubbles));
+    assert.equal(slowBubbles, 0);
+    assert.ok(maxSlow < 1.4);
+    assert.match(pistonReadout({ ...s, gasPressure: 1, tension: 1.8, bubbles: true }).sub, /přesycená 1,8×/);
+    assert.doesNotMatch(pistonSvg(s) + pistonThumb(), /NaN/);
 });
