@@ -60,3 +60,19 @@ test('Výpočty s plyny: procvičování ze spotřeby a plánování, odkazy do 
         assert.ok(doc.querySelector(`a[href="${href}"]`), href);
     }
 });
+
+test('Výpočty s plyny: model přepouštění na slidu, stejný výpočet jako Pískoviště', async () => {
+    const { transfillState, transfillReadout, transfillSvg, PREPOUSTENI_PARAMS } = await import('../js/course/prepousteniModel.js');
+    const { readParams } = await import('../js/course/modelParams.js');
+    const sec = doc.getElementById('prepousteni');
+    assert.ok(sec.querySelector('.course-slide button.course-thumb[data-open-model="model-prepousteni"] #nahled-prepousteni'));
+    assert.ok(sec.querySelector('dialog.course-sim #model-prepousteni #prepousteni-plot'));
+    assert.ok(sec.querySelector('a[data-preset-link][href="?v1=18&p1=200&v2=15&p2=80#model-prepousteni"]'));
+    assert.match(read('sandbox/transfilling.html'), /const calculateFinalPressure = equalizedPressure;/, 'Pískoviště počítá stejnou funkcí');
+    const st = transfillState({ v1: 18, p1: 200, v2: 15, p2: 80 });
+    assert.equal(Math.round(st.final), 145, 'výsledek příkladu na slidu');
+    assert.equal(transfillReadout(st, false).main, 'Zásoby: 3 600 l + 1 200 l = 4 800 l vzduchu na hladině');
+    assert.equal(transfillReadout(st, true).main, 'Tlak se vyrovná na 145,5 bar');
+    assert.deepEqual(readParams('?v1=50&p1=200&v2=x', PREPOUSTENI_PARAMS), { v1: 20, p1: 200, v2: 15, p2: 80 });
+    assert.ok(!transfillSvg(st, { open: true }).includes('NaN'));
+});

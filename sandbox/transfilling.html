@@ -502,6 +502,7 @@
 
     <script type="module">
         import { fmtNum } from '../js/format.js';
+        import { equalizedPressure } from '../js/physics/transfill.js';
         import { translate } from '../js/i18n.js';
         import { initVideoWalkthroughs } from '../js/components/VideoWalkthrough.js';
         // DOM Elements
@@ -540,15 +541,8 @@
         // Max pressure for fill height calculation
         const MAX_PRESSURE = 300;
 
-        /**
-         * Calculate the final equalized pressure using Boyle's Law
-         * P_final = (P1*V1 + P2*V2) / (V1 + V2)
-         */
-        function calculateFinalPressure(v1, p1, v2, p2) {
-            const totalGas = (p1 * v1) + (p2 * v2);
-            const totalVolume = v1 + v2;
-            return totalGas / totalVolume;
-        }
+        /** Boyle's law, P_final = (P1*V1 + P2*V2) / (V1 + V2); shared with the P2 course model (js/physics/transfill.js). */
+        const calculateFinalPressure = equalizedPressure;
 
         /**
          * Resolve a select + custom-input pair to a numeric volume in litres.

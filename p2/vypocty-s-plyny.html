@@ -67,6 +67,10 @@
                             <span class="course-highlight">Vzduchu nepřibude, jen se rozdělí.</span></p>
                         <p>Zásoba vzduchu v&nbsp;lahvi (litry na hladině) je <var>p</var> · <var>V</var>. Zásoby se sečtou a&nbsp;rozdělí na oba objemy:</p>
                         <p class="course-formula"><var>p</var> = <span class="course-frac"><span><var>p</var><sub>1</sub> · <var>V</var><sub>1</sub> + <var>p</var><sub>2</sub> · <var>V</var><sub>2</sub></span><span class="course-frac-slash">/</span><span><var>V</var><sub>1</sub> + <var>V</var><sub>2</sub></span></span></p>
+                        <button type="button" class="course-thumb" data-open-model="model-prepousteni" aria-label="Otevřít model: přepouštění mezi lahvemi">
+                            <span class="course-thumb-plot" id="nahled-prepousteni"></span>
+                            <span class="course-thumb-hint">Otevřít model</span>
+                        </button>
                     </div>
                     <figure class="course-figure course-illustration">
                         <svg viewBox="0 0 600 360" role="img" aria-label="Dvě lahve propojené přepouštěcí hadicí: vlevo 18 litrů na 200 barů, vpravo 15 litrů na 80 barů. Vzduch proudí z plnější do prázdnější, dokud se tlaky nevyrovnají">
@@ -105,9 +109,50 @@
                     <p>Přepouští se přepouštěcí hadicí (přepouštěčkou) s&nbsp;manometrem a&nbsp;odvzdušňovacím ventilem. Jen čistý vzduch
                         z&nbsp;lahve, která je k&nbsp;tomu určená. Starší ventily s&nbsp;mechanickou rezervou se při plnění i&nbsp;přepouštění musí
                         otevřít.</p>
-                    <p>V&nbsp;Pískovišti: <a href="../sandbox/transfilling.html">přepouštění mezi lahvemi</a>.</p>
+                    <p>Vyzkoušej v&nbsp;modelu: <a href="?v1=18&amp;p1=200&amp;v2=15&amp;p2=80#model-prepousteni" data-preset-link>lahve ze slidu →</a>
+                        <a href="?v1=12&amp;p1=200&amp;v2=3&amp;p2=0#model-prepousteni" data-preset-link>malá prázdná lahev →</a>
+                        <a href="?v1=7&amp;p1=200&amp;v2=20&amp;p2=50#model-prepousteni" data-preset-link>malá plná do velké →</a>
+                        Model je kurzová podoba <a href="../sandbox/transfilling.html">Pískoviště: přepouštění mezi lahvemi</a>.</p>
                 </div>
             </details>
+            <dialog class="course-sim" aria-labelledby="titulek-prepousteni">
+                <div class="course-model course-slide chart-container" id="model-prepousteni">
+                    <div class="chart-header">
+                        <h3 id="titulek-prepousteni">Model: přepouštění mezi lahvemi</h3>
+                        <div class="course-sim-actions">
+                            <button type="button" class="btn btn-small btn-icon" data-fullscreen-for="model-prepousteni" title="Celá obrazovka">
+                                <span class="fullscreen-icon">⛶</span>
+                                <span class="fullscreen-text">Celá obrazovka</span>
+                            </button>
+                            <button type="button" class="btn btn-small btn-icon course-sim-close" title="Zavřít model" aria-label="Zavřít model">✕</button>
+                        </div>
+                    </div>
+                    <div class="course-model-controls">
+                        <div class="course-slider">
+                            <label for="prepousteni-v1">Lahev 1 <output id="prepousteni-v1-hodnota">18&nbsp;l</output></label>
+                            <input type="range" id="prepousteni-v1" min="3" max="20" step="1" value="18" autofocus>
+                        </div>
+                        <div class="course-slider">
+                            <label for="prepousteni-p1">Tlak 1 <output id="prepousteni-p1-hodnota">200&nbsp;bar</output></label>
+                            <input type="range" id="prepousteni-p1" min="0" max="300" step="10" value="200">
+                        </div>
+                        <div class="course-slider">
+                            <label for="prepousteni-v2">Lahev 2 <output id="prepousteni-v2-hodnota">15&nbsp;l</output></label>
+                            <input type="range" id="prepousteni-v2" min="3" max="20" step="1" value="15">
+                        </div>
+                        <div class="course-slider">
+                            <label for="prepousteni-p2">Tlak 2 <output id="prepousteni-p2-hodnota">80&nbsp;bar</output></label>
+                            <input type="range" id="prepousteni-p2" min="0" max="300" step="10" value="80">
+                        </div>
+                        <button type="button" class="btn course-step-btn" id="prepousteni-otevrit">otevřít ventily</button>
+                        <button type="button" class="btn course-step-btn" id="prepousteni-znovu">znovu</button>
+                        <p class="course-readout" id="prepousteni-readout" aria-live="polite"></p>
+                    </div>
+                    <div class="course-plot course-figure" id="prepousteni-plot"></div>
+                    <p class="course-simplification">Stejný výpočet jako v&nbsp;Pískovišti: <var>p</var> = (<var>p</var><sub>1</sub> · <var>V</var><sub>1</sub> + <var>p</var><sub>2</sub> · <var>V</var><sub>2</sub>) / (<var>V</var><sub>1</sub> + <var>V</var><sub>2</sub>),
+                        po vyrovnání teplot. Šířka lahve odpovídá objemu, výška náplně tlaku.</p>
+                </div>
+            </dialog>
         </section>
 
         <section id="prepousteni-priklad" class="course-section">
