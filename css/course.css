@@ -664,6 +664,15 @@ html:has(.course-page) { scrollbar-gutter: stable; } /* posuvník nemění ší�
 .lh-label { fill: var(--slide-fg); font-size: 22px; }
 .lh-small { font-size: 18px; }
 .lh-arrow { fill: none; stroke: var(--slide-fg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.tf-wall { fill: none; stroke: var(--slide-fg); stroke-width: 4; stroke-linejoin: round; }
+.tf-fill { fill: var(--slide-water); opacity: 0.9; }
+.tf-fill-target { fill: var(--slide-highlight); opacity: 0.8; }
+.tf-hose { fill: none; stroke: var(--slide-fg); stroke-width: 6; opacity: 0.7; }
+.tf-valve { fill: var(--slide-alert); stroke: var(--slide-fg); stroke-width: 3; }
+.tf-valve-open { fill: var(--slide-highlight); }
+.tf-valve-mark { stroke: var(--slide-fg); stroke-width: 4; stroke-linecap: round; }
+.tf-value { fill: #fff; font-size: 22px; font-weight: 600; }
+.tf-label { fill: var(--slide-fg); font-size: 22px; }
 /* BCD a zátěžový opasek (A9, slide 35): křídlo s deskou zezadu. Vesta tmavá, popruhy tmavé se světlým okrajem,
    přezky a deska světlé, olovo šedé (žlutá fig-weight patří závaží na pístu a plynu). Vzorník variant: docs/course/vzornik-bcd.html. */
 .course-figure svg .fig-bcd { fill: var(--slide-on-accent); stroke: var(--slide-on-accent); stroke-width: 3; stroke-linejoin: round; }
@@ -1000,6 +1009,11 @@ html:has(dialog.course-sim[open]) { overflow: hidden; }
     align-items: baseline;
 }
 .course-implications > li > .course-highlight { white-space: nowrap; }
+@media (max-width: 768px) { /* telefon: na dva sloupce není místo, důsledek pod příčinu */
+    .course-core .course-implications { display: block; }
+    .course-implications > li { display: block; margin-bottom: 0.4em; }
+    .course-implications > li > .course-highlight { display: block; white-space: normal; }
+}
 
 .course-table {
     border-collapse: collapse;

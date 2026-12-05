@@ -513,6 +513,7 @@
 
     <script type="module">
         import { fmtNum, fmtGroup } from '../js/format.js';
+        import { equalizedPressureMany } from '../js/physics/transfill.js';
         import { translate } from '../js/i18n.js';
         import { initVideoWalkthroughs } from '../js/components/VideoWalkthrough.js';
         // Constants
@@ -569,25 +570,11 @@
          * Returns the final pressure after all connected cylinders equalize
          */
         function calculateMultiFinalPressure(cascadeIndices, targetIndices) {
-            let totalGas = 0;
-            let totalVolume = 0;
-
-            // Add cascade cylinders
-            cascadeIndices.forEach(i => {
-                totalGas += cascadePressures[i] * CASCADE_VOLUME;
-                totalVolume += CASCADE_VOLUME;
-            });
-
-            // Add target cylinders
-            targetIndices.forEach(i => {
-                totalGas += targetPressures[i] * targetVolume;
-                totalVolume += targetVolume;
-            });
-
-            if (totalVolume === 0) return 0;
-
-            // Return raw equalized pressure (caller handles reduction valve limit)
-            return totalGas / totalVolume;
+            // Raw equalized pressure (caller handles reduction valve limit); shared with the P2 course model
+            return equalizedPressureMany([
+                ...cascadeIndices.map(i => ({ p: cascadePressures[i], v: CASCADE_VOLUME })),
+                ...targetIndices.map(i => ({ p: targetPressures[i], v: targetVolume })),
+            ]);
         }
 
         /**
