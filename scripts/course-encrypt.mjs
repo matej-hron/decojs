@@ -6,18 +6,22 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { deriveCourseKey, normalizeCode, toBase64 } from '../js/course/courseLock.js';
+import { COURSES, deriveCourseKey, toBase64 } from '../js/course/courseLock.js';
 
-/** Složky kurzů, jejichž stránky se šifrují (oba kurzy mají stejný kód). */
-export const COURSE_DIRS = ['p1', 'p2'];
+/** Složky kurzů, jejichž stránky se šifrují; každý kurz svým klíčem (viz deriveCourseKey). */
+export const COURSE_DIRS = COURSES;
 
 const FLAG_SOURCE = 'export const COURSE_ENCRYPTED = false;';
 const FLAG_BUILT = 'export const COURSE_ENCRYPTED = true;';
 
-/** @param {string} code hodnota P1_COURSE_CODE @throws když chybí nebo je prázdná */
-export function requireCourseCode(code) {
-    if (!code || !normalizeCode(code)) throw new Error('P1_COURSE_CODE is not set: refusing to publish the course unencrypted');
-    return code;
+/**
+ * @param {string} secret hodnota COURSE_KEY_SECRET, stejná jako secret evidence studentů
+ * @throws když chybí nebo je kratší než 32 znaků
+ */
+export function requireCourseSecret(secret) {
+    if (!secret || !secret.trim()) throw new Error('COURSE_KEY_SECRET is not set: refusing to publish the course unencrypted');
+    if (secret.trim().length < 32) throw new Error('COURSE_KEY_SECRET is shorter than 32 characters');
+    return secret.trim();
 }
 
 /**
@@ -68,20 +72,23 @@ export async function encryptCoursePage(html, rawKey) {
 }
 
 /**
- * Zašifruje všechny stránky kurzu ve výstupu a přepne příznak v jeho kopii zámku.
+ * Zašifruje všechny stránky kurzů ve výstupu, každou klíčem jejího kurzu, a přepne příznak v kopii zámku.
  * @param {string} outDir
  * @param {string[]} files publikované soubory
- * @param {string} code
+ * @param {string} secret
  */
-export async function encryptCourse(outDir, files, code) {
+export async function encryptCourse(outDir, files, secret) {
     const inCourse = f => COURSE_DIRS.some(d => f.startsWith(`${d}/`));
     const leaked = files.filter(f => inCourse(f) && !f.endsWith('.html'));
     if (leaked.length) throw new Error(`unencrypted files in ${COURSE_DIRS.join('/, ')}/: ${leaked.join(', ')}`);
 
-    const rawKey = await deriveCourseKey(requireCourseCode(code));
-    for (const f of files.filter(inCourse)) {
-        const path = join(outDir, f);
-        writeFileSync(path, await encryptCoursePage(readFileSync(path, 'utf8'), rawKey));
+    requireCourseSecret(secret);
+    for (const course of COURSE_DIRS) {
+        const rawKey = await deriveCourseKey(secret.trim(), course);
+        for (const f of files.filter(f => f.startsWith(`${course}/`))) {
+            const path = join(outDir, f);
+            writeFileSync(path, await encryptCoursePage(readFileSync(path, 'utf8'), rawKey));
+        }
     }
 
     const lockPath = join(outDir, 'js/course/courseLock.js');

@@ -169,7 +169,8 @@ function generateNavHTML(currentPage) {
             }
 
             html += `<ul class="nav-dropdown-menu">`;
-            for (const sub of item.submenu) {
+            // Course submenus list only the courses unlocked on this device (p1/…, p2/…).
+            for (const sub of item.submenu.filter(sub => !item.courseOnly || courseVisible(sub.href.split('/')[0]))) {
                 // For submenu items on the current page, use just the hash
                 let subHref = sub.href;
                 if (sub.href.split('#')[0] === currentPage && sub.href.includes('#')) {
@@ -272,10 +273,11 @@ function initNavigation() {
     document.addEventListener('courseunlocked', renderNav);
 }
 
-/** The course card on the home page is hidden in the HTML, so a locked course never flashes. */
+/** Course cards on the home page are hidden in the HTML, so a locked course never flashes. Each has its own key. */
 function showCourseCards() {
-    if (!courseVisible()) return;
-    document.querySelectorAll('[data-course-card]').forEach((card) => { card.hidden = false; });
+    document.querySelectorAll('[data-course-card]').forEach((card) => {
+        if (courseVisible(card.dataset.courseCard)) card.hidden = false;
+    });
 }
 
 // Auto-initialize when DOM is ready. Also offer the Android app banner site-wide

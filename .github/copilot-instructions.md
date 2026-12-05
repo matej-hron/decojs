@@ -212,9 +212,14 @@ Only an allow-list of site files is deployed (`scripts/build-pages.mjs`: top-lev
 the site needs must be added to `SITE_DIRS`. The build (also run in CI) fails if a `STATIC_ASSETS` entry or a
 local `href`/`src` in a published page is missing from the output.
 
-The courses (`p1/*.html`, `p2/*.html`) are published only encrypted: `scripts/course-encrypt.mjs` encrypts the output with the
-code from `P1_COURSE_CODE` (one code for both courses) (a repo secret, never written anywhere), and the build fails without it. `js/course/courseLock.js`
-decrypts in the browser. From source (`python3 -m http.server`) the pages stay readable. For a local build pick your own test value.
+The courses (`p1/*.html`, `p2/*.html`) are published only encrypted: `scripts/course-encrypt.mjs` encrypts each course with its own
+key, HMAC-SHA-256(`COURSE_KEY_SECRET`, `decotheory-course:p1|p2`). `COURSE_KEY_SECRET` is a repo secret (at least 32 characters, never
+written anywhere) and the build fails without it. The same value is the `COURSE_KEY_SECRET` Worker secret of `matej-hron/student-evidence`:
+the lock page (`js/course/courseLock.js`) sends the visitor to `<evidence>/api/kurz/p1?stranka=…`, the evidence app checks that the
+signed-in student has a non-cancelled enrolment in a P1 (or P2) course, or that an instructor is signed in, and redirects back with the
+key in the URL fragment (`#klic=…`); the browser stores it per course in `localStorage`. Rotating the secret (both places at once)
+locks everybody out until they sign in again. From source (`python3 -m http.server`) the pages stay readable. For a local build pick
+your own test value.
 
 ## Update Behavior
 

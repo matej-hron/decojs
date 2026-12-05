@@ -22,7 +22,7 @@ Návrh níže prošel otázku po otázce. Platí tato rozhodnutí, kde se od ná
 - Rozcestník P2 (`p2/index.html`) má osnovu P★★ (slide 4), literaturu, otázky a obsah.
 - Data kurzů: `js/course/p1Course.js`, `js/course/p2Course.js`; společné funkce v `js/course/courses.js`,
   kurz se pozná ze složky v adrese. Číslování slidů a přechody mezi kapitolami jsou v každém kurzu zvlášť.
-- Oba kurzy se šifrují stejným kódem (`P1_COURSE_CODE`). Použité materiály jsou společné v `p1/zdroje.html`.
+- Každý kurz má vlastní klíč odvozený z `COURSE_KEY_SECRET`; vydává ho evidence studentů jen zapsaným v kurzu P1, resp. P2 (a instruktorům), viz `js/course/courseLock.js`. Použité materiály jsou společné v `p1/zdroje.html`.
 - Staré adresy `p1/dalton.html` apod. se nepřesměrovávají (šifrování potřebuje celou stránku, stub by neprošel).
 
 ---
