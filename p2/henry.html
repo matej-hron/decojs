@@ -422,6 +422,79 @@
         </section>
 
         <!-- Slide 47: rozpustnost (rozhodnutí 7: desetinné čárky, záhlaví) -->
+        <!-- Doplnění P★★ (v přednášce zatím není): osnova T1 „dynamika procesu, přesycení, kritické přesycení“; Jahns kap. 7 (s. 59–63) -->
+        <section id="polocasy" class="course-section">
+            <div class="course-slide" data-slide-type="calc" data-slide-fit="compact">
+                <h2>Sycení po poločasech</h2>
+                <div class="course-core">
+                    <p><span class="course-highlight">Za každý poločas se tkáň nasytí o&nbsp;polovinu rozdílu, který jí ještě zbývá</span>
+                        do konečného parciálního tlaku dusíku v&nbsp;dané hloubce.</p>
+                    <p><span class="course-highlight">Příklad:</span> Tkáň s&nbsp;poločasem 10&nbsp;min, ponor do 30&nbsp;m se vzduchem. Jaký je
+                        parciální tlak dusíku v&nbsp;tkáni po 10, 20 a&nbsp;30&nbsp;min?</p>
+                    <details class="course-answer">
+                        <summary>Ukázat postup</summary>
+                        <ol class="course-calc-steps">
+                            <li>začátek (hladina): <span class="course-eq">0,79&nbsp;bar</span>, konec (30&nbsp;m): <span class="course-eq">4 · 0,79 = 3,16&nbsp;bar</span>,
+                                rozdíl <span class="course-eq">2,37&nbsp;bar</span></li>
+                            <li>10&nbsp;min (1 poločas): <span class="course-eq">0,79 + 0,5 · 2,37 ≈ 1,98&nbsp;bar</span></li>
+                            <li>20&nbsp;min (2 poločasy): <span class="course-eq">0,79 + 0,75 · 2,37 ≈ 2,57&nbsp;bar</span></li>
+                            <li>30&nbsp;min (3 poločasy): <span class="course-eq">0,79 + 0,875 · 2,37 ≈ 2,86&nbsp;bar</span></li>
+                        </ol>
+                        <p class="course-calc-result"><span>1,98&nbsp;bar, 2,57&nbsp;bar, 2,86&nbsp;bar</span></p>
+                    </details>
+                </div>
+            </div>
+            <details class="course-more">
+                <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
+                <div class="course-more-body">
+                    <p>Pozor na „o&nbsp;kolik“ a&nbsp;„na kolik“: poločasy říkají, o&nbsp;kolik se tlak dusíku v&nbsp;tkáni zvětšil. Výsledek
+                        dostaneš, až přírůstek přičteš k&nbsp;počátečnímu tlaku 0,79&nbsp;bar.</p>
+                    <p>Proč se sycení zpomaluje: dusík přechází do tkáně tím rychleji, čím větší je rozdíl tlaků mezi plícemi
+                        a&nbsp;tkání. Jak se tkáň sytí, rozdíl se zmenšuje a&nbsp;sycení zpomaluje (viz <a href="#saturace">Saturace v&nbsp;čase</a>).
+                        Vysycování po výstupu jde stejně, jen opačným směrem.</p>
+                    <p>Po stejném počtu poločasů je každá tkáň nasycená na stejný díl. Rychlá tkáň (4&nbsp;min) je po 20&nbsp;minutách
+                        prakticky nasycená, pomalá (600&nbsp;min) skoro nic nenabrala. Na úplné nasycení i&nbsp;nejpomalejší tkáně by bylo
+                        potřeba zůstat v&nbsp;hloubce zhruba tři dny.</p>
+                    <p>Testy SPČR počítají dusík 0,78 (argon zvlášť), kurz bere 0,79 jako v&nbsp;kapitole Dalton. Výsledky se liší asi
+                        o&nbsp;1&nbsp;%: v&nbsp;testu vyjde po prvním poločase ve 30&nbsp;m 195&nbsp;kPa, tady 1,98&nbsp;bar (198&nbsp;kPa).</p>
+                    <p>Skutečné výpočty dekomprese navíc odečítají vodní páru v&nbsp;plicích a&nbsp;počítají s&nbsp;mnoha tkáněmi naráz. To dělá
+                        počítač, ne potápěč. Vyzkoušej si to v&nbsp;<a href="../sandbox/tissue-saturation.html">simulátoru sycení tkání</a>.</p>
+                </div>
+            </details>
+        </section>
+
+        <section id="presyceni" class="course-section">
+            <div class="course-slide" data-slide-type="content" data-slide-fit="compact">
+                <h2>Přesycení</h2>
+                <div class="course-core">
+                    <p>Při výstupu klesá okolní tlak rychleji, než se tkáň stačí vysytit. <span class="course-highlight">Tlak dusíku
+                        v&nbsp;tkáni je pak větší než okolní tlak: tkáň je přesycená.</span></p>
+                    <ul class="course-implications">
+                        <li><span>Malé přesycení</span> <span class="course-highlight">⇒ dusík se vydýchá, bubliny nevzniknou</span></li>
+                        <li><span>Přes kritické přesycení</span> <span class="course-highlight">⇒ bubliny, dekompresní nemoc</span></li>
+                    </ul>
+                    <p>Každá tkáň snese jiné přesycení. Proto výstup 10&nbsp;m/min, nulový čas, zastávky a&nbsp;počítač.</p>
+                </div>
+            </div>
+            <details class="course-more">
+                <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
+                <div class="course-more-body">
+                    <p>Navazuje na příklad <a href="#polocasy">Sycení po poločasech</a>: tkáň s&nbsp;poločasem 10&nbsp;min má po 20&nbsp;minutách
+                        ve 30&nbsp;m 2,57&nbsp;bar dusíku. Po vynoření je okolní tlak 1&nbsp;bar, tlak dusíku v&nbsp;tkáni je tedy víc než dvaapůlkrát
+                        větší. Taková tkáň je blízko své meze, a&nbsp;tabulky dávají pro 30&nbsp;m nulový čas právě kolem 20–25&nbsp;minut.</p>
+                    <p>Proč tělo nějaké přesycení snese: při každém poklesu tlaku vznikají v&nbsp;tkáních zárodky bublinek. Malý zárodek
+                        stlačuje povrchové napětí a&nbsp;okolní tkáň, takže se zase rozpustí. Teprve když je přesycení velké, zárodky
+                        rostou v&nbsp;bubliny. Dobrá zpráva je i&nbsp;to, že kyslík tkáně spotřebují, takže v&nbsp;žilní krvi je plynů celkem méně,
+                        než kolik je okolní tlak, a&nbsp;dusík z&nbsp;tkání odchází snáz (kyslíkové okénko).</p>
+                    <p>Historie: J.&nbsp;S.&nbsp;Haldane v&nbsp;roce 1908 zjistil, že nasycený potápěč bez potíží vystoupí z&nbsp;hloubky, kde je tlak
+                        dvakrát větší než na hladině. Dnešní modely (Bühlmann) mají pro každou tkáň vlastní mez, tzv. <a href="../m-values.html">M-hodnotu</a>:
+                        rychlé tkáně snesou přesycení větší, pomalé menší.</p>
+                    <p>Riziko bublin roste i&nbsp;s&nbsp;tím, co přesycení zvětšuje nebo zpomaluje vysycování: rychlý výstup, opakované ponory,
+                        námaha po ponoru, chlad, dehydratace, let letadlem nebo cesta do hor po ponoru (okolní tlak klesne pod 1&nbsp;bar).</p>
+                </div>
+            </details>
+        </section>
+
         <section id="rozpustnost" class="course-section">
             <div class="course-slide" data-slide-number="47" data-slide-type="content">
                 <h2>Rozpouštění plynu v&nbsp;kapalině</h2>
@@ -449,6 +522,16 @@
                     <p>Hodnoty jsou z&nbsp;přednášky a&nbsp;jsou přibližné; zdroj přednáška neuvádí. Voda zastupuje krev, olivový olej tuk.</p>
                 </div>
             </details>
+        </section>
+
+        <section id="procvic-dynamika" class="course-section">
+            <div class="course-slide" data-slide-type="practice">
+                <h2>Procvič si: sycení po poločasech</h2>
+                <div class="course-core">
+                    <p class="course-note">Otázky z&nbsp;testů SPČR/CMAS (počítají dusík 0,78). Klikni na odpověď.</p>
+                    <div class="course-practice" data-quiz-source="data/quiz-physics.json" data-question-ids="96,98,95,97"></div>
+                </div>
+            </div>
         </section>
 
         <section id="procvic" class="course-section">

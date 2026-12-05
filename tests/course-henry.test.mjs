@@ -22,7 +22,7 @@ const concept = (id) => read(`concepts/cs/${id}.html`).replace(/<!--[\s\S]*?-->/
 test('Henry: kapitola je hotová, slidy 42–47, za Daltonem', () => {
     const c = chapterBySlug('henry');
     assert.equal(c.status, 'ready');
-    assert.equal(c.slides, '42–47');
+    assert.equal(c.slides, '42–47 a nové');
     assert.equal(doc.body.dataset.courseChapter, 'henry');
     assert.equal(chapterNeighbours('dalton').next?.slug, 'henry');
     assert.equal(chapterNeighbours('henry').prev?.slug, 'dalton');
@@ -31,8 +31,8 @@ test('Henry: kapitola je hotová, slidy 42–47, za Daltonem', () => {
     assert.ok(answered('Jak předcházet nehodám?').includes('henry'), 'rozhodnutí 9');
 });
 
-test('Henry: titulní slide, pak slidy 42–47 a jedno Procvič si', () => {
-    assert.deepEqual(slides.map(s => s.dataset.slideNumber ?? null), [null, '42', '43', '44', '45', '46', '47', null]);
+test('Henry: titulní slide, pak slidy 42–47 a dvě Procvič si', () => {
+    assert.deepEqual(slides.map(s => s.dataset.slideNumber ?? null), [null, '42', '43', '44', '45', '46', null, null, '47', null, null]);
     assert.equal(slides[0].dataset.slideType, 'title');
     assert.equal(text(slides[0].querySelector('h1')), 'Rozpouštění plynů v kapalinách');
     assert.equal(doc.querySelectorAll('h1').length, 1);
@@ -156,7 +156,7 @@ test('Henry: pojmy, portrét, procvičování a odkazy', () => {
     assert.match(concept('gas-dissolution'), /přímo úměrné parciálnímu tlaku toho plynu nad kapalinou/);
     assert.match(concept('tissue-saturation'), /To je dekompresní nemoc\./);
     const blocks = [...doc.querySelectorAll('.course-practice')].map(el => [el.dataset.quizSource, el.dataset.questionIds]);
-    assert.deepEqual(blocks, [['data/quiz-physics.json', '100,94']], 'Matej 2026-11-22: druhý Procvič si (č. 81 z nehod) pryč, je mimo P1');
+    assert.deepEqual(blocks, [['data/quiz-physics.json', '96,98,95,97'], ['data/quiz-physics.json', '100,94']], 'Matej 2026-11-22: druhý Procvič si (č. 81 z nehod) pryč, je mimo P1');
     assert.ok(existsSync(new URL('images/course/p1/henry.jpg', ROOT)));
     assert.match(read('images/course/p1/SOURCES.md'), /images\/course\/p1\/henry\.jpg.*PD-old-100-expired/);
     for (const href of ['../tissue-loading.html#gas-exchange', '../sandbox/tissue-saturation.html', '../sandbox/deco-table.html', '../p1/stlacovani-plynu.html#zvon']) {
@@ -249,4 +249,17 @@ test('Henry: animace výměny plynů v překryvu slidu 45, jedna definice s tiss
     renderGasPathway(course, { t: (k, f) => k.split('.').reduce((o, p) => o?.[p], cs) ?? f, i18n: false });
     assert.equal(course.querySelectorAll('[data-i18n]').length, 0);
     assert.equal(course.querySelector('#pathway-ascent-btn').textContent.trim(), '⬆️ Výstup (vysycování)');
+});
+
+test('Henry: nové slidy poločasy a přesycení – výsledky odpovídají výpočtu', () => {
+    const sec = (id) => text(doc.getElementById(id).querySelector('.course-slide'));
+    const ids = [...doc.querySelectorAll('main > section')].map(s => s.id);
+    assert.deepEqual(ids.slice(6, 8), ['polocasy', 'presyceni']);
+    const p0 = 0.79, p1 = 4 * 0.79;
+    const got = [1, 2, 3].map(n => (p0 + (1 - 0.5 ** n) * (p1 - p0)).toFixed(2).replace('.', ','));
+    assert.deepEqual(got, ['1,98', '2,57', '2,86']);
+    assert.match(sec('polocasy'), /1,98 bar, 2,57 bar, 2,86 bar$/);
+    assert.match(sec('presyceni'), /přesycená/);
+    assert.ok(doc.querySelector('a[href="../sandbox/tissue-saturation.html"]'));
+    assert.ok(doc.querySelector('a[href="../m-values.html"]'));
 });

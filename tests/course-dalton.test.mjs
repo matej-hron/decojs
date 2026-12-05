@@ -33,7 +33,7 @@ const maxDepth = (limit, fraction) => {
 test('Dalton: kapitola je hotová v P2, slidy 39–41, za Výpočty s plyny, před Henrym', () => {
     const c = chapterBySlug('dalton');
     assert.equal(c.status, 'ready');
-    assert.equal(c.slides, '39–41');
+    assert.equal(c.slides, '39–41 a nové');
     assert.equal(courseOfChapter('dalton').id, 'p2');
     assert.equal(doc.body.dataset.courseChapter, 'dalton');
     assert.equal(chapterNeighbours('archimeduv-zakon').next, null, 'z P1 se do P2 nepřechází');
@@ -45,7 +45,7 @@ test('Dalton: kapitola je hotová v P2, slidy 39–41, za Výpočty s plyny, př
 });
 
 test('Dalton: titulní slide, pak slidy 39–41 včetně 40 a dvě Procvič si', () => {
-    assert.deepEqual(slides.map(s => s.dataset.slideNumber ?? null), [null, '39', '40', '41', null, null]);
+    assert.deepEqual(slides.map(s => s.dataset.slideNumber ?? null), [null, '39', '40', '41', null, null, null, null]);
     assert.equal(slides[0].dataset.slideType, 'title');
     assert.equal(text(slides[0].querySelector('h1')), 'Parciální tlak a Daltonův zákon');
     assert.equal(doc.querySelectorAll('h1').length, 1);
@@ -159,7 +159,7 @@ test('Dalton: pojmy, portrét, procvičování a zdroje', () => {
     assert.match(concept('breathing-gas-limits'), /jeho mez je 4 bar/);
     assert.doesNotMatch(concept('breathing-gas-limits'), /1,6/);
     const blocks = [...doc.querySelectorAll('.course-practice')].map(el => [el.dataset.quizSource, el.dataset.questionIds]);
-    assert.deepEqual(blocks, [['data/quiz-physics.json', '5,81'], ['data/quiz-accidents.json', '35,22']], 'rozhodnutí 10: bez 88 a 57');
+    assert.deepEqual(blocks, [['data/quiz-physics.json', '5,81,87,89'], ['data/quiz-accidents.json', '35,22']], 'rozhodnutí 10: bez 88 a 57; 87 a 89 k MOD');
     const img = slide(39).querySelector('.course-portrait img');
     assert.equal(img.getAttribute('src'), '../images/course/p1/dalton.jpg');
     assert.ok(existsSync(new URL('images/course/p1/dalton.jpg', ROOT)));
@@ -205,4 +205,20 @@ test('Dalton: opravy z review R9', () => {
     assert.match(intro(), /ale při vysokém tlaku škodí/);
     // odkaz na helium ve slidu 47
     assert.ok(slide(41).closest('section').querySelector('a[href="henry.html#rozpustnost"]'));
+});
+
+test('Dalton: nové slidy MOD a EAD (nitrox) – výsledky odpovídají výpočtu', () => {
+    const sec = (id) => text(doc.getElementById(id).querySelector('.course-slide'));
+    assert.deepEqual(slides.slice(4, 6).map(s => [s.closest('section').id, s.dataset.slideType]), [['mod', 'calc'], ['ead', 'calc']]);
+    const mod = maxDepth(1.4, 0.32);
+    assert.ok(Math.abs(mod.exact - 33.75) < 1e-9);
+    assert.equal(mod.floor, 33);
+    assert.match(sec('mod'), /a\) 33 m, b\) EAN35/);
+    assert.equal(Math.floor(1.4 / pressureAt(30).total * 100), 35);
+    const pN2 = pressureAt(30).total * 0.68;
+    const ead = (pN2 / 0.79 - 1) * 10;
+    assert.ok(Math.abs(ead - 24.43) < 0.01, String(ead));
+    assert.match(sec('ead'), /≈ 24,4 m/);
+    assert.match(sec('ead'), /EAD asi 25 m/);
+    assert.doesNotMatch(sec('mod') + sec('ead'), /\d\.\d|1,6/);
 });

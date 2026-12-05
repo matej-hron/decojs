@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>Parciální tlak a&nbsp;Daltonův zákon – Kurz P2 – Fyzika - Deco Theory</title>
-    <meta name="description" content="Kurz P2 – Fyzika, kapitola Parciální tlak a Daltonův zákon: parciální tlak, meze kyslíku a dusíku a maximální hloubka se vzduchem.">
+    <meta name="description" content="Kurz P2 – Fyzika, kapitola Parciální tlak a Daltonův zákon: parciální tlak, meze kyslíku a dusíku, maximální hloubka se vzduchem a nitroxem (MOD) a ekvivalentní vzduchová hloubka (EAD).">
 
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#2980b9">
@@ -187,12 +187,81 @@
             </details>
         </section>
 
+        <!-- Doplnění P★★ (v přednášce zatím není): nitrox, MOD a EAD; Jahns kap. 6 (s. 55) má výběr směsi pro hloubku -->
+        <section id="mod" class="course-section">
+            <div class="course-slide" data-slide-type="calc" data-slide-fit="compact">
+                <h2>Nitrox: maximální hloubka</h2>
+                <div class="course-core">
+                    <p><span class="course-highlight">Nitrox</span> je vzduch obohacený kyslíkem, třeba EAN32 (32&nbsp;% kyslíku, 68&nbsp;% dusíku).
+                        Víc kyslíku znamená mělčí mez: <span class="course-highlight">MOD</span> (maximální provozní hloubka).</p>
+                    <p><span class="course-highlight">Příklad:</span> a) MOD pro EAN32 při <var>p</var><sub>O₂</sub> = 1,4&nbsp;bar?
+                        b) Jaký nejbohatší nitrox se hodí na ponor do 30&nbsp;m?</p>
+                    <details class="course-answer">
+                        <summary>Ukázat postup</summary>
+                        <ol class="course-calc-steps">
+                            <li>a) <span class="course-eq"><var>p</var> = 1,4 / 0,32 = 4,375&nbsp;bar</span>,
+                                <span class="course-eq"><var>h</var> = (4,375 − 1) · 10&nbsp;m ≈ 33,8&nbsp;m</span></li>
+                            <li>b) ve 30&nbsp;m <span class="course-eq"><var>p</var> = 4&nbsp;bar</span>,
+                                <span class="course-eq"><var>f</var><sub>O₂</sub> = 1,4 / 4 = 0,35</span></li>
+                        </ol>
+                        <p class="course-calc-result"><span>a) 33&nbsp;m, b) EAN35</span> MOD zaokrouhleno dolů, podíl kyslíku dolů</p>
+                    </details>
+                </div>
+            </div>
+            <details class="course-more">
+                <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
+                <div class="course-more-body">
+                    <p>Je to stejný výpočet jako u&nbsp;vzduchu (viz <a href="#meze">Daltonův zákon, použití</a>), jen s&nbsp;jiným podílem
+                        kyslíku. Obrácený výpočet b) dává nejvyšší podíl kyslíku pro danou hloubku, tzv. nejlepší směs (best mix).</p>
+                    <p>MOD je mez, ne cíl, a&nbsp;zaokrouhluje se vždy na mělčí stranu, podíl kyslíku na menší. Na lahev s&nbsp;nitroxem se
+                        píše změřený podíl kyslíku a&nbsp;MOD a&nbsp;potápěč si složení sám změří analyzátorem.</p>
+                    <p>V&nbsp;testech SPČR se počítá i&nbsp;s&nbsp;mezí 1,6&nbsp;bar: EAN32 pak vyjde 40&nbsp;m. Plánuje se s&nbsp;1,4&nbsp;bar,
+                        1,6&nbsp;bar je hranice, kde hrozí otrava kyslíkem (viz <a href="#meze">Daltonův zákon, použití</a>).</p>
+                    <p>Nitrox se smí dýchat až po specializačním kurzu. Tady je jako příklad Daltonova zákona.</p>
+                </div>
+            </details>
+        </section>
+
+        <section id="ead" class="course-section">
+            <div class="course-slide" data-slide-type="calc" data-slide-fit="compact">
+                <h2>Nitrox: ekvivalentní vzduchová hloubka</h2>
+                <div class="course-core">
+                    <p>S&nbsp;nitroxem dýcháme méně dusíku. <span class="course-highlight">EAD</span> je hloubka, ve které by měl stejný
+                        parciální tlak dusíku vzduch.</p>
+                    <p><span class="course-highlight">Příklad:</span> Jaká je EAD pro EAN32 ve 30&nbsp;m?</p>
+                    <details class="course-answer">
+                        <summary>Ukázat postup</summary>
+                        <ol class="course-calc-steps">
+                            <li>dusík s&nbsp;EAN32 ve 30&nbsp;m: <span class="course-eq"><var>p</var><sub>N₂</sub> = 4 · 0,68 = 2,72&nbsp;bar</span></li>
+                            <li>vzduch se stejným dusíkem: <span class="course-eq"><var>p</var> = 2,72 / 0,79 ≈ 3,44&nbsp;bar</span>,
+                                <span class="course-eq"><var>h</var> = (3,44 − 1) · 10&nbsp;m ≈ 24,4&nbsp;m</span></li>
+                        </ol>
+                        <p class="course-calc-result"><span>EAD asi 25&nbsp;m</span> zaokrouhleno nahoru, na hlubší</p>
+                    </details>
+                </div>
+            </div>
+            <details class="course-more">
+                <summary>Více <span class="course-summary-hint">výklad na doma</span></summary>
+                <div class="course-more-body">
+                    <p>Oba kroky dohromady dávají vzorec (tlak v&nbsp;barech podle <var>p</var> = 1 + <var>h</var>/10):</p>
+                    <p class="course-formula">EAD = (<var>f</var><sub>N₂</sub> / 0,79) · (<var>h</var> + 10&nbsp;m) − 10&nbsp;m</p>
+                    <p>K&nbsp;čemu to je: tkáně se sytí dusíkem podle jeho parciálního tlaku (viz <a href="henry.html#syceni">Henryho zákon – sycení</a>).
+                        S&nbsp;EAN32 ve 30&nbsp;m se tělo sytí jako se vzduchem v&nbsp;25&nbsp;m, takže bezdekompresní čas je delší. Počítač
+                        nastavený na nitrox to počítá sám.</p>
+                    <p>Tady se zaokrouhluje opačně než u&nbsp;MOD: na hlubší stranu, protože větší hloubka znamená víc dusíku a&nbsp;kratší
+                        bezdekompresní čas.</p>
+                    <p>Na narkózu nitrox skoro nepomáhá: kyslík v&nbsp;hloubce omamuje podobně jako dusík. Méně dusíku tedy neznamená
+                        jasnější hlavu.</p>
+                </div>
+            </details>
+        </section>
+
         <section id="procvic-dalton" class="course-section">
             <div class="course-slide" data-slide-type="practice">
                 <h2>Procvič si: Daltonův zákon</h2>
                 <div class="course-core">
                     <p class="course-note">Otázky z&nbsp;testů SPČR/CMAS. Klikni na odpověď.</p>
-                    <div class="course-practice" data-quiz-source="data/quiz-physics.json" data-question-ids="5,81"></div>
+                    <div class="course-practice" data-quiz-source="data/quiz-physics.json" data-question-ids="5,81,87,89"></div>
                     <p><a href="../quiz-physics.html?kategorie=dekomprese-syceni">Všechny otázky z&nbsp;testu fyziky na dekompresi a&nbsp;sycení →</a></p>
                 </div>
             </div>
