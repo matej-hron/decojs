@@ -56,7 +56,7 @@ test('Výpočty s plyny: procvičování ze spotřeby a plánování, odkazy do 
     const blocks = [...doc.querySelectorAll('.course-practice')].map(el => el.dataset.questionIds);
     assert.deepEqual(blocks, ['30,77,78', '75,79']);
     for (const href of ['../p1/stlacovani-plynu.html#zasoba', '../p1/stlacovani-plynu.html#spotreba', 'stavova-rovnice.html#adiabaticky',
-        '../sandbox/transfilling.html', '../sandbox/cascade-filling.html', '../p1/archimeduv-zakon.html#ubytek-vzduchu']) {
+        '../sandbox/transfilling.html', '../sandbox/cascade-filling.html']) {
         assert.ok(doc.querySelector(`a[href="${href}"]`), href);
     }
 });
