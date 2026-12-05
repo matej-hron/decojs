@@ -151,3 +151,21 @@ ale je to krátké a praktické – 1–2 slidy na konci kapitoly Teplo.
 3. `js/nav.js`: přidat položku „P2 – Fyzika“.
 4. Přesměrovat staré adresy `p1/dalton.html` apod. (stub s `meta refresh`) a projít `sw.js` a testy.
 5. Postupně dopsat nové kapitoly P1 (Tělní dutiny) a P2 (Stavová rovnice, Výpočty s plyny).
+
+## 5. Srovnání s knihou Jahns (prosinec 2026)
+
+Rozhodnutí Mateje: na slidy jen „aha“ momenty, výpočty do Více, P2 do zhruba 68 slidů. Osmóza (J kap. 8) do fyziky nepatří.
+
+| Kniha (J) | Stav v kurzu |
+|---|---|
+| 1–4 Úvod, látky, tlak, Archimédes | P1, pokryto; nádech (3.6) a slanost a zátěž (4.3) jen ve Více |
+| 5 Stavové změny | P1 Stlačování + P2 Stavová rovnice, Výpočty s plyny |
+| 6 Dalton | P2 Dalton, doplněno MOD a EAD |
+| 7 Rozpouštění | P2 Henry, doplněny poločasy, přesycení a model „Pokus: píst nad vodou“ (obr. 31–32) |
+| 9 Vlhkost | P2 Teplo, slide „Vzduch v lahvi je suchý“ |
+| 10 Termika | P2 Teplo, model tepelné bilance, slide „Dýchání tě chladí“, výpočty ve Více |
+| 11 Optika | P2 Vidění, doplněn slide „Viditelnost a tma“ |
+| 12 Akustika | P2 Slyšení, doplněny slidy „Pod vodou slyšíš kostmi“ a „Z hladiny pod vodu zvuk neprojde“, ultrazvuk ve Více |
+
+Chyby knihy, které kurz nepřebírá: s. 37 přepouštění (15 · 5 místo 15 · 8), s. 74 trojný bod 605 kPa (správně asi 0,6 kPa),
+s. 77 nerez λ = 151 (správně asi 15), s. 61 odkaz na obr. 26 (správně obr. 37).

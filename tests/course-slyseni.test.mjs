@@ -24,15 +24,21 @@ const soundInAir = (celsius) => 331.3 + 0.606 * celsius;
 test('Slyšení: kapitola je hotová, slidy 55–56, P★★, za Viděním a před Teplem', () => {
     const c = chapterBySlug('slyseni');
     assert.equal(c.status, 'ready');
-    assert.equal(c.slides, '55–56');
+    assert.equal(c.slides, '55–56 a nové');
     assert.equal(c.level, 'P★★');
     assert.equal(doc.body.dataset.courseChapter, 'slyseni');
     assert.equal(chapterNeighbours('slyseni').prev?.slug, 'videni');
     assert.equal(chapterNeighbours('slyseni').next?.slug, 'teplo');
 });
 
-test('Slyšení: titulní slide a dvě zastávky, bez Procvič si a bez modelu; poslední nese kotvu #procvic', () => {
-    assert.deepEqual(slides.map(s => [s.dataset.slideNumber, s.dataset.slideType]), [[undefined, 'title'], ['55', 'figure'], ['56', 'content']]);
+test('Slyšení: titulní slide, 55, dva nové slidy (J kap. 12) a 56, bez Procvič si a bez modelu; poslední nese kotvu #procvic', () => {
+    assert.deepEqual(slides.map(s => [s.dataset.slideNumber, s.dataset.slideType]),
+        [[undefined, 'title'], ['55', 'figure'], [undefined, 'content'], [undefined, 'figure'], ['56', 'content']]);
+    assert.deepEqual(slides.slice(2, 4).map(s => s.closest('section').id), ['kosti', 'hladina']);
+    assert.match(text(slides[2]), /Většinu slyšíš kostmi lebky/);
+    assert.match(text(slides[3]), /Volat na potápěče pod hladinou nemá cenu/);
+    assert.ok(Math.abs(Math.asin(344 / 1483) * 180 / Math.PI - 13.4) < 0.1, 'mezní úhel asi 13°');
+    assert.ok(Math.abs(1440000 / 415 - 3470) < 10, 'impedance asi 3 500×');
     assert.equal(text(slides[0].querySelector('h1')), 'Slyšení pod vodou');
     assert.equal(text(slide(55).querySelector('h2')), 'Slyšení pod vodou');
     assert.equal(text(slide(56).querySelector('h2')), 'Slyšení pod vodou');
