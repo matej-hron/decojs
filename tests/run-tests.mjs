@@ -8300,9 +8300,11 @@ describe('format - static numbers in tables and formulas', () => {
     });
 
     test('transfilling localizes runtime quantities and uses the glossary litre symbol', () => {
-        const page = readFileSync(new URL('../sandbox/transfilling.html', import.meta.url), 'utf8');
-        expect(page.includes("import { translate } from '../js/i18n.js'")).toBe(true);
-        expect(page.includes('document.addEventListener(\'languagechange\'')).toBe(true);
+        // model je komponenta (stejná pro Pískoviště i kurz P2): stránka + komponenta
+        const page = ['../sandbox/transfilling.html', '../js/components/TransfillSim.js']
+            .map(rel => readFileSync(new URL(rel, import.meta.url), 'utf8')).join('\n');
+        expect(page.includes("import { translate } from '../i18n.js'")).toBe(true);
+        expect(page.includes("if (i18n) document.addEventListener('languagechange'")).toBe(true);
         expect(page.includes('fmtInput(volumeA)')).toBe(true);
         expect(page.includes('Total gas:')).toBe(false);
         expect(page.includes('\\u00a0L')).toBe(false);
@@ -8328,14 +8330,14 @@ describe('format - static numbers in tables and formulas', () => {
     });
 
     test('cascade filling localizes runtime output and uses surface-equivalent volume', () => {
-        const page = readFileSync(new URL('../sandbox/cascade-filling.html', import.meta.url), 'utf8');
-        const script = page.slice(page.lastIndexOf('<script type="module">'));
-        expect(script.includes("import { translate } from '../js/i18n.js'")).toBe(true);
+        // model je komponenta (stejná pro Pískoviště i kurz P2)
+        const script = readFileSync(new URL('../js/components/CascadeFillSim.js', import.meta.url), 'utf8');
+        expect(script.includes("import { translate } from '../i18n.js'")).toBe(true);
         expect(script.includes('function fmtPressure(value)')).toBe(true);
         expect(script.includes('function fmtSurfaceVolume(value)')).toBe(true);
-        expect(script.includes('value: fmtGroup(value)')).toBe(true);
+        expect(script.includes('value: group(value)')).toBe(true);
         expect(script.includes('fillLogEntries.unshift')).toBe(true);
-        expect(script.includes("document.addEventListener('languagechange'")).toBe(true);
+        expect(script.includes("if (i18n) document.addEventListener('languagechange'")).toBe(true);
         expect(script.includes('renderFillLog();')).toBe(true);
         expect(script.includes('bar-L')).toBe(false);
         expect(script.includes('bar·L')).toBe(false);
@@ -8364,16 +8366,18 @@ describe('format - static numbers in tables and formulas', () => {
     });
 
     test('gas-law sandbox localizes runtime quantities and uses glossary notation', () => {
-        const page = readFileSync(new URL('../sandbox/gas-law.html', import.meta.url), 'utf8');
+        // model je komponenta (stejná pro Pískoviště i kurz P2): stránka + komponenta + styly
+        const page = ['../sandbox/gas-law.html', '../js/components/GasLawSim.js', '../css/sandbox-sims.css']
+            .map(rel => readFileSync(new URL(rel, import.meta.url), 'utf8')).join('\n');
         expect(page.includes("const LITRE_UNIT = 'l'")).toBe(true);
         expect(page.includes("liters: 'L'")).toBe(false);
         expect(page.includes('gl.units?.liters')).toBe(false);
         expect(page.includes('\\u00a0L')).toBe(false);
         expect(page.includes('&nbsp;L')).toBe(false);
-        expect(page.includes('fmtNum(t1C)')).toBe(true);
-        expect(page.includes('fmtNum(t2C)')).toBe(true);
-        expect(page.includes('fmtNum(p1)')).toBe(true);
-        expect(page.includes('fmtNum(vol)')).toBe(true);
+        expect(page.includes('num(t1C)')).toBe(true);
+        expect(page.includes('num(t2C)')).toBe(true);
+        expect(page.includes('num(p1)')).toBe(true);
+        expect(page.includes('num(vol)')).toBe(true);
         expect(page.includes('updateCylinderInitialState();')).toBe(true);
         expect(page.includes('data-i18n="gasLaw.safety.initial"')).toBe(true);
         expect(page.includes('hideOverlappingTemperatureReferences();')).toBe(true);
@@ -8393,7 +8397,9 @@ describe('format - static numbers in tables and formulas', () => {
     });
 
     test('gas-law limitations note keeps pressure-reference detail in proportion', () => {
-        const page = readFileSync(new URL('../sandbox/gas-law.html', import.meta.url), 'utf8');
+        // model je komponenta (stejná pro Pískoviště i kurz P2): stránka + komponenta + styly
+        const page = ['../sandbox/gas-law.html', '../js/components/GasLawSim.js', '../css/sandbox-sims.css']
+            .map(rel => readFileSync(new URL(rel, import.meta.url), 'utf8')).join('\n');
         const details = page.match(
             /<details class="advanced-section model-limitations-details"[^>]*>[\s\S]*?<\/details>/,
         )?.[0] || '';
@@ -9866,6 +9872,9 @@ describe('notation - the nbsp rule must not reach SVG geometry', () => {
             const literals = code.match(/`(?:\\[\s\S]|[^\\`])*`|'(?:\\.|[^\\'\n])*'|"(?:\\.|[^\\"\n])*"/g) || [];
             for (const lit of literals) {
                 if (!NBSP.test(lit) || !looksLikePath(lit)) continue;
+                // Značky modelu Pískoviště (js/components/*Sim.js) jsou HTML s překlady, ne cesta:
+                // popisek „5,5 l (AL40)“ vypadá jako příkaz L. Cesty v nich hlídá kontrola atributu d="…" níže.
+                if (/data-i18n=/.test(lit)) continue;
                 offenders.push(`${rel}: ${lit.slice(0, 60)}`);
             }
             // atribut d="…" v HTML není řetězcový literál JS

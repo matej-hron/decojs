@@ -506,7 +506,8 @@ html:has(.course-page) { scrollbar-gutter: stable; } /* posuvník nemění ší�
 /* Simulátor sycení tkání z Deco Theory v překryvu (Henry, slide 46): vlastní karty a barvy webu,
    v překryvu jen rozměry. Náhled na slidu kreslí tři tkáně v barvách dlaždic simulátoru. */
 .course-model .course-tsim,
-.course-model .course-pathway {
+.course-model .course-pathway,
+.course-model .course-sandbox-sim {
     /* Slide přepisuje barvy webu na tmavé; komponenty Deco Theory mají barvy světlého webu jako na jeho stránkách. */
     color-scheme: light;
     --text: var(--gray-800);
@@ -528,6 +529,9 @@ html:has(.course-page) { scrollbar-gutter: stable; } /* posuvník nemění ší�
     color: var(--text-color);
 }
 .course-model .course-tsim.tsim-layout { min-height: 0; max-width: none; margin: 0; padding: 0; }
+/* Modely Pískoviště (zákon plynu, přepouštění, kaskáda): celá stránka modelu, v překryvu se posouvá. */
+.course-model .course-sandbox-sim { overflow-y: auto; }
+.course-model .course-sandbox-sim > [class*="-layout"] { min-height: 0; max-width: none; margin: 0; padding: 0; }
 .course-model .course-tsim .tsim-readouts { min-height: 0; }
 .course-model .course-tsim .tsim-chart { flex: 1 1 0; min-height: 200px; }
 /* Na projektoru větší písmo dlaždic a popisků než v Pískovišti. */
@@ -660,9 +664,6 @@ html:has(.course-page) { scrollbar-gutter: stable; } /* posuvník nemění ší�
 .lh-wall { fill: none; stroke: var(--slide-fg); stroke-width: 4; }
 .lh-fill { opacity: 0.9; }
 .lh-mark { stroke: var(--slide-fg); stroke-width: 2; stroke-dasharray: 6 6; opacity: 0.6; }
-.lh-value { fill: #10283a; font-size: 22px; font-weight: 600; }
-.lh-label { fill: var(--slide-fg); font-size: 22px; }
-.lh-small { font-size: 18px; }
 .lh-arrow { fill: none; stroke: var(--slide-fg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .tf-wall { fill: none; stroke: var(--slide-fg); stroke-width: 4; stroke-linejoin: round; }
 .tf-fill { fill: var(--slide-water); opacity: 0.9; }
@@ -671,8 +672,6 @@ html:has(.course-page) { scrollbar-gutter: stable; } /* posuvník nemění ší�
 .tf-valve { fill: var(--slide-alert); stroke: var(--slide-fg); stroke-width: 3; }
 .tf-valve-open { fill: var(--slide-highlight); }
 .tf-valve-mark { stroke: var(--slide-fg); stroke-width: 4; stroke-linecap: round; }
-.tf-value { fill: #fff; font-size: 22px; font-weight: 600; }
-.tf-label { fill: var(--slide-fg); font-size: 22px; }
 /* BCD a zátěžový opasek (A9, slide 35): křídlo s deskou zezadu. Vesta tmavá, popruhy tmavé se světlým okrajem,
    přezky a deska světlé, olovo šedé (žlutá fig-weight patří závaží na pístu a plynu). Vzorník variant: docs/course/vzornik-bcd.html. */
 .course-figure svg .fig-bcd { fill: var(--slide-on-accent); stroke: var(--slide-on-accent); stroke-width: 3; stroke-linejoin: round; }
