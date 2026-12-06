@@ -17,6 +17,7 @@
     <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../fonts/inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/sandbox-sims.css">
     <link rel="stylesheet" href="../css/course.css">
 </head>
 <body data-course-chapter="vypocty-s-plyny">
@@ -68,7 +69,17 @@
                         <p>Zásoba vzduchu v&nbsp;lahvi (litry na hladině) je <var>p</var> · <var>V</var>. Zásoby se sečtou a&nbsp;rozdělí na oba objemy:</p>
                         <p class="course-formula"><var>p</var> = <span class="course-frac"><span><var>p</var><sub>1</sub> · <var>V</var><sub>1</sub> + <var>p</var><sub>2</sub> · <var>V</var><sub>2</sub></span><span class="course-frac-slash">/</span><span><var>V</var><sub>1</sub> + <var>V</var><sub>2</sub></span></span></p>
                         <button type="button" class="course-thumb" data-open-model="model-prepousteni" aria-label="Otevřít model: přepouštění mezi lahvemi">
-                            <span class="course-thumb-plot" id="nahled-prepousteni"></span>
+                            <span class="course-thumb-plot">
+                                <svg viewBox="60 10 480 300" width="100%" height="100%" aria-hidden="true">
+                                <path class="tf-hose" d="M170 66C170 20 430 20 430 66"/>
+                                <circle class="tf-valve" cx="300" cy="40" r="14"/>
+                                <path class="tf-valve-mark" d="M300 30V50"/>
+                                <rect class="tf-fill" x="99" y="160" width="142" height="140"/>
+                                <path class="tf-wall" d="M99 300V110Q99 90 119 90H156V66H184V90H221Q241 90 241 110V300Z"/>
+                                <rect class="tf-fill" x="365" y="244" width="130" height="56"/>
+                                <path class="tf-wall" d="M365 300V110Q365 90 385 90H416V66H444V90H475Q495 90 495 110V300Z"/>
+                                </svg>
+                            </span>
                             <span class="course-thumb-hint">Otevřít model</span>
                         </button>
                     </div>
@@ -111,7 +122,7 @@
                     <p>Vyzkoušej v&nbsp;modelu: <a href="?v1=18&amp;p1=200&amp;v2=15&amp;p2=80#model-prepousteni" data-preset-link>lahve ze slidu →</a>
                         <a href="?v1=12&amp;p1=200&amp;v2=3&amp;p2=0#model-prepousteni" data-preset-link>malá prázdná lahev →</a>
                         <a href="?v1=7&amp;p1=200&amp;v2=20&amp;p2=50#model-prepousteni" data-preset-link>malá plná do velké →</a>
-                        Model je kurzová podoba <a href="../sandbox/transfilling.html">Pískoviště: přepouštění mezi lahvemi</a>.</p>
+                        Je to model z&nbsp;<a href="../sandbox/transfilling.html">Pískoviště: přepouštění mezi lahvemi</a>.</p>
                 </div>
             </details>
             <dialog class="course-sim" aria-labelledby="titulek-prepousteni">
@@ -126,30 +137,9 @@
                             <button type="button" class="btn btn-small btn-icon course-sim-close" title="Zavřít model" aria-label="Zavřít model">✕</button>
                         </div>
                     </div>
-                    <div class="course-model-controls">
-                        <div class="course-slider">
-                            <label for="prepousteni-v1">Lahev 1 <output id="prepousteni-v1-hodnota">18&nbsp;l</output></label>
-                            <input type="range" id="prepousteni-v1" min="3" max="20" step="1" value="18" autofocus>
-                        </div>
-                        <div class="course-slider">
-                            <label for="prepousteni-p1">Tlak 1 <output id="prepousteni-p1-hodnota">200&nbsp;bar</output></label>
-                            <input type="range" id="prepousteni-p1" min="0" max="300" step="10" value="200">
-                        </div>
-                        <div class="course-slider">
-                            <label for="prepousteni-v2">Lahev 2 <output id="prepousteni-v2-hodnota">15&nbsp;l</output></label>
-                            <input type="range" id="prepousteni-v2" min="3" max="20" step="1" value="15">
-                        </div>
-                        <div class="course-slider">
-                            <label for="prepousteni-p2">Tlak 2 <output id="prepousteni-p2-hodnota">80&nbsp;bar</output></label>
-                            <input type="range" id="prepousteni-p2" min="0" max="300" step="10" value="80">
-                        </div>
-                        <button type="button" class="btn course-step-btn" id="prepousteni-otevrit">otevřít ventily</button>
-                        <button type="button" class="btn course-step-btn" id="prepousteni-znovu">znovu</button>
-                        <p class="course-readout" id="prepousteni-readout" aria-live="polite"></p>
-                    </div>
-                    <div class="course-plot course-figure" id="prepousteni-plot"></div>
-                    <p class="course-simplification">Stejný výpočet jako v&nbsp;Pískovišti: <var>p</var> = (<var>p</var><sub>1</sub> · <var>V</var><sub>1</sub> + <var>p</var><sub>2</sub> · <var>V</var><sub>2</sub>) / (<var>V</var><sub>1</sub> + <var>V</var><sub>2</sub>),
-                        po vyrovnání teplot. Šířka lahve odpovídá objemu, výška náplně tlaku.</p>
+                    <div class="course-sandbox-sim" id="prepousteni-sim"></div>
+                    <p class="course-simplification">Model z&nbsp;Pískoviště Deco Theory (<a href="../sandbox/transfilling.html">Přepouštění lahví</a>):
+                        nastav objemy a&nbsp;tlaky, odhadni výsledek a&nbsp;pak otevři ventily.</p>
                 </div>
             </dialog>
         </section>
@@ -200,7 +190,18 @@
                         <p class="course-calc-result"><span>postupně 179&nbsp;bar, naráz jen 154&nbsp;bar</span></p>
                     </details>
                     <button type="button" class="course-thumb" data-open-model="model-kaskada" aria-label="Otevřít model: plnění z kaskády">
-                        <span class="course-thumb-plot" id="nahled-kaskada"></span>
+                        <span class="course-thumb-plot">
+                                <svg viewBox="20 10 560 290" width="100%" height="100%" aria-hidden="true">
+                                <rect class="tf-fill" x="42" y="239.6" width="96" height="50.4"/>
+                                <path class="tf-wall" d="M42 290V98Q42 80 60 80H78V60H102V80H120Q138 80 138 98V290Z"/>
+                                <rect class="tf-fill" x="162" y="164" width="96" height="126"/>
+                                <path class="tf-wall" d="M162 290V98Q162 80 180 80H198V60H222V80H240Q258 80 258 98V290Z"/>
+                                <rect class="tf-fill" x="282" y="122" width="96" height="168"/>
+                                <path class="tf-wall" d="M282 290V98Q282 80 300 80H318V60H342V80H360Q378 80 378 98V290Z"/>
+                                <rect class="tf-fill tf-fill-target" x="465" y="264.8" width="70" height="25.2"/>
+                                <path class="tf-wall" d="M465 290V98Q465 80 483 80H488V60H512V80H517Q535 80 535 98V290Z"/>
+                                </svg>
+                            </span>
                         <span class="course-thumb-hint">Otevřít model</span>
                     </button>
                 </div>
@@ -213,7 +214,7 @@
                         plných zásobníků, co ještě dají, a&nbsp;nejplnější si necháš na doplnění nahoru. Ten zůstane plnější i&nbsp;pro další lahve.</p>
                     <p>Na velkých plnírnách kompresor zásobníky průběžně doplňuje a&nbsp;lahev na konci dotlačí na plný tlak.</p>
                     <p>Vyzkoušej v&nbsp;<a href="#model-kaskada" data-preset-link>modelu kaskády →</a> postupné plnění i&nbsp;plnění jen z&nbsp;nejplnějšího
-                        zásobníku. Víc zásobníků a&nbsp;lahví má <a href="../sandbox/cascade-filling.html">Pískoviště: plnění z&nbsp;kaskády</a>.</p>
+                        zásobníku. Je to model z&nbsp;<a href="../sandbox/cascade-filling.html">Pískoviště: plnění z&nbsp;kaskády</a>, tam nastavíš i&nbsp;víc lahví.</p>
                 </div>
             </details>
             <dialog class="course-sim" aria-labelledby="titulek-kaskada">
@@ -228,16 +229,10 @@
                             <button type="button" class="btn btn-small btn-icon course-sim-close" title="Zavřít model" aria-label="Zavřít model">✕</button>
                         </div>
                     </div>
-                    <div class="course-model-controls">
-                        <button type="button" class="btn course-step-btn" data-kaskada="0" autofocus>plnit z&nbsp;60&nbsp;bar</button>
-                        <button type="button" class="btn course-step-btn" data-kaskada="1">plnit ze 150&nbsp;bar</button>
-                        <button type="button" class="btn course-step-btn" data-kaskada="2">plnit ze 200&nbsp;bar</button>
-                        <button type="button" class="btn course-step-btn" data-kaskada="znovu">znovu</button>
-                        <p class="course-readout" data-kaskada-readout aria-live="polite"></p>
-                    </div>
-                    <div class="course-plot course-figure" data-kaskada-plot></div>
-                    <p class="course-simplification">Stejný výpočet jako v&nbsp;Pískovišti: propojené lahve vyrovnají tlak, <var>p</var> = Σ(<var>p</var> · <var>V</var>) / Σ<var>V</var>,
-                        po vyrovnání teplot. Zásobníky 40&nbsp;l, lahev 15&nbsp;l jako v&nbsp;příkladu.</p>
+                    <div class="course-sandbox-sim" id="kaskada-sim"></div>
+                    <p class="course-simplification">Model z&nbsp;Pískoviště Deco Theory (<a href="../sandbox/cascade-filling.html">Kaskádová plnicí
+                        stanice</a>), nastavený na příklad ze slidu: zásobníky 3&nbsp;×&nbsp;40&nbsp;l na 60, 150 a&nbsp;200&nbsp;bar, lahev 15&nbsp;l na 30&nbsp;bar.
+                        Otevři ventil lahve a&nbsp;pak ventil zásobníku. Resetovat vše vrátí příklad.</p>
                 </div>
             </dialog>
         </section>

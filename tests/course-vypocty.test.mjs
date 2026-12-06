@@ -61,36 +61,45 @@ test('Výpočty s plyny: procvičování ze spotřeby a plánování, odkazy do 
     }
 });
 
-test('Výpočty s plyny: model přepouštění na slidu, stejný výpočet jako Pískoviště', async () => {
-    const { transfillState, transfillReadout, transfillSvg, PREPOUSTENI_PARAMS } = await import('../js/course/prepousteniModel.js');
+test('Výpočty s plyny: přepouštění a kaskáda v překryvu jsou modely z Pískoviště (stejné komponenty)', async () => {
+    const { initTransfillSim } = await import('../js/components/TransfillSim.js');
+    const { initCascadeSim } = await import('../js/components/CascadeFillSim.js');
+    const { KASKADA_PRIKLAD, PREPOUSTENI_PARAMS } = await import('../js/course/vypoctyPage.js');
     const { readParams } = await import('../js/course/modelParams.js');
-    const sec = doc.getElementById('prepousteni');
-    assert.ok(sec.querySelector('.course-slide button.course-thumb[data-open-model="model-prepousteni"] #nahled-prepousteni'));
-    assert.ok(sec.querySelector('dialog.course-sim #model-prepousteni #prepousteni-plot'));
-    assert.ok(sec.querySelector('a[data-preset-link][href="?v1=18&p1=200&v2=15&p2=80#model-prepousteni"]'));
-    assert.match(read('sandbox/transfilling.html'), /const calculateFinalPressure = equalizedPressure;/, 'Pískoviště počítá stejnou funkcí');
-    const st = transfillState({ v1: 18, p1: 200, v2: 15, p2: 80 });
-    assert.equal(Math.round(st.final), 145, 'výsledek příkladu na slidu');
-    assert.equal(transfillReadout(st, false).main, 'Zásoby: 3 600 l + 1 200 l = 4 800 l vzduchu na hladině');
-    assert.equal(transfillReadout(st, true).main, 'Tlak se vyrovná na 145,5 bar');
-    assert.deepEqual(readParams('?v1=50&p1=200&v2=x', PREPOUSTENI_PARAMS), { v1: 20, p1: 200, v2: 15, p2: 80 });
-    assert.ok(!transfillSvg(st, { open: true }).includes('NaN'));
-});
+    for (const [id, host] of [['prepousteni', 'prepousteni-sim'], ['kaskada', 'kaskada-sim']]) {
+        const sec = doc.getElementById(id);
+        assert.ok(sec.querySelector(`.course-slide button.course-thumb[data-open-model="model-${id}"] svg`), id);
+        assert.ok(sec.querySelector(`dialog.course-sim #model-${id} #${host}.course-sandbox-sim`), id);
+    }
+    assert.ok(doc.querySelector('a[data-preset-link][href="?v1=18&p1=200&v2=15&p2=80#model-prepousteni"]'));
+    assert.match(read('sandbox/transfilling.html'), /initTransfillSim\(document\.getElementById\('transfillSim'\)\)/);
+    assert.match(read('sandbox/cascade-filling.html'), /initCascadeSim\(document\.getElementById\('cascadeSim'\)\)/);
+    assert.deepEqual(readParams('?v1=18&p1=200&v2=x', PREPOUSTENI_PARAMS), { v1: 18, p1: 200, v2: 15, p2: 80 });
+    const t = (k, f) => f;
 
-test('Výpočty s plyny: model kaskády, postupně 179 bar, naráz jen 154 bar jako příklad na slidu', async () => {
-    const { initialCascade, fillFrom, canFill, singleFill, cascadeReadout, cascadeSvg } = await import('../js/course/kaskadaModel.js');
-    const sec = doc.getElementById('kaskada');
-    assert.ok(sec.querySelector('.course-slide button.course-thumb[data-open-model="model-kaskada"] #nahled-kaskada'));
-    assert.equal(sec.querySelectorAll('dialog.course-sim #model-kaskada [data-kaskada]').length, 4);
-    assert.match(read('sandbox/cascade-filling.html'), /equalizedPressureMany\(\[/, 'Pískoviště počítá stejnou funkcí');
-    let s = initialCascade();
-    assert.match(cascadeReadout(s).sub, /Kterým začneš/);
-    s = fillFrom(s, 0); assert.equal(Math.round(s.bottle), 52);
-    s = fillFrom(s, 1); assert.equal(Math.round(s.bottle), 123);
-    s = fillFrom(s, 2); assert.equal(Math.round(s.bottle), 179);
-    assert.ok([0, 1, 2].every(i => !canFill(s, i)), 'po třech krocích už nic nepřiteče');
-    assert.equal(Math.round(singleFill()), 154);
-    assert.match(cascadeReadout(s).sub, /naráz by to bylo 154 bar/);
-    assert.equal(Math.round(fillFrom(initialCascade(), 2).bottle), 154, 'jen ze 200 bar');
-    assert.ok(!cascadeSvg(s, { active: 2 }).includes('NaN'));
+    // přepouštění: lahve ze slidu → 145,5 bar
+    let dom = new JSDOM('<div id="h"></div>');
+    let host = dom.window.document.getElementById('h');
+    // animace vyrovnání doběhne v jednom snímku (komponenta měří čas globálním performance.now)
+    globalThis.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now() + 5000), 0);
+    initTransfillSim(host, { t, i18n: false, lang: 'cs', idPrefix: 'p-', initial: { v1: 18, p1: 200, v2: 15, p2: 80 } });
+    assert.equal(host.querySelector('#p-volumeA').value, '18');
+    assert.equal(host.querySelector('#p-pressureBDisplay').textContent, '80\u00a0bar');
+    host.querySelector('#p-openValvesBtn').click();
+    await new Promise(r => setTimeout(r, 20));
+    assert.equal(host.querySelector('#p-finalPressure').textContent, '145,5\u00a0bar');
+
+    // kaskáda z příkladu: postupně 52 → 123 → 179 bar
+    dom = new JSDOM('<div id="h"></div>');
+    host = dom.window.document.getElementById('h');
+    initCascadeSim(host, { t, i18n: false, lang: 'cs', idPrefix: 'k-', urlSync: false, ...KASKADA_PRIKLAD });
+    assert.match(host.querySelector('#k-cascadeBankTitle').textContent, /3\u00a0×\u00a040\u00a0l/);
+    const valves = () => [...host.querySelectorAll('.valve-switch')];
+    const target = () => host.querySelectorAll('#k-targetCylinders .cylinder-unit')[0].textContent.replace(/\s+/g, ' ');
+    const step = async (i) => { valves()[i].click(); await new Promise(r => setTimeout(r, 30)); };
+    await step(3); // ventil lahve
+    await step(0); assert.match(target(), /51,8 bar/); await step(0);
+    await step(1); assert.match(target(), /123,2 bar/); await step(1);
+    await step(2); assert.match(target(), /179,1 bar/);
+    delete globalThis.requestAnimationFrame;
 });

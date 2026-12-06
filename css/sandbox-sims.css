@@ -1,0 +1,1152 @@
+/*
+ * Modely Pískoviště jako komponenty (js/components/*Sim.js): stejné styly na stránce Pískoviště i v překryvu kurzu.
+ * Každý model má vlastní kořenovou třídu (.sim-gaslaw, .sim-transfill, .sim-cascade), takže se styly
+ * dvou modelů na jedné stránce kurzu nepřebíjejí.
+ */
+
+/* === Zákon plynu (sandbox/gas-law.html, js/components/GasLawSim.js) === */
+/* Gas Law page layout */
+        .sim-gaslaw.gaslaw-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 1.5rem;
+            padding: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: calc(100vh - 250px);
+        }
+
+        @media (max-width: 900px) {
+            .sim-gaslaw.gaslaw-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sim-gaslaw .controls-panel {
+            background: var(--card-background);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            align-self: start;
+        }
+
+        .sim-gaslaw .controls-panel h2 {
+            margin: 0 0 1rem 0;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sim-gaslaw .control-section {
+            background: var(--background-color);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sim-gaslaw .control-section h3 {
+            margin: 0 0 0.75rem 0;
+            font-size: 0.95rem;
+            color: var(--text-color);
+        }
+
+        .sim-gaslaw .gaslaw-reset-btn {
+            width: 100%;
+        }
+
+        .sim-gaslaw .input-group {
+            margin-bottom: 0.75rem;
+        }
+
+        .sim-gaslaw .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .sim-gaslaw .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .sim-gaslaw .input-group select,
+.sim-gaslaw .input-group input[type="number"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background: var(--card-background);
+        }
+
+        .sim-gaslaw .input-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .sim-gaslaw .input-row input[type="range"] {
+            flex: 1;
+        }
+
+        .sim-gaslaw .input-row input[type="number"] {
+            width: 80px;
+        }
+
+        /* Visualization panel */
+        .sim-gaslaw .visualization-panel {
+            background: var(--card-background);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+
+        /* Cylinder visualization */
+        .sim-gaslaw .cylinder-display {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .sim-gaslaw .cylinder-viz {
+            text-align: center;
+        }
+
+        .sim-gaslaw .cylinder-container {
+            position: relative;
+            width: 120px;
+            height: 240px;
+            background: linear-gradient(to right, #e0e0e0, #f5f5f5, #e0e0e0);
+            border: 3px solid #888;
+            border-radius: 10px 10px 20px 20px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .sim-gaslaw .cylinder-valve {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 20px;
+            background: #666;
+            border-radius: 5px 5px 0 0;
+            z-index: 2;
+        }
+
+        .sim-gaslaw .cylinder-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            transition: height 0.6s ease-out, background 0.6s ease-out;
+        }
+
+        .sim-gaslaw .cylinder-overlay {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            transform: translateY(-50%);
+            box-sizing: border-box;
+            padding: 0 0.25rem;
+            text-align: center;
+            z-index: 1;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            color: white;
+            font-weight: 700;
+        }
+
+        .sim-gaslaw .cylinder-overlay .cyl-pressure {
+            font-size: 1.2rem;
+            display: block;
+            white-space: nowrap;
+        }
+
+        .sim-gaslaw .cylinder-overlay .cyl-temp {
+            font-size: 0.9rem;
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        .sim-gaslaw .cylinder-stats {
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .sim-gaslaw .cylinder-stats .volume {
+            color: var(--text-muted);
+        }
+
+        /* Result cards */
+        .sim-gaslaw .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .sim-gaslaw .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sim-gaslaw .result-card {
+            background: var(--background-color);
+            border-radius: var(--radius);
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .sim-gaslaw .result-card .result-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .sim-gaslaw .result-card .result-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .sim-gaslaw .result-card .result-value.large {
+            font-size: 2.2rem;
+        }
+
+        .sim-gaslaw .result-card .result-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .sim-gaslaw .result-card .result-value.positive {
+            color: #e74c3c;
+        }
+
+        .sim-gaslaw .result-card .result-value.negative {
+            color: #3498db;
+        }
+
+        /* Safety indicator */
+        .sim-gaslaw .safety-indicator {
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius);
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sim-gaslaw .safety-indicator.safe {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .sim-gaslaw .safety-indicator.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .sim-gaslaw .safety-indicator.danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Temperature scale */
+        .sim-gaslaw .temp-scale {
+            margin-bottom: 1.5rem;
+        }
+
+        .sim-gaslaw .temp-scale h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .sim-gaslaw .temp-bar-container {
+            position: relative;
+            height: 30px;
+            background: linear-gradient(to right, #3498db, #85c1e9, #f9e79f, #e67e22, #e74c3c);
+            border-radius: 4px;
+            margin-bottom: 2.25rem;
+        }
+
+        .sim-gaslaw .temp-marker {
+            position: absolute;
+            top: -6px;
+            width: 3px;
+            height: 42px;
+            background: var(--text-color);
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .sim-gaslaw .temp-marker::after {
+            content: attr(data-label);
+            position: absolute;
+            top: 46px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            white-space: nowrap;
+            color: var(--text-muted);
+        }
+
+        .sim-gaslaw .temp-marker.t1-marker {
+            background: #2980b9;
+        }
+
+        .sim-gaslaw .temp-marker.t1-marker::after {
+            color: #2980b9;
+            font-weight: 600;
+        }
+
+        .sim-gaslaw .temp-marker.t2-marker {
+            background: #e74c3c;
+        }
+
+        .sim-gaslaw .temp-marker.t2-marker::after {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .sim-gaslaw .temp-marker.edge-left::after {
+            left: 0;
+            transform: none;
+        }
+
+        .sim-gaslaw .temp-marker.edge-right::after {
+            right: 0;
+            left: auto;
+            transform: none;
+        }
+
+        .sim-gaslaw .temp-ref-labels {
+            position: relative;
+            height: 20px;
+        }
+
+        .sim-gaslaw .temp-ref {
+            position: absolute;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            transform: translateX(-50%);
+        }
+
+        /* Formula section */
+        .sim-gaslaw .formula-section {
+            background: var(--background-color);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .sim-gaslaw .formula-section h4 {
+            margin: 0 0 1rem 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .sim-gaslaw .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            color: var(--text-color);
+            padding: 0.5rem;
+        }
+
+        .sim-gaslaw .formula-general {
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .sim-gaslaw .formula-step {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .sim-gaslaw .formula-computed {
+            font-size: 1.1rem;
+            color: var(--text-color);
+        }
+
+        .sim-gaslaw .formula-computed strong {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+
+        .sim-gaslaw .model-limitations-details {
+            margin-top: 1rem;
+            text-align: left;
+        }
+
+        .sim-gaslaw .model-limitations-body {
+            padding: 0 1rem 1rem;
+            color: var(--text-color);
+            font-size: 0.88rem;
+            line-height: 1.55;
+        }
+
+        .sim-gaslaw .model-limitations-body p {
+            margin: 0.4rem 0;
+        }
+
+        .sim-gaslaw .model-limitations-body ul {
+            margin: 0.65rem 0;
+            padding-left: 1.25rem;
+        }
+
+        .sim-gaslaw .model-limitations-body li + li {
+            margin-top: 0.45rem;
+        }
+
+        .sim-gaslaw .model-limitations-warning {
+            padding: 0.65rem 0.75rem;
+            border-left: 3px solid var(--warning-color, #e67e22);
+            background: rgba(230, 126, 34, 0.08);
+        }
+
+        @media (max-width: 650px) {
+            .sim-gaslaw .model-limitations-body {
+                padding-right: 0.75rem;
+                padding-left: 0.75rem;
+            }
+        }
+
+        /* Show Result button */
+        .sim-gaslaw .show-result-btn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            transition: background 0.2s;
+        }
+
+        .sim-gaslaw .show-result-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .sim-gaslaw .results-hidden .result-grid,
+.sim-gaslaw .results-hidden .safety-indicator,
+.sim-gaslaw .results-hidden .formula-step,
+.sim-gaslaw .results-hidden .formula-computed {
+            display: none;
+        }
+
+        .sim-gaslaw .results-hidden .show-result-btn {
+            display: flex;
+        }
+
+        .sim-gaslaw .show-result-btn {
+            display: none;
+        }
+
+        .sim-gaslaw .calculate-prompt {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: var(--background-color);
+            border-radius: var(--radius);
+            border: 1px dashed var(--border-color);
+        }
+
+        .sim-gaslaw .results-hidden .calculate-prompt {
+            display: block;
+        }
+
+        .sim-gaslaw .calculate-prompt {
+            display: none;
+        }
+
+        .sim-gaslaw .formula-basic {
+            color: var(--text-color);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .sim-gaslaw .formula-basic-note {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .sim-gaslaw .formula-rearranged-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+/* === Přepouštění (sandbox/transfilling.html, js/components/TransfillSim.js) === */
+/* Transfilling-specific layout */
+        .sim-transfill.transfilling-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 1.5rem;
+            padding: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: calc(100vh - 250px);
+        }
+
+        @media (max-width: 900px) {
+            .sim-transfill.transfilling-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sim-transfill .controls-panel {
+            background: var(--card-background);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            align-self: start;
+        }
+
+        .sim-transfill .controls-panel h2 {
+            margin: 0 0 1rem 0;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sim-transfill .cylinder-input {
+            background: var(--background-color);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sim-transfill .cylinder-input h3 {
+            margin: 0 0 0.75rem 0;
+            font-size: 0.95rem;
+            color: var(--text-color);
+        }
+
+        .sim-transfill .input-group {
+            margin-bottom: 0.75rem;
+        }
+
+        .sim-transfill .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .sim-transfill .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .sim-transfill .input-group select,
+.sim-transfill .input-group input[type="number"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background: var(--card-background);
+        }
+
+        .sim-transfill .input-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .sim-transfill .input-row input[type="range"] {
+            flex: 1;
+        }
+
+        .sim-transfill .input-row input[type="number"] {
+            width: 80px;
+        }
+
+        .sim-transfill .open-valves-btn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .sim-transfill .open-valves-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .sim-transfill .open-valves-btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .sim-transfill .reset-btn {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 0.9rem;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        .sim-transfill .reset-btn:hover {
+            background: var(--background-color);
+        }
+
+        /* Visualization panel */
+        .sim-transfill .visualization-panel {
+            background: var(--card-background);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+
+        .sim-transfill .cylinders-display {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .sim-transfill .cylinder-viz {
+            text-align: center;
+        }
+
+        .sim-transfill .cylinder-viz h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .sim-transfill .cylinder-container {
+            position: relative;
+            width: 80px;
+            height: 200px;
+            background: linear-gradient(to right, #e0e0e0, #f5f5f5, #e0e0e0);
+            border: 3px solid #888;
+            border-radius: 10px 10px 20px 20px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .sim-transfill .cylinder-valve {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 20px;
+            background: #666;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .sim-transfill .cylinder-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to right, #3498db, #5dade2, #3498db);
+            transition: height 1.5s ease-out;
+        }
+
+        .sim-transfill .cylinder-stats {
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .sim-transfill .cylinder-stats .volume {
+            color: var(--text-muted);
+        }
+
+        .sim-transfill .cylinder-stats .pressure {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .sim-transfill .cylinder-stats .gas-amount {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Connection pipe */
+        .sim-transfill .connection {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .sim-transfill .pipe {
+            height: 8px;
+            background: #888;
+            flex: 1;
+            max-width: 200px;
+            position: relative;
+        }
+
+        .sim-transfill .valve-icon {
+            width: 40px;
+            height: 40px;
+            background: #666;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .sim-transfill .valve-icon.open {
+            background: var(--secondary-color);
+            transform: rotate(90deg);
+        }
+
+        /* Result section */
+        .sim-transfill .result-section {
+            background: var(--background-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .sim-transfill .result-section.hidden {
+            display: none;
+        }
+
+        .sim-transfill .result-section h3 {
+            margin: 0 0 1rem 0;
+            color: var(--secondary-color);
+        }
+
+        .sim-transfill .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .sim-transfill .result-detail {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Formula section */
+        .sim-transfill .formula-section {
+            background: var(--background-color);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .sim-transfill .formula-section h4 {
+            margin: 0 0 1rem 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .sim-transfill .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            color: var(--text-color);
+            padding: 0.5rem;
+        }
+
+        .sim-transfill .formula-general {
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .sim-transfill .formula-computed {
+            font-size: 1.1rem;
+            color: var(--text-color);
+        }
+
+        .sim-transfill .formula-computed strong {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+
+        .sim-transfill .formula-computed.hidden {
+            display: none;
+        }
+
+/* === Plnění z kaskády (sandbox/cascade-filling.html, js/components/CascadeFillSim.js) === */
+.sim-cascade.cascade-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 1.5rem;
+    padding: 1rem;
+    max-width: 1600px;
+    margin: 0 auto;
+    min-height: calc(100vh - 250px);
+}
+
+@media (max-width: 1100px) {
+    .sim-cascade.cascade-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sim-cascade .controls-panel {
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    align-self: start;
+}
+
+.sim-cascade .controls-panel h2 {
+    margin: 0 0 1rem 0;
+    font-size: 1rem;
+}
+
+.sim-cascade .section {
+    background: var(--background-color);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.sim-cascade .section:last-child {
+    margin-bottom: 0;
+}
+
+.sim-cascade .section h3 {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.9rem;
+    color: var(--text-color);
+}
+
+.sim-cascade .info-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+.sim-cascade .info-row .label { color: var(--text-muted); }
+.sim-cascade .info-row .value { font-weight: 600; }
+
+.sim-cascade .input-group {
+    margin-bottom: 0.75rem;
+}
+
+.sim-cascade .input-group:last-child {
+    margin-bottom: 0;
+}
+
+.sim-cascade .input-group label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+}
+
+.sim-cascade .input-group select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 0.9rem;
+    background: var(--card-background);
+}
+
+.sim-cascade .reset-btn {
+    width: 100%;
+    padding: 0.5rem;
+    font-size: 0.85rem;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.sim-cascade .reset-btn:hover { background: var(--background-color); }
+
+.sim-cascade .hose-limit-warning {
+    background: #fff3e0;
+    border: 1px solid #ffcc80;
+    border-radius: var(--radius);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+    color: #e65100;
+    margin-top: 0.5rem;
+    display: none;
+}
+
+.sim-cascade .hose-limit-warning.visible { display: block; }
+
+/* Visualization Panel */
+.sim-cascade .visualization-panel {
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+}
+
+.sim-cascade .viz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.sim-cascade .viz-header h3 { margin: 0; font-size: 1rem; }
+
+.sim-cascade .header-stats {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.sim-cascade .cylinders-area {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    padding: 1rem 0;
+}
+
+.sim-cascade .cylinder-group { text-align: center; }
+
+.sim-cascade .cylinder-group h4 {
+    margin: 0 0 1rem 0;
+    font-size: 0.95rem;
+    color: var(--text-color);
+}
+
+.sim-cascade .cylinders-row {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Individual cylinder with valve */
+.sim-cascade .cylinder-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    /* Fixed width: pressures like "182.8 bar" must not widen the row and re-wrap the layout mid-fill */
+    width: 4.5rem;
+}
+
+.sim-cascade .cylinder-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+/* Valve switch on top */
+.sim-cascade .valve-switch {
+    width: 36px;
+    height: 20px;
+    background: #ccc;
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    border: 2px solid #999;
+}
+
+.sim-cascade .valve-switch::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: white;
+    border-radius: 50%;
+    top: 1px;
+    left: 2px;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.sim-cascade .valve-switch.open {
+    background: #27ae60;
+    border-color: #1e8449;
+}
+
+.sim-cascade .valve-switch.open::after {
+    transform: translateX(16px);
+}
+
+.sim-cascade .valve-switch.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Pipe from valve to cylinder */
+.sim-cascade .valve-pipe {
+    width: 4px;
+    height: 10px;
+    background: #666;
+}
+
+.sim-cascade .cylinder-container {
+    position: relative;
+    width: 50px;
+    height: 130px;
+    background: linear-gradient(to right, #e0e0e0, #f5f5f5, #e0e0e0);
+    border: 3px solid #888;
+    border-radius: 8px 8px 15px 15px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sim-cascade .cylinder-container.cascade {
+    width: 55px;
+    height: 160px;
+}
+
+.sim-cascade .cylinder-unit.open .cylinder-container {
+    border-color: #27ae60;
+    box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.3);
+}
+
+.sim-cascade .cylinder-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to right, #3498db, #5dade2, #3498db);
+    transition: height 1.5s ease-out;
+}
+
+.sim-cascade .cylinder-fill.cascade {
+    background: linear-gradient(to right, #27ae60, #58d68d, #27ae60);
+}
+
+.sim-cascade .cylinder-fill.low {
+    background: linear-gradient(to right, #e74c3c, #ec7063, #e74c3c);
+}
+
+.sim-cascade .cylinder-fill.full {
+    background: linear-gradient(to right, #9b59b6, #bb8fce, #9b59b6);
+}
+
+.sim-cascade .cylinder-stats {
+    margin-top: 0.4rem;
+    font-size: 0.7rem;
+    text-align: center;
+}
+
+.sim-cascade .cylinder-stats .pressure {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.sim-cascade .cylinder-stats .volume {
+    color: var(--text-muted);
+}
+
+/* Connection status */
+.sim-cascade .connection-status {
+    background: var(--background-color);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.sim-cascade .connection-status.ready {
+    background: #e3f2fd;
+    border: 1px solid #90caf9;
+}
+
+.sim-cascade .connection-status h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.sim-cascade .connection-details {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.sim-cascade .connection-details.active {
+    color: var(--primary-color);
+    font-weight: 500;
+}
+
+.sim-cascade .predicted-result {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.sim-cascade .predicted-result strong {
+    color: var(--secondary-color);
+    font-size: 1.1rem;
+}
+
+/* Fill Log */
+.sim-cascade .fill-log {
+    background: var(--background-color);
+    border-radius: var(--radius);
+    padding: 1rem;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.sim-cascade .fill-log h4 {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.9rem;
+}
+
+.sim-cascade .log-entry {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.5rem;
+    margin-bottom: 0.25rem;
+    background: var(--card-background);
+    border-radius: 4px;
+    border-left: 3px solid var(--primary-color);
+}
+
+.sim-cascade .log-entry .step { color: var(--text-muted); font-weight: 600; }
+.sim-cascade .log-empty { color: var(--text-muted); font-size: 0.85rem; font-style: italic; }

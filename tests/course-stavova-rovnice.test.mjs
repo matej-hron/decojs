@@ -7,7 +7,8 @@ import { JSDOM } from 'jsdom';
 
 import { chapterBySlug, chapterNeighbours, courseOfChapter } from '../js/course/courses.js';
 import { createParticles } from '../js/course/gasParticles.js';
-import { lahevState, lahevReadout, lahevSvg, LAHEV_PARAMS } from '../js/course/lahevModel.js';
+import { initGasLawSim } from '../js/components/GasLawSim.js';
+import { LAHEV_PARAMS } from '../js/course/stavovaRovnicePage.js';
 import { pressureAfterTemperatureChange } from '../js/physics/gasLaw.js';
 import { readParams } from '../js/course/modelParams.js';
 
@@ -81,21 +82,33 @@ test('Stavová rovnice: procvičování z otázek fyziky plynu a odkazy do P1', 
     }
 });
 
-test('Stavová rovnice: model lahve na slidu Lahev na slunci, stejný výpočet jako Pískoviště', () => {
+test('Stavová rovnice: na slidu Lahev na slunci je model z Pískoviště (stejná komponenta jako sandbox/gas-law.html)', () => {
     const sec = section('lahev');
-    assert.ok(sec.querySelector('.course-slide button.course-thumb[data-open-model="model-lahev"] #nahled-lahev'));
-    assert.ok(sec.querySelector('dialog.course-sim #model-lahev #lahev-plot'));
+    assert.ok(sec.querySelector('.course-slide button.course-thumb[data-open-model="model-lahev"] svg'));
+    assert.ok(sec.querySelector('dialog.course-sim #model-lahev #lahev-sim.course-sandbox-sim'));
     for (const href of ['?tlak=200&t1=20&t2=50#model-lahev', '?tlak=200&t1=20&t2=8#model-lahev']) {
         assert.ok(sec.querySelector(`a[data-preset-link][href="${href}"]`), href);
     }
-    assert.match(read('sandbox/gas-law.html'), /from '\.\.\/js\/physics\/gasLaw\.js'/, 'Pískoviště počítá stejnou funkcí');
+    assert.match(read('sandbox/gas-law.html'), /initGasLawSim\(document\.getElementById\('gasLawSim'\)\)/, 'Pískoviště kreslí stejnou komponentu');
+    assert.match(read('js/course/stavovaRovnicePage.js'), /initGasLawSim\(host, \{ t, i18n: false, lang: 'cs'/);
     // výsledky příkladu na slidu (asi 220 a 192 bar)
     assert.equal(Math.round(pressureAfterTemperatureChange(200, 20, 50)), 220);
     assert.equal(Math.round(pressureAfterTemperatureChange(200, 20, 8)), 192);
-    const sun = lahevReadout(lahevState({ tlak: 200, t1: 20, t2: 50 }));
-    assert.equal(sun.main, 'Manometr ukáže 220,5\u00a0bar (+20,5\u00a0bar)');
-    assert.match(sun.sub, /pracovním tlakem/);
-    assert.match(lahevReadout(lahevState({ tlak: 200, t1: 20, t2: 8 })).sub, /neubylo/);
     assert.deepEqual(readParams('?tlak=999&t1=40&t2=x', LAHEV_PARAMS), { tlak: 300, t1: 40, t2: 50 });
-    assert.ok(!lahevSvg(lahevState({ tlak: 200, t1: 20, t2: 50 })).includes('NaN'));
+
+    // komponenta v kurzu: česky, id s předponou, předvolba, výsledek až po kliknutí
+    const dom = new JSDOM('<div id="host"></div>');
+    const host = dom.window.document.getElementById('host');
+    const cs = { 'gasLaw.showResult': 'Zobrazit výsledek' };
+    const sim = initGasLawSim(host, { t: (k, f) => cs[k] ?? f, i18n: false, lang: 'cs', idPrefix: 'lahev-', initial: { pressure: 200, t1: 20, t2: 50 } });
+    assert.equal(host.querySelector('[data-i18n]'), null, 'v kurzu žádné data-i18n, jazyk webu je nepřepíše');
+    assert.equal(host.querySelector('#lahev-showResultBtn').textContent, 'Zobrazit výsledek');
+    assert.equal(host.querySelector('#lahev-t2Input').value, '50');
+    assert.ok(host.querySelector('.visualization-panel').classList.contains('results-hidden'));
+    host.querySelector('#lahev-showResultBtn').click();
+    assert.equal(host.querySelector('#lahev-finalPressure').textContent, '220,5\u00a0bar');
+    sim.setValues({ pressure: 200, t1: 20, t2: 8 });
+    assert.ok(host.querySelector('.visualization-panel').classList.contains('results-hidden'), 'nová předvolba výsledek zase skryje');
+    host.querySelector('#lahev-showResultBtn').click();
+    assert.equal(host.querySelector('#lahev-finalPressure').textContent, '191,8\u00a0bar');
 });
