@@ -10,6 +10,7 @@ import { parseDivesoftDLF } from '../js/import/divesoftDlf.js';
 import { prepareRecordedSetup } from '../js/import/recordedDive.js';
 import { analyzeRecordedDive, summarizeRecordedDive } from '../js/import/recordedDiveSummary.js';
 import { startStateFor, rankPreload, preloadFocus, compartmentSpan, CHAIN_MAX_GAP_MIN, CHAIN_SETTLED_BAR } from '../js/import/diveChain.js';
+import { N2_FRACTION } from '../js/deco/constants.js';
 import { getInitialTissueN2 } from '../js/deco/gasKinetics.js';
 
 const FIXTURES = new URL('./fixtures/divesoft/', import.meta.url);
@@ -104,7 +105,7 @@ describe('startStateFor', () => {
 
     test('after hours at the surface only the slow tissues still carry nitrogen', () => {
         const start = startStateFor(dive(101), DIVES).initialTissuePressures;
-        const fresh = getInitialTissueN2(prepareRecordedSetup(dive(101)).setup.gases[0].n2, dive(101).environment.surfacePressure);
+        const fresh = getInitialTissueN2(N2_FRACTION, dive(101).environment.surfacePressure);
         assert.ok(Math.abs(start[1] - fresh) < 1e-4, `compartment 1: ${start[1]} vs ${fresh}`);
         assert.ok(start[16] > fresh + 0.03, `compartment 16: ${start[16]} vs ${fresh}`);
     });

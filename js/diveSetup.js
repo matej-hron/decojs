@@ -391,7 +391,7 @@ export function generateDecoProfile(maxDepth, bottomTime, gases, gfLow, gfHigh, 
         waypoints[1].gasId = bottomGas.id;
         let decisionAudit;
         if (options.audit) {
-            const initialN2 = getInitialTissueN2(bottomGas.n2, surfacePressure);
+            const initialN2 = getInitialTissueN2(N2_FRACTION, surfacePressure);
             let auditTissues = Object.fromEntries(
                 COMPARTMENTS.map(compartment => [compartment.id, initialN2])
             );
@@ -428,8 +428,9 @@ export function generateDecoProfile(maxDepth, bottomTime, gases, gfLow, gfHigh, 
 
     // Simulate to end of bottom time and generate deco schedule.
 
-    // Initialize tissue pressures (seeded for repetitive dives, else surface).
-    const initialN2 = getInitialTissueN2(bottomGas.n2, surfacePressure);
+    // Initialize tissue pressures (seeded for repetitive dives, else saturated on
+    // air: the diver breathes air at the surface, whatever the bottom gas).
+    const initialN2 = getInitialTissueN2(N2_FRACTION, surfacePressure);
     let tissues = {};
     COMPARTMENTS.forEach(comp => {
         tissues[comp.id] = seededTissues ? seededTissues[comp.id] : initialN2;
@@ -709,7 +710,7 @@ export function generateDecoProfileSync(maxDepth, bottomTime, gases, gfLow, gfHi
     }
     
     // Initialize tissue pressures
-    const initialN2 = getInitialTissueN2(bottomGas.n2, surfacePressure);
+    const initialN2 = getInitialTissueN2(N2_FRACTION, surfacePressure);
     let tissues = {};
     compartments.forEach(comp => {
         tissues[comp.id] = initialN2;
@@ -948,7 +949,7 @@ export function generateDecisionAudit(setup) {
     const bottomGas = gases[0];
     const surfacePressure = getDiveSetupSurfacePressure(setup);
     const pressurePerMeter = getDiveSetupPressurePerMeter(setup);
-    const initialN2 = getInitialTissueN2(bottomGas.n2, surfacePressure);
+    const initialN2 = getInitialTissueN2(N2_FRACTION, surfacePressure);
     const seededTissues = setup.initialTissuePressures ?? null;
     let tissues = Object.fromEntries(
         COMPARTMENTS.map(compartment => [

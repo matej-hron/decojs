@@ -1,10 +1,11 @@
 /**
  * Regression test: gasSwitchTime=0 must produce identical output to baseline.
  *
- * The baseline (tests/decojs-baseline.json) was generated BEFORE the gasSwitchTime
- * feature was added, using generateDecoSchedule with no options. This test verifies
- * that explicitly passing { gasSwitchTime: 0 } produces the exact same totalDeco
- * and stop schedule for all 3900 scenarios.
+ * The baseline (tests/decojs-baseline.json) is recorded with generateDecoSchedule and
+ * no options. This test verifies that explicitly passing { gasSwitchTime: 0 } produces
+ * the exact same stop schedule for all 3900 scenarios. It also fails whenever a change
+ * to the engine moves any of these schedules: if that is intended, record the baseline
+ * again with scripts/generate_baseline.mjs.
  *
  * Tolerance: 0 (exact match required).
  *
@@ -92,7 +93,9 @@ for (const sc of scenarios) {
 
     const totalDeco = schedule.stops.reduce((sum, s) => sum + s.time, 0);
 
-    if (totalDeco !== baselineResult.totalDeco) {
+    const stops = schedule.stops.map(s => ({ depth: s.depth, time: s.time, gas: s.gas }));
+
+    if (JSON.stringify(stops) !== JSON.stringify(baselineResult.stops)) {
         failed++;
         failures.push({
             depth: sc.depth, bt: sc.bottomTime, gas: sc.gasConfig,

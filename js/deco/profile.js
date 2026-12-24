@@ -102,12 +102,11 @@ export function calculateTissueLoading(profile, surfaceInterval = 60, options = 
         };
     });
 
-    // Current tissue pressures. Default: surface saturation with the initial gas.
+    // Current tissue pressures. Default: surface saturation on air, whatever the first gas.
     // When options.initialTissuePressures is provided (repetitive-dive chaining),
     // seed each compartment from it instead.
     const currentPressures = {};
-    const initialN2Fraction = getN2FractionAtTime(0);
-    const initialN2 = getInitialTissueN2(initialN2Fraction, surfacePressure);
+    const initialN2 = getInitialTissueN2(N2_FRACTION, surfacePressure);
     const seededPressures = options.initialTissuePressures || null;
     COMPARTMENTS.forEach(comp => {
         currentPressures[comp.id] = seededPressures

@@ -59,7 +59,7 @@ Key steps:
 3. **Check if deco is required** (`js/diveSetup.js:345`): `requiresDeco = bottomTime > ndl`. If within NDL, delegates to `generateSimpleProfile()` (`js/diveSetup.js:238`) which builds a descent-bottom-safetyStop-ascent waypoint sequence.
 
 4. **Simulate tissue loading to end of bottom time** (`js/diveSetup.js:365-378`):
-   - Initialize all 16 compartments at surface saturation: `getInitialTissueN2(bottomGas.n2)` (`js/deco/constants.js:31`)
+   - Initialize all 16 compartments at surface saturation on air, whatever the bottom gas: `getInitialTissueN2(N2_FRACTION, surfacePressure)` (`js/deco/gasKinetics.js:29`)
    - Simulate descent with Schreiner equation: `simulateDepthChange(tissues, 0, maxDepth, descentTime, bottomGas.n2)` (`js/deco/ceiling.js:405`)
    - Simulate bottom time at constant depth with Haldane equation: `simulateDepthTime(tissues, maxDepth, actualBottomDuration, bottomGas.n2)` (`js/deco/ceiling.js:396`)
 

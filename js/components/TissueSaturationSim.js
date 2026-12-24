@@ -227,7 +227,7 @@ export class TissueSaturationSim {
     _initState() {
         const initialGasId = this.gasSelect.value || 'air';
         const gas = this._lookupGas(initialGasId);
-        const initialN2 = getInitialTissueN2(gas.n2);
+        const initialN2 = getInitialTissueN2();
 
         this.depthSlider.value = this.initialDepth;
         this.depthInput.value = this.initialDepth;
@@ -360,7 +360,7 @@ export class TissueSaturationSim {
     _reset() {
         clearTimeout(this.depthInputDebounceHandle);
         this.depthInputDebounceHandle = null;
-        const initialN2 = getInitialTissueN2(this.state.gas.n2);
+        const initialN2 = getInitialTissueN2();
         this.state.time = 0;
         this.state.depth = 0;
         this.depthSlider.value = 0;

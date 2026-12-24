@@ -1,6 +1,6 @@
 /**
  * Generate baseline snapshot of DecoJS results for all 3900 decotengu scenarios.
- * Run BEFORE any code changes to capture current exact output.
+ * Run it again only when a change is meant to alter the schedules, and commit both together.
  *
  * Usage: node scripts/generate_baseline.mjs > tests/decojs-baseline.json
  */
@@ -80,7 +80,6 @@ for (const sc of scenarios) {
 const output = {
     generator: 'DecoJS baseline snapshot',
     generatedAt: new Date().toISOString(),
-    decoModelVersion: 'pre-gasSwitchTime',
     count: results.length,
     results,
 };
