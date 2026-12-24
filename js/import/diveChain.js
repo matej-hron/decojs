@@ -10,6 +10,7 @@
  */
 
 import { COMPARTMENTS } from '../tissueCompartments.js';
+import { N2_FRACTION } from '../deco/constants.js';
 import { calculateTissueLoading } from '../deco/profile.js';
 import { getAlveolarN2Pressure, getInitialTissueN2, haldaneEquation } from '../deco/gasKinetics.js';
 import {
@@ -44,9 +45,9 @@ function isModelled(dive) {
     return dive.mode === 'oc' || dive.mode === 'gauge';
 }
 
-/** Off-gas tissues at the surface for `minutes`, towards the same saturation a fresh start uses. */
-function offGas(tissues, minutes, surfacePressure, n2Fraction) {
-    const alveolar = getAlveolarN2Pressure(surfacePressure, n2Fraction);
+/** Off-gas tissues on air at the surface for `minutes`, towards the same saturation a fresh start uses. */
+function offGas(tissues, minutes, surfacePressure) {
+    const alveolar = getAlveolarN2Pressure(surfacePressure, N2_FRACTION);
     const result = {};
     for (const comp of COMPARTMENTS) {
         result[comp.id] = haldaneEquation(tissues[comp.id], alveolar, minutes, comp.halfTime);
@@ -56,7 +57,7 @@ function offGas(tissues, minutes, surfacePressure, n2Fraction) {
 
 /** Surface saturation for a dive: the tissue N₂ pressure a fresh start uses. */
 function surfaceSaturation(setup) {
-    return getInitialTissueN2(setup.gases[0].n2, getDiveSetupSurfacePressure(setup));
+    return getInitialTissueN2(N2_FRACTION, getDiveSetupSurfacePressure(setup));
 }
 
 function isSettled(tissues, setup) {
@@ -156,7 +157,7 @@ function carryOver(state, dive) {
     // Off-gas at the next dive's surface pressure: that is where the diver waits, and it makes
     // fast tissues converge to exactly the fresh-start state the engine would use for that dive.
     const setup = prepareRecordedSetup(dive).setup;
-    const tissues = offGas(state.tissues, gapMin, getDiveSetupSurfacePressure(setup), setup.gases[0].n2);
+    const tissues = offGas(state.tissues, gapMin, getDiveSetupSurfacePressure(setup));
     if (isSettled(tissues, setup)) return { ok: false, reason: 'settled' };
     return { ok: true, tissues, gapMin };
 }

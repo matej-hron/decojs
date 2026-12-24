@@ -812,6 +812,7 @@
             calculateMaxGF,
             generateDecoSchedule,
             getInitialTissueN2,
+            N2_FRACTION,
             simulateDepthChange,
             simulateDepthTime,
             SURFACE_PRESSURE
@@ -2051,7 +2052,7 @@ const chart = new DiveProfileChart(
             // Simulate tissues at end of bottom
             let tissues = {};
             COMPARTMENTS.forEach(c => {
-                tissues[c.id] = getInitialTissueN2(bottomGas.n2, surfacePressure);
+                tissues[c.id] = getInitialTissueN2(N2_FRACTION, surfacePressure);
             });
             const descentTime = Math.ceil(maxDepth / 20);
             tissues = simulateDepthChange(

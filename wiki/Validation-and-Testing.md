@@ -6,7 +6,7 @@ npm test
 
 Runs `node tests/run-tests.mjs`. No external test framework — `tests/run-tests.mjs` implements `describe`/`test`/`expect` inline (lines 10–140) with matchers `.toBe`, `.toEqual`, `.toBeCloseTo`, `.toBeGreaterThan`, `.toBeLessThan`, `.toHaveProperty`, `.toHaveLength`, `.toBeDefined`. Output is one line per test, then a pass/fail summary.
 
-**640 tests pass.** The Jest configuration in `package.json` is vestigial — `test:jest` and `test:watch` still work but are not the canonical runner; the CI gate is `npm test`, run on every pull request by `.github/workflows/ci.yml`.
+**645 tests pass.** The Jest configuration in `package.json` is vestigial — `test:jest` and `test:watch` still work but are not the canonical runner; the CI gate is `npm test`, run on every pull request by `.github/workflows/ci.yml`.
 
 `npm test` is required to pass before every commit per `CLAUDE.md`.
 
@@ -187,7 +187,11 @@ Procedural style rather than describe/test — loops over every scenario in `tes
 
 ### `tests/gasSwitchTime-zero-regression.test.mjs` (~130 lines)
 
-Pinned regression: passing `{gasSwitchTime: 0}` to `generateDecoSchedule` must produce byte-identical schedules to the baseline captured before the `gasSwitchTime` feature was added. Baseline file: `tests/decojs-baseline.json`. Tolerance is 0 — exact match required across all 3900 scenarios.
+Pinned regression: passing `{gasSwitchTime: 0}` to `generateDecoSchedule` must produce the same stops as the recorded baseline `tests/decojs-baseline.json`. Tolerance is 0 — exact match required across all 3900 scenarios. It runs in `npm test`, so any change to these schedules shows up; record the baseline again with `node scripts/generate_baseline.mjs > tests/decojs-baseline.json` when the change is intended.
+
+### `tests/golden/`
+
+The engine's own answers for 1005 cases: formulas, NDLs, whole plans, tissue and ceiling curves, trips and recorded dives. `tests/golden/README.md` explains the format and how to record them again.
 
 ## decotengu cross-check
 
@@ -210,6 +214,13 @@ tests/decotengu-water-reference.json`. DecoTengu 0.14.1 has no public water
 density API, so the pinned generator deliberately overrides both copied private
 conversion fields, `Engine._meter_to_bar` and `Engine._p3m`, and records that
 method plus the exact factor in the JSON metadata.
+
+**Nitrox reference data.** `tests/decotengu-nitrox-reference.json` holds 110 NDLs and
+773 deco dives with EAN28 to EAN40 as the bottom gas. The other references all use air at
+depth, so only this one can see how a nitrox dive starts. Regenerate it with
+`python3 scripts/generate_decotengu_nitrox_reference.py >
+tests/decotengu-nitrox-reference.json`. 84.9 % of the schedules match exactly and none
+differs by more than 1 min in total; no NDL is longer than decotengu's.
 
 **Scenario coverage.**
 

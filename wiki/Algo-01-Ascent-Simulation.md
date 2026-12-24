@@ -42,7 +42,9 @@ export function getInitialTissueN2(n2Fraction = N2_FRACTION) {
 }
 ```
 
-For air this evaluates to $(1.01325 - 0.0627) \cdot 0.7902 \approx 0.7510$ bar. All 16 compartments are initialized to the same value — reasonable because an extended surface interval at constant breathing gas equilibrates every half-time ($6 T_{1/2}$ closes 98.4 % of the gradient; even TC16's 635 min half-time reaches near-equilibrium within a few days).
+The dive always starts from tissues saturated on **air**, whatever the first gas: nobody breathes nitrox at the surface for days before a dive. This matches decotengu, whose `START_P_N2` is 0.7902 for every bottom gas.
+
+This evaluates to $(1.01325 - 0.0627) \cdot 0.7902 \approx 0.7510$ bar. All 16 compartments are initialized to the same value — reasonable because an extended surface interval at constant breathing gas equilibrates every half-time ($6 T_{1/2}$ closes 98.4 % of the gradient; even TC16's 635 min half-time reaches near-equilibrium within a few days).
 
 The actual seeding code (`js/deco/schedule.js:206–217`) checks for `options.initialTissuePressures` first:
 

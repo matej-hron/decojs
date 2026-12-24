@@ -5006,6 +5006,87 @@ describe('Decotengu sea-level reference matrix', () => {
     });
 });
 
+describe('Decotengu nitrox reference matrix', () => {
+    const reference = JSON.parse(
+        readFileSync(new URL('./decotengu-nitrox-reference.json', import.meta.url), 'utf8')
+    );
+    const mix = oxygen => ({
+        id: `o${oxygen}`, name: `O${oxygen}`, o2: oxygen / 100, n2: (100 - oxygen) / 100
+    });
+    const gasConfigs = {
+        ean28: [mix(28)], ean32: [mix(32)], ean36: [mix(36)], ean40: [mix(40)],
+        'ean28+ean50': [mix(28), mix(50)],
+        'ean32+ean50': [mix(32), mix(50)],
+        'ean32+o2': [mix(32), mix(100)]
+    };
+    const label = row => `${row.depth}m ${row.gasConfig} GF${row.gfLow}/${row.gfHigh}`;
+
+    test('all 110 nitrox NDLs are at most 1 min shorter, and never longer', () => {
+        setZHL16Variant(ZHL16_VARIANTS.C);
+        expect(reference.ndl.length).toBe(110);
+        let exact = 0;
+        for (const row of reference.ndl) {
+            const { ndl } = calculateNDL(row.depth, gasConfigs[row.gasConfig][0].n2, row.gfHigh / 100);
+            if (ndl === row.ndl) exact++;
+            if (ndl > row.ndl || ndl < row.ndl - 1) {
+                throw new Error(`NDL mismatch at ${label(row)}: reference=${row.ndl}, actual=${ndl}`);
+            }
+        }
+        expect(exact / reference.ndl.length).toBeGreaterThan(0.75);
+    });
+
+    test('all 773 nitrox deco dives stay within 1 min of total stop time', () => {
+        setZHL16Variant(ZHL16_VARIANTS.C);
+        expect(reference.deco.length).toBe(773);
+        let exactSchedules = 0;
+        for (const row of reference.deco) {
+            const plan = generateDecoProfile(
+                row.depth, row.bottomTime, gasConfigs[row.gasConfig],
+                row.gfLow, row.gfHigh, { enabled: false }
+            );
+            const stops = plan.decoStops.map(({ depth, time }) => ({ depth, time }));
+            if (JSON.stringify(stops) === JSON.stringify(row.stops)) exactSchedules++;
+            if (Math.abs(plan.totalDecoTime - row.totalDeco) > 1) {
+                throw new Error(
+                    `Deco mismatch at ${label(row)} ${row.bottomTime}min: ` +
+                    `reference=${row.totalDeco}, actual=${plan.totalDecoTime}`
+                );
+            }
+        }
+        expect(exactSchedules / reference.deco.length).toBeGreaterThan(0.8);
+    });
+});
+
+describe('Nitrox dives start from air-saturated tissues', () => {
+    const ean36 = { id: 'ean36', name: 'EAN36', o2: 0.36, n2: 0.64 };
+    const airSaturated = Object.fromEntries(
+        COMPARTMENTS.map(comp => [comp.id, getInitialTissueN2(N2_FRACTION)])
+    );
+
+    test('tissue curves begin at the air value in every compartment', () => {
+        const waypoints = [
+            { time: 0, depth: 0, gasId: 'ean36' }, { time: 1, depth: 20 },
+            { time: 30, depth: 20 }, { time: 32, depth: 0 }
+        ];
+        const loading = calculateTissueLoading(waypoints, 0, { gases: [ean36] });
+        for (const comp of COMPARTMENTS) {
+            expect(loading.compartments[comp.id].pressures[0]).toBe(airSaturated[comp.id]);
+        }
+    });
+
+    test('NDL and plan equal the ones seeded explicitly with air-saturated tissues', () => {
+        setZHL16Variant(ZHL16_VARIANTS.C);
+        const fresh = calculateNDL(18, ean36.n2, 0.85);
+        expect(fresh.ndl).toBe(107);
+        expect(fresh.ndlExact).toBe(calculateNDL(18, ean36.n2, 0.85, airSaturated).ndlExact);
+
+        const plan = options => generateDecoProfile(30, 80, [ean36], 30, 70, { enabled: false }, options);
+        expect(plan({}).decoStops).toEqual(plan({ initialTissuePressures: airSaturated }).decoStops);
+        expect(generateDecoProfileSync(30, 80, [ean36], 30, 70, COMPARTMENTS, { enabled: false }).decoStops)
+            .toEqual(plan({}).decoStops);
+    });
+});
+
 describe('Decotengu water-mode reference matrix', () => {
     const reference = JSON.parse(
         readFileSync(

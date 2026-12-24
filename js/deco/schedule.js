@@ -32,8 +32,8 @@ export function calculateNDL(
     );
     const alveolarN2 = getAlveolarN2Pressure(ambientPressure, n2Fraction);
     
-    // Initialize tissue pressures at surface saturation
-    const initialN2 = getInitialTissueN2(n2Fraction, surfacePressure);
+    // A diver arrives saturated on air, whatever the bottom gas
+    const initialN2 = getInitialTissueN2(N2_FRACTION, surfacePressure);
     
     // Exact descent time at ASCENT_SPEED=20 m/min (matches decotengu/divetools)
     const descentTime = depth / DESCENT_SPEED;
