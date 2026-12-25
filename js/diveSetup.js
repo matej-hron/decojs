@@ -24,6 +24,8 @@ import {
     getDecoMode
 } from './decoModel.js';
 
+import { waterOf } from './deco/library.js';
+import { cnsPerMinute, equivalentNarcoticDepth, maxOperatingDepth, otu } from './deco/library/start.js';
 import { COMPARTMENTS } from './tissueCompartments.js';
 import { translate } from './i18n.js';
 import { escHtml } from './utils/escHtml.js';
@@ -1046,14 +1048,8 @@ export function calculateMOD(
     surfacePressure = 1,
     pressurePerMeter = PRESSURE_PER_METER
 ) {
-    if (o2Fraction <= 0) return Infinity;
-    const maxAmbient = maxPpO2 / o2Fraction;
-    const depth = (maxAmbient - surfacePressure) / pressurePerMeter;
-    const nearestMeter = Math.round(depth);
-    const tolerance = Number.EPSILON * Math.max(1, Math.abs(depth)) * 4;
-    return Math.abs(depth - nearestMeter) <= tolerance
-        ? nearestMeter
-        : Math.floor(depth);
+    const { waterType, waterDensity } = waterOf(pressurePerMeter);
+    return maxOperatingDepth(o2Fraction, maxPpO2, surfacePressure, waterType, waterDensity);
 }
 
 /**
@@ -1064,9 +1060,7 @@ export function calculateMOD(
  * @returns {number} END in meters
  */
 export function calculateEND(depth, heFraction = 0) {
-    // END = (depth + 10) × (1 - fHe) - 10
-    const narcoticFraction = 1 - heFraction;
-    return Math.round((depth + 10) * narcoticFraction - 10);
+    return equivalentNarcoticDepth(depth, heFraction);
 }
 
 /**
@@ -1525,45 +1519,12 @@ export function formatDiveSetupSummary(setup) {
     return `${setup.name}: ${maxDepth}\u00a0m max depth, ${totalTime}\u00a0min total, ${gasNames}${diveInfo}`;
 }
 /**
- * NOAA CNS Oxygen Toxicity Limits
- * Maps ppO2 (bar) to maximum single exposure time (minutes)
- * Used for calculating CNS% accumulation
- */
-export const NOAA_CNS_LIMITS = [
-    { ppO2: 1.60, maxTime: 45 },
-    { ppO2: 1.55, maxTime: 83 },
-    { ppO2: 1.50, maxTime: 120 },
-    { ppO2: 1.45, maxTime: 135 },
-    { ppO2: 1.40, maxTime: 150 },
-    { ppO2: 1.35, maxTime: 165 },
-    { ppO2: 1.30, maxTime: 180 },
-    { ppO2: 1.25, maxTime: 195 },
-    { ppO2: 1.20, maxTime: 210 },
-    { ppO2: 1.10, maxTime: 240 },
-    { ppO2: 1.00, maxTime: 300 },
-    { ppO2: 0.90, maxTime: 360 },
-    { ppO2: 0.80, maxTime: 450 },
-    { ppO2: 0.70, maxTime: 570 },
-    { ppO2: 0.60, maxTime: 720 }
-];
-
-/**
  * Get CNS% accumulation rate per minute for a given ppO2
  * @param {number} ppO2 - Partial pressure of oxygen in bar
  * @returns {number} CNS% per minute (0 if ppO2 < 0.5)
  */
 export function getCNSPerMinute(ppO2) {
-    if (ppO2 < 0.5) return 0;
-    
-    // Find the appropriate limit from the NOAA table
-    for (const limit of NOAA_CNS_LIMITS) {
-        if (ppO2 >= limit.ppO2) {
-            return 100 / limit.maxTime;
-        }
-    }
-    
-    // Below 0.6 bar, use the 0.6 limit (720 min)
-    return 100 / 720;
+    return cnsPerMinute(ppO2);
 }
 
 /**
@@ -1575,8 +1536,7 @@ export function getCNSPerMinute(ppO2) {
  * @returns {number} OTU accumulated
  */
 export function calculateOTU(ppO2, timeMinutes) {
-    if (ppO2 <= 0.5) return 0;
-    return timeMinutes * Math.pow((ppO2 - 0.5) / 0.5, 0.83);
+    return otu(ppO2, timeMinutes);
 }
 
 /**

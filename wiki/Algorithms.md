@@ -1,5 +1,7 @@
 # Algorithms
 
+> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+
 The orchestration layer that strings together the Haldane / Schreiner equations, Bühlmann M-values, and the Baker gradient-factor ramp into a working dive simulator. The [Decompression-Model](Decompression-Model.md) chapters cover the underlying equations; this section is about how those equations are *called* to produce a dive plan.
 
 ## Pipeline

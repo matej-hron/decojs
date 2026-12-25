@@ -1,5 +1,7 @@
 # Model-02 — Haldane Equation
 
+> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+
 ## Fixed target versus moving target
 
 Haldane and Schreiner describe the same exponential tissue response under two

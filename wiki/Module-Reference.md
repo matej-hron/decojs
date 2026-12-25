@@ -6,6 +6,8 @@ All paths are relative to the repository root. Line numbers are kept current per
 
 ### `js/decoModel.js`
 
+Since v0.6.350 the calculations themselves run in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly. The modules below keep their functions and hand the work to it. Line numbers of single functions in this section refer to v0.6.349.
+
 A **barrel module**. Since v0.6.154 the implementation lives in `js/deco/*.js`; `decoModel.js` only re-exports the public surface, so every existing importer keeps working unchanged.
 
 | Module | Lines | Contents |
@@ -13,19 +15,21 @@ A **barrel module**. Since v0.6.154 the implementation lives in `js/deco/*.js`; 
 | `js/deco/constants.js` | 55 | `CALC_INTERVAL`, `SURFACE_PRESSURE`, `WATER_VAPOR_PRESSURE`, `N2_FRACTION`, `STANDARD_GRAVITY`, `WATER_TYPES`, `WATER_DENSITIES`, `PRESSURE_PER_METER`, `DEFAULT_GF_LOW/HIGH`, `DESCENT_SPEED`, `ASCENT_SPEED`, `STOP_INCREMENT` |
 | `js/deco/config.js` | 52 | `DECO_MODES`, `DECISION_AUDIT_VERSION`, `getDecoMode`, `DECO_STOP_MAX_MINUTES`, `DecoCapExceededError` |
 | `js/deco/environment.js` | 66 | `getPressureAtAltitude`, `getSurfacePressure`, `getPressurePerMeter`, `getAmbientPressure` |
-| `js/deco/gasKinetics.js` | 127 | `getAlveolarN2Pressure`, `getInitialTissueN2`, `haldaneEquation`, `schreinerEquation`, `simulateDepthTime`, `simulateDepthChange` |
-| `js/deco/gradients.js` | 209 | `getMValue`, `getAdjustedMValue`, `calculateInstantGF`, `calculateMaxGF`, `getCompartmentCeiling`, `getDiveCeiling`, `interpolateGF` |
-| `js/deco/ceiling.js` | 437 | `findFirstStopAtGFLow`, `findFirstStagedStopAtGFLow`, `getFirstStopDepth`, `calculateCeilingTimeSeries`, `calculateCeilingTimeSeriesDetailed`, `evaluateDirectAscent` |
-| `js/deco/schedule.js` | 718 | `calculateNDL`, `generateDecoSchedule` |
-| `js/deco/profile.js` | 294 | `calculateTissueLoading` |
+| `js/deco/gasKinetics.js` | 124 | `getAlveolarN2Pressure`, `getInitialTissueN2`, `haldaneEquation`, `schreinerEquation`, `simulateDepthTime`, `simulateDepthChange` |
+| `js/deco/gradients.js` | 180 | `getMValue`, `getAdjustedMValue`, `calculateInstantGF`, `calculateMaxGF`, `getCompartmentCeiling`, `getDiveCeiling`, `interpolateGF` |
+| `js/deco/ceiling.js` | 227 | `findFirstStop`, `getFirstStopDepth`, `calculateCeilingTimeSeries`, `calculateCeilingTimeSeriesDetailed` |
+| `js/deco/schedule.js` | 157 | `calculateNDL`, `generateDecoSchedule` |
+| `js/deco/profile.js` | 136 | `calculateTissueLoading` |
+| `js/deco/library.js` | 31 | `toList`, `waterOf`, `librarySettings`: the site's settings as library requests |
+| `js/deco/library/` | generated | The Rust library as WebAssembly. `start.js` starts it while the page loads; the rest comes from `scripts/update-library.mjs` |
 
 The dependency graph is acyclic and flows strictly downwards: `constants` → `config` → `environment` → `gasKinetics` → `gradients` → `ceiling` → `schedule`/`profile`.
 
-Symbols that are exported from a `js/deco/*.js` module purely so a sibling module can use them (`DESCENT_SPEED`, `STOP_INCREMENT`, `findFirstStagedStopAtGFLow`, `evaluateDirectAscent`) are **not** re-exported by the barrel and remain private to the deco engine. `ASCENT_SPEED` is re-exported so the dive-plan table (`renderDivePlanTableHTML`, practical runtime) moves between stops at the same rate as the scheduler and the profile chart.
+Symbols that are exported from a `js/deco/*.js` module purely so a sibling module can use them (`DESCENT_SPEED`, `STOP_INCREMENT`, `findFirstStop`) are **not** re-exported by the barrel and remain private to the deco engine. `ASCENT_SPEED` is re-exported so the dive-plan table (`renderDivePlanTableHTML`, practical runtime) moves between stops at the same rate as the scheduler and the profile chart.
 
-Together they implement Haldane and Schreiner kinetics, M-values, gradient-factor interpolation, NDL search, and the deco-stop scheduling loop — the largest body of code in the code base (~1900 lines).
+Together they implement Haldane and Schreiner kinetics, M-values, gradient-factor interpolation, NDL search, and the deco-stop scheduling loop — most of it now in Rust.
 
-Imports: `COMPARTMENTS`, `getRateConstant` from `tissueCompartments.js`.
+Imports: `COMPARTMENTS` from `tissueCompartments.js`.
 Imported by: `diveSetup.js`, `tissueEducation.js`, and every chart in `js/charts/`.
 
 **Constants**
@@ -80,9 +84,9 @@ Imported by: `diveSetup.js`, `tissueEducation.js`, and every chart in `js/charts
 |---|---|
 | `calculateInstantGF(Pt, ambient, compartment)` | `(Pt − ambient) / (M − ambient)`, expressed as 0–1 |
 | `calculateMaxGF(tissues, ambient)` | Returns `{gfMax, leadingCompartment, allGFs}` across supersaturated tissues; when all tissues satisfy $P_t \le P_{amb}$, returns `gfMax: 0` and `leadingCompartment: null` while preserving raw negative values in `allGFs` |
-| `findFirstStopAtGFLow(tissues, depth, n2, gfLow, stopIncrement, ascentRate, gasSwitchPoints, surfacePressure, recordDecision, pressurePerMeter)` | The convention's first-stop search: shallowest stop-grid depth where the dive ceiling at GF_low is satisfied after simulated ascent. Returns `{anchorDepth, pAnchor, tissuesAtAnchor}`. **The canonical pAnchor source** used by `generateDecoSchedule`, `calculateCeilingTimeSeriesDetailed`, `MValueChart`, and `GFChart`. See [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md). |
+| `findFirstStop(tissues, depth, n2, gfLow, gfHigh, surfacePressure, pressurePerMeter)` | The convention's first stop on one gas, or 0 m when GF high allows a direct ascent. Returns `{anchorDepth, pAnchor}`. `generateDecoSchedule` gets its anchor, gas switches included, from the library's `schedule` |
 | `interpolateGF(ambient, pAnchor, gfLow, gfHigh, surfacePressure=1.01325)` | Linear ramp from GF-low at pAnchor to GF-high at the selected surface pressure |
-| `getFirstStopDepth(tissues, gfLow, stopIncrement=3)` | Static (no ascent simulation): rounds the current dive ceiling at GF_low up to the stop grid. Used for quick lookups; the deco scheduler uses `findFirstStopAtGFLow` instead. |
+| `getFirstStopDepth(tissues, gfLow, stopIncrement=3)` | Static (no ascent simulation): rounds the current dive ceiling at GF_low up to the stop grid. Used for quick lookups; `findFirstStop` simulates it. |
 
 **Exports — NDL & deco scheduling**
 
@@ -117,7 +121,7 @@ Imported by: `diveSetup.js`, `tissueEducation.js`, and every chart in `js/charts
 
 - Haldane is coded as `Palv + (P0 − Palv) × e^(−k·t)` at `deco/config.js:20`.
 - Schreiner is coded as a three-term form at `deco/config.js:37–39`: constant inert-gas source + exponential offset.
-- `pAnchor` is an ambient-pressure value, not a depth. `findFirstStopAtGFLow` iterates the stop grid surface-up, simulating the ascent to each candidate and checking the dive ceiling at `gfLow` (`getDiveCeiling`). The first depth that passes is the anchor — also the first decompression stop. See [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md).
+- `pAnchor` is an ambient-pressure value, not a depth. The library's first-stop search iterates the stop grid surface-up, simulating the ascent to each candidate and checking the dive ceiling at `gfLow` (`getDiveCeiling`). The first depth that passes is the anchor — also the first decompression stop. See [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md).
 - Ascent permission in the deco loop (`deco/schedule.js:572–591`) checks the GF-adjusted ceiling at the destination stop depth against the destination depth, without Schreiner-crediting the short ascent segment. This matches decotengu's convention.
 - `gasKey()` helper at `deco/ceiling.js:368` normalises gases with or without an `id` field, so the deco loop tolerates both library gases and custom mixes.
 
@@ -143,8 +147,8 @@ Imported by: `decoModel.js`, `diveSetup.js`, `tissueEducation.js`, every chart, 
 **Implementation notes**
 
 - Each compartment object has `{id, halfTime, bN2, aN2, label, color}` after build; see `buildCompartments()` around `tissueCompartments.js:140`.
-- TC1's half-time and `b` coefficient swap as a pair between variants. ZH-L16A uses 4.0 min / `b=0.5050`; B and C use 5.0 min / `b=0.5578`. See `COMPARTMENT_1_HALFTIME` at line 46 and `COMPARTMENT_1_B_N2` around line 55.
-- All variants share TC2–16 half-times; only the `a` coefficient varies between A, B, C for compartments 5–15 (A_COEFFICIENTS_16A/B/C at lines 102, 115, 128).
+- TC1's half-time and `b` coefficient swap as a pair between variants. ZH-L16A uses 4.0 min / `b=0.5050`; B and C use 5.0 min / `b=0.5578`. The numbers come from the library's `compartments`.
+- All variants share TC2–16 half-times; only the `a` coefficient varies between A, B, C for compartments 5–15.
 - `setZHL16Variant()` clears and repushes the existing `COMPARTMENTS` array (`tissueCompartments.js:190–191`) rather than reassigning, so downstream code holding a reference (e.g. `decoModel.js`) picks up the change without reimporting.
 - Default active variant is ZH-L16C (`currentVariant = ZHL16_VARIANTS.C` at line 40). Matches the decotengu default.
 - All times in minutes, pressures in bar. See [Model-01-Compartments](Model-01-Compartments.md) for the full coefficient table.
@@ -207,7 +211,6 @@ Note: `BOTTOM_GASES[0].n2` is `0.7902`, matching `N2_FRACTION` in `decoModel.js`
 
 | Signature | Line | Description |
 |---|---|---|
-| `NOAA_CNS_LIMITS` | 1312 | Discrete ppO₂ / max-exposure lookup table |
 | `getCNSPerMinute(ppO2)` | 1336 | Percent per minute; 0 if ppO₂ < 0.5 |
 | `calculateOTU(ppO2, timeMinutes)` | 1358 | `t × ((ppO₂ − 0.5)/0.5)^0.83` (NOAA form) |
 | `OTU_LIMITS` | 1365 | Daily / series exposure limits |
