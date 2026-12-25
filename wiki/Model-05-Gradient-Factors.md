@@ -1,6 +1,6 @@
 # Model-05 — Gradient Factors
 
-> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+> The code on this page is from [deco](https://github.com/matej-hron/deco), the Rust library that calculates everything on decotheory.eu since v0.6.350. The repository is private, so the parts that matter are quoted here. Depths, times and pressures are the types `Metres`, `Minutes` and `Bar`: thin wrappers around a number (`.0` takes it out) that stop the compiler from accepting one in place of another.
 
 Bühlmann M-values represent the DCS-threshold supersaturation. Diving right up to M is "on the line" — any error, poor perfusion, or individual susceptibility and you cross over. **Gradient Factors** (Erik Baker, 1998; see [References](References.md#24-erik-baker--gradient-factors-articles)) add a configurable safety margin by treating the supersaturation budget as a fraction of the raw Bühlmann allowance. `GF 100/100` means Bühlmann-native. `GF 30/70` means deeper first stops (30% of the supersaturation budget used when the first stop triggers) and a more conservative surfacing (only 70% used at the surface).
 
@@ -13,28 +13,34 @@ Between first stop and surface, the active GF is linearly interpolated. At and b
 
 ## DecoJS storage convention
 
-The UI and dive-setup JSON store GF as **percent**; the algorithmic core uses **fractions**. Conversion happens at the boundary.
+The UI, the dive-setup JSON and the requests to the library store GF as **percent**; the formulas use **fractions**. Conversion happens at the boundary.
 
-```javascript
-// js/diveSetup.js (DEFAULT_GF_LOW, DEFAULT_GF_HIGH)
-DEFAULT_GF_LOW = 100, DEFAULT_GF_HIGH = 100
+The defaults are 100 % for both.
+
+```rust
+// src/algorithm.rs
+/// Everything a calculation depends on besides the dive itself.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Settings {
+    pub variant: Variant,
+    /// Gradient factor allowed at the first stop, 1.0 = 100 %. The NDL doesn't use it.
+    pub gf_low: f64,
+    /// Gradient factor allowed on reaching the surface, 1.0 = 100 %.
+    pub gf_high: f64,
+    pub environment: Environment,
+    pub policy: Policy,
+}
 ```
 
-```javascript
-// js/decoModel.js (DEFAULT_GF_LOW, DEFAULT_GF_HIGH)
-export const DEFAULT_GF_LOW = 1.0;   // 100%
-export const DEFAULT_GF_HIGH = 1.0;  // 100%
-```
-
-Any function in `decoModel.js` taking a `gf` parameter expects the 0–1 form.
+Every function of the library core and of `decoModel.js` that takes a `gf` expects the 0–1 form.
 
 ## Where the ramp is anchored
 
 DecoJS first attempts a direct ascent checked at $GF_{high}$. If it succeeds,
 the dive has no decompression anchor. Otherwise `pAnchor` is the ambient
 pressure of the first decompression level: the shallowest stop-grid depth
-(3 m grid, or 0.1 m in continuous-deco mode) where the dive ceiling at
-$GF_{low}$ is satisfied after a simulated free ascent.
+(3 m grid, or 0.1 m in continuous-deco mode) that the dive ceiling at
+$GF_{low}$ allows after a simulated ascent.
 
 That depth depends on the actual tissue state at the moment ascent would begin, so two dives with the same maximum depth but different bottom times produce different `pAnchor` values — which is the intended behaviour, since their ascent ceilings genuinely differ.
 
@@ -44,62 +50,43 @@ The M-value and GF charts obtain this anchor from the same scheduler decision.
 When the direct ascent passes, they therefore show neither a `pAnchor` marker
 nor a GF Low-to-GF High corridor; no decompression ramp exists for that profile.
 
-## findFirstStopAtGFLow — how pAnchor is computed
+## How the anchor is found
 
-```javascript
-// js/decoModel.js (signature)
-export function findFirstStopAtGFLow(
-    tissuePressures, currentDepth, n2Fraction, gfLow,
-    stopIncrement = STOP_INCREMENT, ascentRate = ASCENT_SPEED, gasSwitchPoints = null
-)
+`first_stop` answers for an ascent on one gas, `schedule` also counts with gas switches on the way. Both use
+the same search:
+
+```rust
+// src/algorithm/schedule.rs
+/// Where the first stop of an ascent on one gas would be, or 0 m when the diver can go straight up.
+pub fn first_stop(tissues: &Tissues, depth: Metres, gas: Gas, settings: &Settings) -> Metres {
+    find_first_stop(tissues, depth, gas, &[], settings, |_| {})
+}
 ```
 
-The algorithm iterates the stop grid surface-up:
-
-1. For each candidate stop depth $d \in \{0, \text{stopIncrement}, 2 \cdot \text{stopIncrement}, \ldots, \text{currentDepth}\}$:
-2. Simulate the ascent from `currentDepth` to $d$ using Schreiner integration on every compartment (with gas switches if applicable).
-3. Compute the dive ceiling at $GF_{low}$ — the deepest of the 16 per-compartment ceilings.
-4. If that ceiling is $\le d$, the diver can arrive at $d$ within $GF_{low}$. The first such candidate is the first stop and the GF anchor.
-
-If no candidate satisfies the check, the function falls back to `currentDepth`
-(degenerate case — should not happen in practice). The caller performs the NDL
-ascent first, so this search normally runs only after a direct ascent checked
-at $GF_{high}$ has failed.
-
-Returns:
-
-```js
-{ anchorDepth, pAnchor, tissuesAtAnchor }
-```
-
-`tissuesAtAnchor` is the post-ascent tissue state at the first stop, used as the starting point for the deco loop.
+The answer is a depth, 0 m when the diver can go straight up. `pAnchor` is the ambient pressure there. The
+search itself, step by step, is in [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md).
 
 ## Interpolation
 
 Once `pAnchor` is fixed, the GF at any ambient pressure is:
 
-$$GF(P_{amb}) = \begin{cases} GF_{low} & P_{amb} \ge p_{anchor} \\ GF_{low} + (GF_{high} - GF_{low}) \cdot \dfrac{p_{anchor} - P_{amb}}{p_{anchor} - 1.0} & 1.0 \le P_{amb} < p_{anchor} \\ GF_{high} & P_{amb} \le 1.0 \end{cases}$$
+$$GF(P_{amb}) = \begin{cases} GF_{low} & P_{amb} \ge p_{anchor} \\ GF_{low} + (GF_{high} - GF_{low}) \cdot \dfrac{p_{anchor} - P_{amb}}{p_{anchor} - p_{surface}} & p_{surface} < P_{amb} < p_{anchor} \\ GF_{high} & P_{amb} \le p_{surface} \end{cases}$$
 
-```javascript
-// js/decoModel.js interpolateGF
-export function interpolateGF(currentAmbient, pAnchor, gfLow, gfHigh, surfacePressure = SURFACE_PRESSURE) {
-    if (currentAmbient >= pAnchor) {
-        return gfLow;
+```rust
+// src/model.rs
+/// The gradient factor at `ambient`: low at the anchor and deeper, high at the surface, a straight line between.
+pub fn gradient_factor_at(ambient: Bar, anchor: Bar, low: f64, high: f64, surface: Bar) -> f64 {
+    if ambient >= anchor {
+        low
+    } else if ambient <= surface {
+        high
+    } else {
+        low + (anchor.0 - ambient.0) / (anchor.0 - surface.0) * (high - low)
     }
-    if (currentAmbient <= surfacePressure) {
-        return gfHigh;
-    }
-    const range = pAnchor - surfacePressure;
-    if (range <= 0) {
-        return gfHigh;
-    }
-    const fraction = (pAnchor - currentAmbient) / range;
-    return gfLow + fraction * (gfHigh - gfLow);
 }
 ```
 
-At sea level the denominator uses `SURFACE_PRESSURE = 1.01325`. At altitude it
-uses the selected local atmospheric pressure, so GF High is reached at the
+`surface` is 1.01325 bar at sea level and the local air pressure at altitude, so GF High is reached at the
 actual dive-site surface rather than at sea level.
 
 ## Visual — the GF corridor
@@ -122,7 +109,7 @@ opening its help does not hide the anchor line.
 
 ## Gas-switch wrinkle
 
-During ascent, switching from back gas to a richer deco mix abruptly changes $P_{alv}$. `findFirstStopAtGFLow()` takes a `gasSwitchPoints` parameter so its simulated ascent respects these switches — otherwise the dive ceiling at the candidate would be computed assuming back gas all the way up and come out wrong. Switches are sorted deepest-first so the simulation applies the richest permissible gas at each depth. `generateDecoSchedule()` is the caller that passes in the switch points — see [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md).
+During ascent, switching from back gas to a richer deco mix abruptly changes $P_{alv}$. The search therefore simulates every ascent with the switches on the way, deepest first; otherwise the ceiling on arrival would be computed as if the diver kept the back gas and come out too deep. See [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md#gas-switch-points).
 
 ## Why the convention matters
 
@@ -137,14 +124,16 @@ DecoJS originally used (1); aligning with (2) brought the 3900-scenario decoteng
 
 40 m dive on air, 25 min bottom time, GF 30/85, ZH-L16C.
 
-1. `calculateTissueLoading()` simulates descent + bottom time.
-2. `findFirstStopAtGFLow()` iterates stop-grid candidates surface-up. The first 3 m grid line where the dive ceiling at $GF_{low}$ is satisfied (after simulated ascent) is **18 m** — candidates 0, 3, 6, 9, 12, 15 all fail.
+1. The descent (2 min) and 23 min at 40 m load the tissues.
+2. Going straight up is not allowed: the ceiling on reaching the surface at $GF_{high}$ would be 6.3 m.
+   At $GF_{low}$ the ceiling at the bottom is 17.7 m, so the search starts at 18 m. On arrival there the
+   ceiling is 16.8 m, which still rounds to 18 m: the first stop is **18 m**.
 3. `pAnchor` = ambient pressure at 18 m = $1.01325 + 1.8 = 2.81$ bar.
 4. At $P_{amb} \ge 2.81$ bar (18 m or deeper): $GF = 0.30$.
 5. At surface ($P_{amb} = 1.01325$ bar): $GF = 0.85$.
 6. Linear ramp between. E.g., at 6 m ($P_{amb} = 1.61$ bar): $GF = 0.30 + 0.55 \cdot (2.81 - 1.61)/(2.81 - 1.01) = 0.30 + 0.55 \cdot 0.667 \approx 0.67$.
 
-Resulting deco schedule on this profile: 5 stops totalling 29 min (15/2, 12/2, 9/3, 6/6, 3/16). Exact numbers depend on the variant (A/B/C) and the descent/ascent profile shape; the example above is reproducible by running `generateDecoSchedule` against a fresh tissue state from `calculateTissueLoading`.
+The schedule has 6 stops, 30 min in total: 18 m/1, 15 m/1, 12 m/2, 9 m/3, 6 m/6, 3 m/17. The command line version of the library prints it with every decision: `deco plan 40 25 --gf 30/85 --explain`.
 
 ## Cross-references
 

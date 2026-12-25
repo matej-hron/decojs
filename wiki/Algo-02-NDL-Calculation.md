@@ -1,33 +1,52 @@
 # Algo-02 — NDL Calculation
 
-> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+> The code on this page is from [deco](https://github.com/matej-hron/deco), the Rust library that calculates everything on decotheory.eu since v0.6.350. The repository is private, so the parts that matter are quoted here. Depths, times and pressures are the types `Metres`, `Minutes` and `Bar`: thin wrappers around a number (`.0` takes it out) that stop the compiler from accepting one in place of another.
 
-The **No-Decompression Limit** is the maximum bottom time at a given depth such that the diver can ascend directly to the surface without triggering a mandatory deco stop. DecoJS finds it by binary search.
+The **No-Decompression Limit** is the maximum bottom time at a given depth such that the diver can ascend directly to the surface without triggering a mandatory deco stop. The library finds it by binary search.
 
 ## Entry point
 
-```javascript
-// js/deco/ceiling.js:228 (signature)
-export function calculateNDL(depth, n2Fraction = N2_FRACTION, gfHigh = 1.0, initialTissuePressures = null, surfacePressure = SURFACE_PRESSURE, pressurePerMeter = PRESSURE_PER_METER)
+```rust
+// src/algorithm.rs
+/// The no-decompression limit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ndl {
+    /// Whole minutes from leaving the surface, descent included, and the compartment that sets the limit.
+    Limited { minutes: u32, compartment: usize },
+    /// So shallow that the diver never needs a stop.
+    Unlimited,
+}
+
+/// How long a diver can stay at `depth` and still ascend straight to the surface.
+pub fn ndl(depth: Metres, n2: f64, start: &Tissues, settings: &Settings) -> Ndl {
+    match exact_ndl(depth, n2, start, settings) {
+        Some(limit) => limit.rounded(),
+        None => Ndl::Unlimited,
+    }
+}
+
+/// An NDL before rounding down, for deciding whether a dive exceeds it.
+pub struct ExactNdl {
+    /// Since leaving the surface.
+    pub time: Minutes,
+    pub compartment: usize,
+}
 ```
 
-The optional fourth parameter `initialTissuePressures` is a `{ [compartmentId]: nitrogenPressureBar }` map. When provided, descent starts from that pre-saturated tissue state instead of surface equilibrium. Defaults to `null` (original behaviour). See [`js/ndlPreview.js`](Module-Reference.md#jsndlpreviewjs) for the trip-position-aware wrapper that supplies this seed.
+`start` are the tissues on leaving the surface: a rested diver, or the nitrogen left from earlier dives (see
+[`js/ndlPreview.js`](Module-Reference.md#jsndlpreviewjs)). The `Settings` say how the surface pressure and the
+water differ from sea level.
 
-The fifth parameter selects the local atmospheric pressure for an acclimatized
-altitude dive. Omitting it preserves the sea-level result.
-The sixth parameter selects the depth-to-pressure conversion. Omitting it
-preserves the EN 13319 default of 0.1&nbsp;bar/m.
-
-Returns:
+On the site `calculateNDL()` (`js/deco/schedule.js`) returns more forms of the same answer:
 
 ```javascript
 {
-  ndl: 20,                    // minutes from leaving the surface, floor-rounded for display
-  ndlExact: 20.3,             // exact (pre-rounding) value — use this for comparisons
-  ndlAtDepth: 18,             // same limit counted from arrival at depth, floor-rounded
-  ndlAtDepthExact: 18.3,      // exact time at depth
-  controllingCompartment: 7,  // TC id whose M-value bites first on direct ascent
-  descentTime: 2              // minutes to reach depth at DESCENT_SPEED = 20 m/min
+  ndl: 20,                    // minutes from leaving the surface, rounded down for display
+  ndlExact: 20.54,            // before rounding: use this for comparisons
+  ndlAtDepth: 19,             // the same limit counted from arrival at depth, rounded down
+  ndlAtDepthExact: 19.04,     // exact time at depth
+  controllingCompartment: 3,  // the compartment that sets the limit
+  descentTime: 1.5            // minutes to reach the depth at 20 m/min
 }
 ```
 
@@ -36,7 +55,7 @@ Returns:
 Two rounding rules follow from this:
 
 - **Display** uses `ndl` (whole minutes, rounded down) — that is what a diver would write into a plan.
-- **Classification** (`requiresDeco`, the NDL badge) uses `ndlExact`. Using the floored value as a threshold would push the last fraction of a minute into the decompression branch, which then has no stop to schedule.
+- **Classification** (does this dive need decompression?) uses the exact limit. Using the floored value as a threshold would push the last fraction of a minute into the decompression branch, which then has no stop to schedule.
 
 `ndlAtDepth` remains available for anything that genuinely reasons about the bottom phase alone.
 
@@ -48,11 +67,12 @@ $GF_{low}$ could apply. The ascent is simulated on the bottom gas and the
 surfaced tissues are checked against $GF_{high}$, matching Decotengu's
 `_ndl_ascent` path.
 
-```javascript
-const surfaced = simulateDepthChange(
-    testPressures, depth, 0, depth / ASCENT_SPEED, n2Fraction, surfacePressure
-);
-const { ceilingDepth } = getDiveCeiling(surfaced, gfHigh, surfacePressure);
+```rust
+// src/algorithm.rs
+/// The ceiling on reaching the surface without a stop. At 0 m the dive needs no decompression.
+fn direct_ascent(&self, tissues: &Tissues, from: Metres) -> Ceiling {
+    self.ceiling(&self.ascend(tissues, from, Metres(0.0)), self.settings.gf_high)
+}
 ```
 
 Only when this direct ascent fails does the decompression scheduler find a
@@ -60,50 +80,59 @@ $GF_{low}$ anchor and construct the ramp to $GF_{high}$.
 
 ## Method — binary search
 
-```javascript
-// js/deco/ceiling.js:211-225 (descent)
-const descentTime = depth / DESCENT_SPEED;
-const descentRate = (alveolarN2 - getAlveolarN2Pressure(SURFACE_PRESSURE, n2Fraction)) / descentTime;
-const afterDescent = {};
-COMPARTMENTS.forEach(comp => {
-    const startN2 = initialTissuePressures ? initialTissuePressures[comp.id] : initialN2;
-    afterDescent[comp.id] = schreinerEquation(
-        startN2,
-        getAlveolarN2Pressure(SURFACE_PRESSURE, n2Fraction),
-        descentRate,
-        descentTime,
-        comp.halfTime
-    );
-});
-```
+```rust
+// src/algorithm.rs
+/// The NDL to a fraction of a second, or `None` when there is no limit.
+pub fn exact_ndl(depth: Metres, n2: f64, start: &Tissues, settings: &Settings) -> Option<ExactNdl> {
+    /// Minutes. Far finer than the whole minutes we report.
+    const SEARCH_PRECISION: f64 = 0.001;
 
-Descent is simulated once via Schreiner at `DESCENT_SPEED = 20 m/min` (`js/deco/ceiling.js:167`). That gives tissue state at the start of bottom time. When `initialTissuePressures` is set, `startN2` is read from the seed rather than surface equilibrium.
-
-```javascript
-// js/deco/ceiling.js:259-274
-while (maxTime - minTime > 0.1) {
-    const testTime = (minTime + maxTime) / 2;
-    const testPressures = {};
-    COMPARTMENTS.forEach(comp => {
-        testPressures[comp.id] = haldaneEquation(afterDescent[comp.id], alveolarN2, testTime, comp.halfTime);
-    });
-    const { ceilingDepth } = getDiveCeiling(testPressures, gfLow);
-    if (ceilingDepth > 0) {
-        maxTime = testTime; // Needs deco, reduce time
-    } else {
-        minTime = testTime; // No deco, can go longer
+    if depth.0 <= 0.0 {
+        return None;
     }
+    let dive = Leg { n2, settings };
+    let descent = Minutes(depth.0 / settings.policy.descent_speed);
+    let arrived = dive.travel(start, Metres(0.0), depth, descent);
+    let surfaced_after = |time: f64| dive.direct_ascent(&dive.stay(&arrived, depth, Minutes(time)), depth);
+    let needs_stop = |time: f64| surfaced_after(time).depth.0 > 0.0;
+
+    if needs_stop(0.0) {
+        return Some(ExactNdl {
+            time: Minutes(0.0),
+            compartment: surfaced_after(0.0).compartment,
+        });
+    }
+    let mut too_long = settings.policy.ndl_search_limit.0;
+    if !needs_stop(too_long) {
+        return None;
+    }
+    let mut allowed = 0.0;
+    while too_long - allowed > SEARCH_PRECISION {
+        let middle = (allowed + too_long) / 2.0;
+        if needs_stop(middle) {
+            too_long = middle;
+        } else {
+            allowed = middle;
+        }
+    }
+    Some(ExactNdl {
+        time: Minutes(descent.0 + allowed),
+        compartment: surfaced_after(allowed).compartment,
+    })
 }
 ```
 
+The descent at 20 m/min is simulated once with Schreiner (`travel`). That gives the tissues at the start of the
+time at depth.
+
 For each candidate $t$, apply Haldane at depth, simulate the complete ascent
-with Schreiner, then check the surfaced tissues at $GF_{high}$. The binary
-search uses sub-second precision so `ndlExact` and the profile-generation
-branch cannot disagree. The upper bound is clamped to 300 min (5 h).
+with Schreiner, then check the surfaced tissues at $GF_{high}$. The search
+stops at 0.001 min, so the exact limit and the decision whether a dive needs stops
+cannot disagree. The upper bound is 300 min (5 h), `ndl_search_limit` in the policy.
 
 Two early exits bracket the search:
-- If ceiling is already > 0 immediately after descent, return `ndl = 0` (very deep dive — descent alone triggers deco).
-- If ceiling at 5 h is still 0, return `ndl = Infinity` (very shallow — NDL is effectively unbounded).
+- If the diver needs a stop right after the descent, the limit is 0 (very deep dive — descent alone triggers deco).
+- If 5 h are still fine, there is no limit: `None`, which becomes `Ndl::Unlimited` and `Infinity` on the site (very shallow — NDL is effectively unbounded).
 
 ## Worked example
 
@@ -117,35 +146,23 @@ Two early exits bracket the search:
 
 These whole-minute values match Decotengu 0.14.1 for the same profile.
 
-## Branching in `generateDecoProfile`
+## The limit decides the plan
 
-NDL is the pivot in the top-level dive planner:
-
-```javascript
-// js/diveSetup.js:346-378
-const { ndl, controllingCompartment } = calculateNDL(maxDepth, bottomGas.n2, gfHighDec);
-const descentTime = roundUp(maxDepth / DESCENT_SPEED);
-const seededTissues = options.initialTissuePressures || null;
-const requiresDeco = (bottomTime - descentTime) > ndl;
-if (!requiresDeco && !seededTissues) {
-    const waypoints = generateSimpleProfile(maxDepth, bottomTime, safetyStop, options);
-    waypoints[1].gasId = bottomGas.id;
-    return {
-        waypoints, ndl, requiresDeco: false,
-        decoStops: [], totalDecoTime: 0, controllingCompartment
-    };
-}
-// else: proceed to generateDecoSchedule()
+```rust
+// src/planner.rs
+let rested = Tissues::surface_saturated(&settings.environment);
+let limit = exact_ndl(dive.depth, dive.bottom_gas.n2, &rested, settings);
+let ndl = limit.as_ref().map_or(Ndl::Unlimited, |limit| limit.rounded());
+let within_ndl = limit.is_none_or(|limit| dive.bottom_time <= limit.time);
 ```
 
-Both `bottomTime` and `ndl` run from leaving the surface, so they compare
-directly. If the profile is within NDL and no pre-saturated tissue seed is
-provided, the planner returns a no-stop profile. Seeded profiles run the full
-scheduler, which now performs the same GF High direct-ascent check before
-creating any GF Low anchor.
+Bottom time and limit both run from leaving the surface, so they compare directly. The site makes the same
+decision in `generateDecoProfile()` (`js/diveSetup.js`): within the limit, with one gas and a rested diver, it
+draws a dive without stops. In every other case it asks for the full schedule, which checks the direct ascent at
+$GF_{high}$ again before it looks for an anchor.
 
 ## Cross-references
 
 - [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md) — what happens when NDL is exceeded.
-- [Model-04-M-Values](Model-04-M-Values.md) — the ceiling equation underlying `getDiveCeiling`.
-- [Model-05-Gradient-Factors](Model-05-Gradient-Factors.md) — why the $GF_{low}$ threshold is the right one for NDL.
+- [Model-04-M-Values](Model-04-M-Values.md) — the ceiling equation.
+- [Model-05-Gradient-Factors](Model-05-Gradient-Factors.md) — what the two gradient factors mean.

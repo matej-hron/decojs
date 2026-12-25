@@ -1,6 +1,6 @@
 # Model-03 — Schreiner Equation
 
-> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+> The code on this page is from [deco](https://github.com/matej-hron/deco), the Rust library that calculates everything on decotheory.eu since v0.6.350. The repository is private, so the parts that matter are quoted here. Depths, times and pressures are the types `Metres`, `Minutes` and `Bar`: thin wrappers around a number (`.0` takes it out) that stop the compiler from accepting one in place of another.
 
 ## Fixed target versus moving target
 
@@ -150,21 +150,22 @@ symbols, so their terms can be followed through expansion and regrouping.
 
 ## Production implementation
 
-The displayed tissue pressure is always calculated by the existing production
-primitive:
+The displayed tissue pressure comes from the same function as every dive on the
+site:
 
-```javascript
-// js/deco/gasKinetics.js:61-66
-export function schreinerEquation(initialPressure, initialAlveolarPressure, rate, time, halfTime) {
-    const k = getRateConstant(halfTime);
-    const term1 = initialAlveolarPressure + rate * (time - 1/k);
-    const term2 = (initialAlveolarPressure - initialPressure - rate/k) * Math.exp(-k * time);
-    return term1 - term2;
+```rust
+// src/physics.rs
+/// Tissue pressure after `time` while the alveolar pressure changes by `bar_per_minute`.
+pub fn schreiner(start: Bar, alveolar: Bar, bar_per_minute: f64, time: Minutes, half_time: Minutes) -> Bar {
+    let k = rate_constant(half_time);
+    let moving_target = alveolar.0 + bar_per_minute * (time.0 - 1.0 / k);
+    let remaining = (alveolar.0 - start.0 - bar_per_minute / k) * (-k * time.0).exp();
+    Bar(moving_target - remaining)
 }
 ```
 
 The teaching contributions are calculated separately only to show their
-current signed values. Tests compare their sum with `schreinerEquation()` over
+current signed values. Tests compare their sum with `schreinerEquation()`, which calls this function, over
 positive, negative, and zero rates, multiple initial pressures, times, and
 half-times.
 
@@ -204,28 +205,37 @@ A shorter half-time gives a larger $k$ and a faster response.
 
 ## Entry points
 
-`simulateDepthChange()` applies Schreiner to all 16 compartments for one linear
-segment:
+`Leg::travel` applies Schreiner to all 16 compartments for one change of depth on one
+gas:
 
-```javascript
-// js/deco/gasKinetics.js:101
-export function simulateDepthChange(
-    tissuePressures,
-    startDepth,
-    endDepth,
-    time,
-    n2Fraction,
-    surfacePressure = SURFACE_PRESSURE,
-    pressurePerMeter = PRESSURE_PER_METER
-)
+```rust
+// src/algorithm.rs
+pub fn travel(&self, tissues: &Tissues, from: Metres, to: Metres, time: Minutes) -> Tissues {
+    if time.0 <= 0.0 {
+        return *tissues;
+    }
+    let start = self.alveolar(from);
+    let rate = (self.alveolar(to).0 - start.0) / time.0;
+    self.each(tissues, |tissue, half_time| {
+        schreiner(tissue, start, rate, time, half_time)
+    })
+}
 ```
 
-`calculateTissueLoading()` passes the resulting tissue state through the
-complete waypoint sequence:
+`simulate` passes the tissue state through the complete line of waypoints:
 
-```javascript
-// js/deco/profile.js:278-286
-export function calculateTissueLoading(profile, surfaceInterval = 60, options = {})
+```rust
+// src/simulation.rs
+/// The dive every 10 seconds and at every waypoint, then the same for `surface_interval` on air.
+///
+/// Waypoints must be in time order.
+pub fn simulate(
+    waypoints: &[Waypoint],
+    first_gas: Gas,
+    surface_interval: Minutes,
+    start: &Tissues,
+    settings: &Settings,
+) -> Vec<Moment>
 ```
 
 ## Cross-references

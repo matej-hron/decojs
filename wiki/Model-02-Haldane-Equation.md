@@ -1,6 +1,6 @@
 # Model-02 — Haldane Equation
 
-> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+> The code on this page is from [deco](https://github.com/matej-hron/deco), the Rust library that calculates everything on decotheory.eu since v0.6.350. The repository is private, so the parts that matter are quoted here. Depths, times and pressures are the types `Metres`, `Minutes` and `Bar`: thin wrappers around a number (`.0` takes it out) that stop the compiler from accepting one in place of another.
 
 ## Fixed target versus moving target
 
@@ -57,11 +57,12 @@ p_{\mathrm{t}}(t)
 + \left(p_{\mathrm{t},0} - p_{\mathrm{alv}}\right)e^{-k t}
 $$
 
-```javascript
-// js/deco/gasKinetics.js:44-47
-export function haldaneEquation(initialPressure, alveolarPressure, time, halfTime) {
-    const k = getRateConstant(halfTime);
-    return alveolarPressure + (initialPressure - alveolarPressure) * Math.exp(-k * time);
+```rust
+// src/physics.rs
+/// Tissue pressure after `time` at a constant depth.
+pub fn haldane(start: Bar, alveolar: Bar, time: Minutes, half_time: Minutes) -> Bar {
+    let k = rate_constant(half_time);
+    Bar(alveolar.0 + (start.0 - alveolar.0) * (-k * time.0).exp())
 }
 ```
 
@@ -90,19 +91,19 @@ p_{\mathrm{alv}}
 = \left(p_{\mathrm{amb}} - p_{\mathrm{H_2O}}\right)f_{\mathrm{N_2}}
 $$
 
-```javascript
-// js/deco/gasKinetics.js:19-21
-export function getAlveolarN2Pressure(ambientPressure, n2Fraction = N2_FRACTION) {
-    return (ambientPressure - WATER_VAPOR_PRESSURE) * n2Fraction;
+```rust
+// src/physics.rs
+/// Nitrogen pressure in the lungs, the value every tissue moves towards.
+pub fn alveolar_n2(ambient: Bar, n2: f64) -> Bar {
+    Bar((ambient.0 - WATER_VAPOUR.0) * n2)
 }
 ```
 
 With $p_{\mathrm{H_2O}} = 0.0627\ \mathrm{bar}$ at $37\ ^\circ\mathrm{C}$
 and $f_{\mathrm{N_2}} = 0.7902$ for air (see
 [Decompression-Model](Decompression-Model.md#unit-constants)). On a gas switch,
-`n2Fraction` changes to the new gas's N₂-equivalent fraction (for trimix, the
-N₂ and He fractions are summed as the inert-gas fraction — DecoJS does not
-track helium kinetics separately).
+`n2` changes to the nitrogen fraction of the new gas. Helium is not loaded into
+the tissues yet, so a trimix dive is calculated with its nitrogen alone.
 
 ## Worked example
 
@@ -141,20 +142,29 @@ $$
 
 ## Entry point
 
-```javascript
-// js/deco/gasKinetics.js:73 (signature)
-export function simulateDepthTime(tissuePressures, depth, time, n2Fraction, surfacePressure = SURFACE_PRESSURE, pressurePerMeter = PRESSURE_PER_METER)
+```rust
+// src/algorithm.rs
+pub fn stay(&self, tissues: &Tissues, depth: Metres, time: Minutes) -> Tissues {
+    let alveolar = self.alveolar(depth);
+    self.each(tissues, |tissue, half_time| haldane(tissue, alveolar, time, half_time))
+}
+
+pub fn each(&self, tissues: &Tissues, load: impl Fn(Bar, Minutes) -> Bar) -> Tissues {
+    let compartments = self.settings.variant.compartments();
+    Tissues(std::array::from_fn::<_, COMPARTMENT_COUNT, _>(|i| {
+        load(tissues.0[i], compartments[i].half_time)
+    }))
+}
 ```
 
-Iterates over all 16 compartments applying the Haldane equation at constant depth,
-returning a new `tissues` object. Called from `calculateTissueLoading()`
-(`js/deco/profile.js:270-277`) whenever two consecutive waypoints have the same depth.
+A `Leg` is a part of the dive on one gas. `stay` applies the Haldane equation to all
+16 compartments (`each`) and returns new `Tissues`; the old ones stay as they were.
+The replay of a whole dive does the same for every step without a depth change, see
+[Algo-01-Ascent-Simulation](Algo-01-Ascent-Simulation.md#segment-dispatch).
 
-`surfacePressure` defaults to sea level for backward compatibility. Altitude-aware
-callers pass the local absolute atmospheric pressure, which changes the inspired
-inert-gas pressure at every depth. `pressurePerMeter` defaults to the EN 13319
-conversion and carries the selected freshwater or seawater conversion into the
-constant-depth ambient pressure.
+`Settings` carry the environment: the air pressure at the surface and the water, which
+decide the ambient pressure at every depth. At sea level in "standard" water that is
+1.01325 bar plus 0.1 bar per metre.
 
 ## Cross-references
 

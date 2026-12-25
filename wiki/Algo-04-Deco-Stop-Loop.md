@@ -1,49 +1,102 @@
 # Algo-04 — Deco Stop Loop
 
-> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+> The code on this page is from [deco](https://github.com/matej-hron/deco), the Rust library that calculates everything on decotheory.eu since v0.6.350. The repository is private, so the parts that matter are quoted here. Depths, times and pressures are the types `Metres`, `Minutes` and `Bar`: thin wrappers around a number (`.0` takes it out) that stop the compiler from accepting one in place of another.
 
-From the first stop inward to the surface, produce the list of mandatory stops: depth, duration, controlling gas. This is the main body of `generateDecoSchedule`.
+From the first stop inward to the surface, produce the list of mandatory stops: depth, duration, breathing gas.
 
 ## Entry point
 
-```javascript
-// js/deco/schedule.js:691 (signature)
-export function generateDecoSchedule(
-    tissuePressures, currentDepth, n2Fraction, gfLow, gfHigh,
-    gases = null, options = {}
-)
-```
+```rust
+// src/algorithm/schedule.rs
+/// The ascent of a diver who leaves `depth` at `run_time` with these tissues, breathing `bottom_gas`.
+pub fn schedule(
+    tissues: &Tissues,
+    depth: Metres,
+    run_time: Minutes,
+    bottom_gas: Gas,
+    deco_gases: &[Gas],
+    settings: &Settings,
+) -> Result<Schedule, StopTooLong> {
+    let switch_points = switch_points(deco_gases, settings);
+    let mut decisions = Vec::new();
+    let anchor = find_first_stop(tissues, depth, bottom_gas, &switch_points, settings, |kind| {
+        decisions.push(Decision { run_time, kind });
+    });
+    let mut ascent = Ascent {
+        settings,
+        switch_points: &switch_points,
+        tissues: *tissues,
+        depth,
+        run_time: run_time.0,
+        gas: bottom_gas,
+        done: Schedule {
+            anchor,
+            stops: Vec::new(),
+            switches: Vec::new(),
+            decisions,
+        },
+    };
+    ascent.rise_to(anchor)?;
+    while ascent.depth.0 > 0.0 {
+        ascent.stop_and_rise()?;
+    }
+    Ok(ascent.done)
+}
 
-`options.surfacePressure` controls the surface target, pressure-to-depth
-conversion, GF endpoint, MOD shift, and stop grid for altitude dives.
-For an executable Standard-mode runtime, callers may also pass
-`alignRuntimeDepartures: true` and `runtimeStart` (the absolute runtime at
-bottom departure). The scheduler then waits at each level until both the
-destination ceiling is clear and the departure runtime is a whole minute.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Schedule {
+    /// The first stop, where the gradient factor starts to grow from low to high. 0 m when the diver can
+    /// go straight up.
+    pub anchor: Metres,
+    /// Deepest first. Without decompression these are only the holds for switching gas.
+    pub stops: Vec<Stop>,
+    pub switches: Vec<GasSwitch>,
+    pub decisions: Vec<Decision>,
+}
 
-Returns:
-
-```javascript
-{
-  stops: [{ depth: 9, time: 3.7, gas: 'Air', departureRuntime: 36 }, ...],
-  gasSwitches: [{ depth: 21, gas: 'EAN50', gasId: 2 }, ...],
-  totalTime: 18.2,          // minutes: ascent + stops
-  totalAscentTime: 5.5,     // minutes spent moving (not stopped)
-  pAnchor: 2.40,            // bar
-  anchorDepth: 13.9,        // meters
-  decisionAudit: { ... }    // present only when options.audit === true
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Stop {
+    pub depth: Metres,
+    pub time: Minutes,
+    pub gas: Gas,
 }
 ```
 
-Three explicit policies are selected by `options.decoMode`:
+`Ascent` is the diver on the way up: tissues, depth, run time, gas and the schedule written so far. On the site
+`generateDecoSchedule()` (`js/deco/schedule.js`) asks for this and adds `pAnchor`, `totalTime` and
+`totalAscentTime`.
 
-```javascript
-const decoMode = getDecoMode(options);
-const continuousDeco = decoMode === DECO_MODES.CONTINUOUS;
-const stopIncrement = continuousDeco ? 0.1 : STOP_INCREMENT;  // 3 m default
-const timeIncrement = continuousDeco ? 0.1 : 1;                // 1 min default
-const minimumStopTime = decoMode === DECO_MODES.STANDARD ? 1 : 0;
+Everything that is a choice rather than a fact is a named field of the policy:
+
+```rust
+// src/algorithm.rs
+/// The choices behind the numbers, as decotheory.eu makes them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Policy {
+    /// Metres per minute.
+    pub descent_speed: f64,
+    /// Metres per minute.
+    pub ascent_speed: f64,
+    /// A dive still within limits after this long at depth has no NDL.
+    pub ndl_search_limit: Minutes,
+    pub stop_style: StopStyle,
+    /// A dive that needs longer than this at one stop is refused.
+    pub longest_stop: Minutes,
+    /// Oxygen pressure at which the diver may switch to a decompression gas.
+    pub switch_pp_o2: Bar,
+    /// Time spent at the switch depth for every gas switch.
+    pub gas_switch_time: Minutes,
+    pub safety_stop: Option<SafetyStop>,
+    /// Leave every stop on a whole minute of run time. Only for [`StopStyle::Standard`].
+    pub whole_minute_departures: bool,
+}
 ```
+
+The surface pressure and the water in `Settings` move the surface, the gradient factors, the switch depths and the
+stop levels for dives at altitude. With `whole_minute_departures` the diver leaves every level only when the
+ceiling is clear and the run time is a whole minute.
+
+`StopStyle` has three values, `options.decoMode` on the site:
 
 | Mode | Grid | Minimum stay | Purpose |
 |---|---|---|---|
@@ -56,35 +109,63 @@ The legacy `continuousDeco: true` input is still accepted and resolves to
 
 ## Decision audit
 
-When `options.audit` is true, the scheduler returns `decisionAudit` with
-structured events rather than preformatted UI strings:
+Every step is recorded as a `Decision` with the run time when it was made:
 
-```javascript
-{
-  version: 1,
-  mode: 'standard',
-  anchorDepth: 12,
-  pAnchor: 2.21325,
-  events: [
-    { type: 'direct-ascent', decision: 'decompression', ... },
-    { type: 'anchor-candidate', roundedCeilingDepth: 12, ... },
-    { type: 'anchor-check', candidateDepth: 12, decision: 'accept', ... },
-    { type: 'level-decision', depth: 12, targetDepth: 9, totalWait: 1, ... }
-  ]
+```rust
+// src/algorithm/decisions.rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum DecisionKind {
+    /// Can the diver go straight up? This is the ceiling on reaching the surface, 0 m if they can.
+    DirectAscent {
+        ceiling: Ceiling,
+    },
+    /// Where the search for the first stop begins: the level just below the ceiling at the bottom.
+    FirstStopCandidate {
+        ceiling: Ceiling,
+        level: Metres,
+    },
+    FirstStopCheck(FirstStopCheck),
+    GasSwitch {
+        depth: Metres,
+        gas: Gas,
+        hold: Minutes,
+        /// Switched on arriving at a stop level, not on the way to the first stop.
+        at_stop_level: bool,
+    },
+    LeaveLevel(LeaveLevel),
+}
+
+/// The diver has waited long enough and goes up to `target`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LeaveLevel {
+    pub depth: Metres,
+    pub gas: Gas,
+    pub target: Metres,
+    /// Gradient factor allowed at `target`.
+    pub target_gf: f64,
+    pub waits: Waits,
+    /// The ceiling when it was first checked, and the one that let the diver go.
+    pub first_ceiling: Ceiling,
+    pub last_ceiling: Ceiling,
+}
+
+/// What the time at one level was spent on.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Waits {
+    pub gas_switch: f64,
+    /// Up to the shortest stop.
+    pub shortest_stop: f64,
+    /// Until the ceiling cleared.
+    pub ceiling: f64,
+    /// Up to a whole minute of run time.
+    pub whole_minute: f64,
+    pub total: f64,
 }
 ```
 
-The trace distinguishes the mandatory staged-profile minute, additional time
-required by the ceiling check, runtime-alignment wait, and gas-switch time.
-Repeated minute-by-minute checks are folded into one `level-decision` event per
-depth so long schedules do not create unbounded presentation output. The
-Sandbox localizes these events only when rendering; the numerical model remains
-language-independent.
-
-`generateDecisionAudit(setup)` in `js/diveSetup.js` reconstructs the tissue state
-at the end of the generated bottom segment and invokes this opt-in scheduler
-path. Audit-on and audit-off schedules are regression-tested for identical
-stops, gas switches, total time, and anchor.
+`Waits` says what the time at a level was spent on. The checks minute by minute are folded into one `LeaveLevel`
+per level, so a long schedule doesn't bring a long list. `deco plan --explain` prints the decisions as sentences.
+On the site `options.audit` adds them as `decisionAudit`, and the sandbox translates them when it draws them.
 
 ## High-level flow
 
@@ -95,184 +176,172 @@ flowchart TD
   C -- yes --> E[Ascend direct,<br/>switch gases mid-ascent<br/>at their MODs]
   C -- no --> D[Find GF Low anchor<br/>for selected policy]
   D --> F[Ascend to first stop<br/>switching gases at MODs<br/>passed en route]
-  F --> G[Stop loop: depth → 0<br/>in stopIncrement steps]
+  F --> G[Stop loop: depth → 0<br/>one level at a time]
   G --> H[At each depth: check ceiling<br/>at destination GF]
   H -- ceiling ≤ next --> I[Record stop, ascend]
-  H -- ceiling > next --> J[Haldane for<br/>timeIncrement, recheck]
-  J -- exceeds cap --> K[throw DecoCapExceededError]
+  H -- ceiling > next --> J[Haldane for<br/>one time step, recheck]
+  J -- exceeds cap --> K[StopTooLong]
   I --> G
 ```
 
 ## Gas-switch points
 
-```javascript
-// js/deco/schedule.js:143-174
-function calculateGasSwitchPoints(gases, switchPpO2, modSurfacePressure, pressurePerMeter, stopIncrement) {
-    const gasSwitchPoints = [];
-    for (const gas of gases.slice(1)) {
-        if (!gas.o2 || gas.o2 <= 0 || !Number.isFinite(gas.o2)) continue;
-        if (!Number.isFinite(gas.n2) || gas.n2 < 0 || gas.n2 > 1) continue;
-        if (gas.o2 + gas.n2 > 1.001) continue;
-        const mod = (switchPpO2 / gas.o2 - modSurfacePressure) / pressurePerMeter;
-        if (!Number.isFinite(mod)) continue;
-        const switchDepth = Math.max(0, Math.floor(mod / stopIncrement) * stopIncrement);
-        gasSwitchPoints.push({ ...gas, switchDepth });
-    }
-    return gasSwitchPoints.sort((a, b) => b.switchDepth - a.switchDepth);
+```rust
+// src/algorithm/schedule.rs
+/// Deepest level where each decompression gas may be breathed, deepest first.
+fn switch_points(gases: &[Gas], settings: &Settings) -> Vec<GasSwitch> {
+    let spacing = settings.policy.stop_style.spacing();
+    // A gas is rated with 1 bar at sea level, so only the difference from sea level counts
+    let surface = 1.0 + (settings.environment.surface.0 - SEA_LEVEL.0);
+    let mut points: Vec<GasSwitch> = gases
+        .iter()
+        .filter(|gas| gas.o2 > 0.0)
+        .map(|gas| {
+            let deepest =
+                (settings.policy.switch_pp_o2.0 / gas.o2 - surface) / settings.environment.water.bar_per_metre();
+            GasSwitch {
+                depth: Metres(((deepest / spacing).floor() * spacing).max(0.0)),
+                gas: *gas,
+            }
+        })
+        .collect();
+    points.sort_by(|a, b| b.depth.0.total_cmp(&a.depth.0));
+    points
 }
 ```
 
-The result is an array of deco gases, each annotated with a `switchDepth` on the 3 m grid, sorted deepest first. This is the canonical form passed into `findFirstStopAtGFLow` and the stop loop.
+The result is every decompression gas with the deepest level of the stop grid where it may be breathed, deepest first. The search for the first stop and the stop loop both use it. The site leaves out gases with an impossible mix before it asks.
 
 ## Ascent to first stop, with mid-ascent switches
 
-The ascent to the first stop is not a single Schreiner segment — it is split at every gas-switch depth that falls between `currentDepth` and `firstStopDepth`. This matters for richer deco gases whose MODs lie above the first stop; e.g., air bottom + EAN50, dive to 40 m, first stop at 12 m — EAN50 gets switched in at 21 m, so the 40 → 21 m and 21 → 12 m segments use different $f_{N_2}$.
+The ascent to the first stop is not a single Schreiner segment — it is split at every gas-switch depth between the bottom and the first stop. This matters for richer deco gases that may be breathed below the first stop; e.g., air bottom + EAN50, dive to 40 m, first stop at 18 m — EAN50 gets switched in at 21 m, so the 40 → 21 m and 21 → 18 m segments use different $f_{N_2}$.
 
-```javascript
-// js/deco/schedule.js:468-498
-const ascentSwitchDepths = [...new Set(context.gasSwitchPoints.map(g => g.switchDepth))]
-    .filter(d => d < startDepth && d >= firstStopDepth)
-    .sort((a, b) => b - a);  // deepest first
-
-let currentAscentDepth = startDepth;
-let currentTissues = { ...tissues };
-
-for (const switchDepth of ascentSwitchDepths) {
-    if (currentAscentDepth > switchDepth) {
-        currentTissues = ascendScheduleSegment(
-            context, currentTissues, currentAscentDepth, switchDepth
-        );
-        currentAscentDepth = switchDepth;
-        if (context.switchToBestGas(switchDepth) && context.gasSwitchTime > 0) {
-            currentTissues = holdAfterAscentSwitch(
-                context, currentTissues, switchDepth, firstStopDepth
-            );
+```rust
+// src/algorithm/schedule.rs
+/// Goes up without decompression stops, switching gas on the way.
+fn rise_to(&mut self, target: Metres) -> Result<(), StopTooLong> {
+    for point in self.switch_points {
+        if point.depth >= self.depth || point.depth < target {
+            continue;
+        }
+        self.ascend(point.depth);
+        if self.switch_to_better_gas(false) && self.settings.policy.gas_switch_time.0 > 0.0 {
+            self.hold_after_switch(target)?;
         }
     }
+    self.ascend(target);
+    Ok(())
 }
-if (currentAscentDepth > firstStopDepth) {
-    currentTissues = ascendScheduleSegment(
-        context, currentTissues, currentAscentDepth, firstStopDepth
-    );
-}
-return currentTissues;
 ```
 
 ## First stop policy
 
-The standard mode follows Decotengu's staged first-stop convention. It rounds
-the current GF Low ceiling to the 3 m grid, simulates ascent to that level,
-recomputes the ceiling, and repeats until the next rounded ceiling is the
-current level. This prevents a single long simulated ascent from skipping a
-level that a conventional staged profile treats as active.
-
-Adaptive and continuous study modes retain the shallowest-safe search in
-`findFirstStopAtGFLow`: they may pass through an intermediate level without
-waiting if the longer ascent itself clears the ceiling.
+Standard stops follow Decotengu's staged convention, adaptive and continuous stops look for the shallowest level that can be reached in one go. See [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md#the-search).
 
 ## The stop loop
 
-```javascript
-let pendingStopTime = 0;
+```rust
+// src/algorithm/schedule.rs
+/// Waits at this level until the ceiling clears the next one, then goes there.
+fn stop_and_rise(&mut self) -> Result<(), StopTooLong> {
+    let policy = &self.settings.policy;
+    let style = policy.stop_style;
+    let next = Metres(to_tenths(self.depth.0 - style.spacing()).max(0.0));
+    let gf = self.gradient_factor(next);
 
-while (depth > 0) {
-    if (switchToBestGas(depth) && gasSwitchTime > 0) {
-        tissues = simulateDepthTime(tissues, depth, gasSwitchTime, currentN2);
-        pendingStopTime += gasSwitchTime;
-    }
-
-    if (pendingStopTime < minimumStopTime) {
-        const mandatoryWait = minimumStopTime - pendingStopTime;
-        tissues = simulateDepthTime(tissues, depth, mandatoryWait, currentN2);
-        pendingStopTime = minimumStopTime;
-    }
-
-    const nextStopDepth = Math.max(0, Math.round((depth - stopIncrement) * 10) / 10);
-    const delta = depth - nextStopDepth;
-    const ascentTime = delta / ASCENT_SPEED;
-
-    // Can-we-ascend check uses GF at the *destination* depth.
-    const gfThere = interpolateGF(getAmbientPressure(nextStopDepth), pAnchor, gfLow, gfHigh);
-    const { ceilingDepth } = getDiveCeiling(tissues, gfThere);
-
-    if (ceilingDepth <= nextStopDepth) {
-        // Optional operational mode: wait to the next whole absolute runtime
-        // minute, then loop and re-check the ceiling before departure.
-        if (alignRuntimeDepartures && scheduleRuntime % 1 !== 0) {
-            const alignmentWait = Math.ceil(scheduleRuntime) - scheduleRuntime;
-            tissues = simulateDepthTime(tissues, depth, alignmentWait, currentN2);
-            pendingStopTime += alignmentWait;
-            scheduleRuntime += alignmentWait;
+    let mut waits = Waits::default();
+    let mut first_ceiling = None;
+    let last_ceiling = loop {
+        if self.switch_to_better_gas(true) && policy.gas_switch_time.0 > 0.0 {
+            self.wait(policy.gas_switch_time.0);
+            waits.gas_switch += policy.gas_switch_time.0;
+            waits.total += policy.gas_switch_time.0;
+        }
+        if waits.total < style.shortest_stop() {
+            let missing = style.shortest_stop() - waits.total;
+            self.wait(missing);
+            waits.shortest_stop += missing;
+            waits.total = style.shortest_stop();
+        }
+        let ceiling = self.ceiling(gf);
+        first_ceiling.get_or_insert(ceiling);
+        if ceiling.depth <= next {
+            let missing = self.to_whole_minute();
+            if missing == 0.0 {
+                break ceiling;
+            }
+            self.wait(missing);
+            waits.whole_minute = to_tenths(waits.whole_minute + missing);
+            waits.total = to_tenths(waits.total + missing);
+            // The extra time can load slow tissues, so check the ceiling again
             continue;
         }
-        if (pendingStopTime > 0) {
-            stops.push({
-                depth: Math.round(depth * 10) / 10,
-                time: Math.round(pendingStopTime * 10) / 10,
-                gas: currentGasName,
-                departureRuntime: scheduleRuntime
-            });
-            pendingStopTime = 0;
+        self.wait(style.time_step());
+        waits.ceiling = to_tenths(waits.ceiling + style.time_step());
+        waits.total = to_tenths(waits.total + style.time_step());
+        if waits.total > policy.longest_stop.0 {
+            return Err(self.too_long());
         }
-        tissues = simulateDepthChange(tissues, depth, nextStopDepth, ascentTime, currentN2);
-        totalAscentTime += ascentTime;
-        depth = nextStopDepth;
-    } else {
-        tissues = simulateDepthTime(tissues, depth, timeIncrement, currentN2);
-        pendingStopTime = Math.round((pendingStopTime + timeIncrement) * 10) / 10;
-
-        if (pendingStopTime > DECO_STOP_MAX_MINUTES) {
-            throw new DecoCapExceededError(depth, stops, DECO_STOP_MAX_MINUTES);
-        }
+    };
+    self.record(DecisionKind::LeaveLevel(LeaveLevel {
+        depth: self.depth,
+        gas: self.gas,
+        target: next,
+        target_gf: gf,
+        waits,
+        first_ceiling: first_ceiling.unwrap_or(last_ceiling),
+        last_ceiling,
+    }));
+    if waits.total > 0.0 {
+        self.add_stop(waits.total);
     }
+    self.ascend(next);
+    Ok(())
 }
 ```
 
-Per-iteration logic:
+At every level:
 
-- Compute the GF at the **destination** depth (one step shallower than current). The ramp gives a higher GF as the diver moves toward the surface, so the destination GF is the relevant constraint for "can I move there now?".
-- In standard mode, simulate enough time to reach one minute at the current
-  level before the ascent test. A configured gas-switch stay counts toward this
-  minute; it is not added twice.
-- If the dive ceiling under the destination GF clears `nextStopDepth`, ascend (no Schreiner off-gassing credit is applied to the short inter-stop ascent itself). Otherwise wait `timeIncrement` minutes at depth (Haldane) and re-test.
-- With operational runtime alignment enabled, a safe fractional departure is
-  extended to the next whole absolute runtime minute. The loop then recomputes
-  the ceiling from the updated tissue state; extra time at depth is never
-  assumed to be automatically conservative.
-- In adaptive and continuous study modes, stops are only recorded if tissue
-  loading or gas-switch handling produced positive waiting time. Their first
-  recorded wait may therefore be shallower than `anchorDepth`.
+- The gradient factor is the one allowed at the **next** level, not here. It grows towards the surface, and the question is "may I go there now?".
+- A better gas is taken first. The time it takes counts towards the shortest stop; it is not added twice.
+- With standard stops the diver then stays until one minute has passed.
+- If the ceiling at that gradient factor is at or above the next level, the diver goes up. Off-gassing during the short ascent is not counted in advance. Otherwise they wait one step (1 min, or 0.1 min for continuous stops) and look again.
+- With whole-minute departures the wait goes on to the next whole minute, and the ceiling is checked once more: extra time at depth can load slow tissues.
+- With adaptive and continuous stops a level is written down only if the diver waited there. The first stop in the list can therefore be shallower than the anchor.
 
 ## Safety cap
 
-```javascript
-// js/deco/environment.js:32
-export const DECO_STOP_MAX_MINUTES = 300;
+```rust
+// src/algorithm/schedule.rs
+/// One stop would take longer than the policy allows: the gases or gradient factors don't suit the dive.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StopTooLong {
+    pub depth: Metres,
+    pub limit: Minutes,
+    pub stops_so_far: Vec<Stop>,
+}
 ```
 
-If a single stop exceeds 300 min, `DecoCapExceededError` is thrown (`js/deco/config.js:39-52`). This is the algorithm's way of flagging "this profile is outside the usable domain" — typically the GF is too aggressive for the exposure, or the chosen gas cannot off-gas this tissue fast enough. Callers should surface the error rather than present a silently-truncated plan.
+If a single stop exceeds 300 min (`longest_stop`), the answer is this error instead of a schedule. The site turns it into a `DecoCapExceededError`. This is the algorithm's way of flagging "this profile is outside the usable domain" — typically the GF is too aggressive for the exposure, or the chosen gas cannot off-gas this tissue fast enough. Callers should surface the error rather than present a silently-truncated plan.
 
 ## Worked example
 
 40 m air + EAN50 deco, 25 min bottom, $GF = 30/85$.
 
-- Gas switch points: EAN50 MOD at $\mathrm{ppO_2} = 1.6$ → 22 m → `switchDepth = 21 m`.
-- `pAnchor ≈ 2.40 bar` (14 m), first stop at 15 m (3 m grid).
-- Ascent 40 → 21 m on air, switch to EAN50, 21 → 15 m on EAN50. First stop at 15 m on EAN50 (since 15 ≤ 21).
-- Stop loop from 15 m: typical result around
-  - 15 m: 1 min
-  - 12 m: 1 min
-  - 9 m: 3 min
-  - 6 m: 5 min
-  - 3 m: 9 min
-  - total deco ≈ 19 min, totalTime ≈ 22 min (ascent + stops).
+- Gas switch points: EAN50 at $\mathrm{ppO_2} = 1.6$ → 22 m → 21 m on the grid.
+- First stop at 18 m, `pAnchor = 2.81 bar`.
+- Ascent 40 → 21 m on air, switch to EAN50, 21 → 18 m on EAN50.
+- Stops on EAN50: 18 m/1, 15 m/1, 12 m/1, 9 m/1, 6 m/4, 3 m/9.
+- 17 min of stops and 4 min of ascent: at the surface 21 min after leaving the bottom.
+
+`deco plan 40 25 --gf 30/85 --deco ean50 --explain` prints it with every decision.
 
 Stop durations commonly grow toward the surface as the controlling compartment
 shifts toward slower tissues, but monotonic growth is not an algorithmic
 invariant. Gas changes, compartment changes, and one-minute rounding can produce
 an equal or locally shorter shallower stop.
 
-In the optional departure-aligned schedule, `time` may include a fractional
+With whole-minute departures a stop may include a fractional
 alignment wait (for example 1.7 min after arriving at a stop at runtime 34.3).
 The Sandbox instead keeps the legacy whole-minute model stops and applies a
 presentation-only practical runtime convention: moves after a stop at the
@@ -283,7 +352,7 @@ Continuous study modes do not use departure alignment.
 
 ## Cross-references
 
-- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md) — the `pAnchor` and first-stop inputs.
-- [Algo-05-Multi-Gas-Switching](Algo-05-Multi-Gas-Switching.md) — how `gasSwitchPoints` and `switchToBestGas` pick gases.
-- [Model-05-Gradient-Factors](Model-05-Gradient-Factors.md) — the `interpolateGF` ramp the loop calls on every iteration.
+- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md) — how the first stop is found.
+- [Algo-05-Multi-Gas-Switching](Algo-05-Multi-Gas-Switching.md) — how a gas is chosen.
+- [Model-05-Gradient-Factors](Model-05-Gradient-Factors.md) — the ramp the loop asks at every level.
 - [References](References.md#41-decotengu-primary-reference-implementation) — stop-termination follows decotengu's convention; the 3900-scenario cross-check passes 100 % within ±5 min, mean diff 0.6 min.
