@@ -6,10 +6,9 @@
  */
 
 import { COMPARTMENTS } from '../tissueCompartments.js';
-import { N2_FRACTION, PRESSURE_PER_METER, SURFACE_PRESSURE } from './constants.js';
-import { getAlveolarN2Pressure } from './gasKinetics.js';
-import { librarySettings, toList } from './library.js';
-import { loading } from './library/start.js';
+import { CALC_INTERVAL, N2_FRACTION, PRESSURE_PER_METER, SURFACE_PRESSURE } from './constants.js';
+import { getAmbientPressure } from './environment.js';
+import { getAlveolarN2Pressure, getInitialTissueN2, haldaneEquation, schreinerEquation } from './gasKinetics.js';
 
 /**
  * Process a dive profile and calculate tissue loading over time
@@ -35,6 +34,29 @@ export function calculateTissueLoading(profile, surfaceInterval = 60, options = 
     const pressurePerMeter =
         options.pressurePerMeter ?? PRESSURE_PER_METER;
     
+    // Helper to get N2 fraction at a given time
+    const getN2FractionAtTime = (time) => {
+        if (!gases || gases.length === 0) {
+            return defaultN2Fraction;
+        }
+        
+        // Find the last gasId that was set at or before this time
+        // Gas "sticks" until another gas switch occurs
+        let currentGasId = gases[0].id;  // Start with first gas (typically air/bottom gas)
+        for (const wp of profile) {
+            if (wp.time <= time) {
+                if (wp.gasId) {
+                    currentGasId = wp.gasId;  // Update when we see an explicit gas switch
+                }
+            } else {
+                break;
+            }
+        }
+        
+        const gas = gases.find(g => g.id === currentGasId) || gases[0];
+        return gas.n2;
+    };
+
     // Initialize results
     const results = {
         timePoints: [],       // Time in minutes
@@ -80,57 +102,192 @@ export function calculateTissueLoading(profile, surfaceInterval = 60, options = 
         };
     });
 
-    const known = new Set(gases?.map(gas => gas.id));
-    const breathed = gases?.length ? gases : [{ id: 'gas', name: 'Air', n2: defaultN2Fraction }];
-    const { initialTissuePressures } = options;
-    const curves = loading({
-        waypoints: inOrder(profile).map(({ time, depth, gasId }) =>
-            // A gas that isn't on the list counts as the first one
-            ({ time, depth, gasId: gasId && (known.has(gasId) ? gasId : breathed[0].id) })),
-        // Only nitrogen loads the tissues, so the rest can count as oxygen
-        gases: breathed.map(({ id, name, n2 }) => ({ id, name, o2: 1 - n2, n2 })),
-        surfaceInterval,
-        // Default: surface saturation on air, whatever the first gas
-        startTissues: initialTissuePressures && toList(initialTissuePressures),
-        settings: librarySettings({ surfacePressure, pressurePerMeter })
+    // Current tissue pressures. Default: surface saturation on air, whatever the first gas.
+    // When options.initialTissuePressures is provided (repetitive-dive chaining),
+    // seed each compartment from it instead.
+    const currentPressures = {};
+    const initialN2 = getInitialTissueN2(N2_FRACTION, surfacePressure);
+    const seededPressures = options.initialTissuePressures || null;
+    COMPARTMENTS.forEach(comp => {
+        currentPressures[comp.id] = seededPressures
+            ? seededPressures[comp.id]
+            : initialN2;
     });
 
-    results.timePoints = curves.times;
-    results.depthPoints = curves.depths;
-    results.ambientPressures = curves.ambientPressures;
-    results.n2Fractions = curves.n2Fractions;
-    results.alveolarN2Pressures = curves.ambientPressures
-        .map((ambient, i) => getAlveolarN2Pressure(ambient, curves.n2Fractions[i]));
-    results.gasNames = gasNamesAt(curves.times, profile, gases);
-    COMPARTMENTS.forEach((comp, i) => {
-        results.compartments[comp.id].pressures = curves.compartments[i];
-    });
-    return results;
-}
+    // Calculate interval in minutes
+    const intervalMinutes = CALC_INTERVAL / 60;
 
-/**
- * A bottom time shorter than the descent, or a half-edited row, puts a waypoint before the previous one.
- * It then happens right after that one.
- */
-function inOrder(profile) {
-    let latest = 0;
-    return profile.map(waypoint => {
-        latest = Math.max(latest, waypoint.time);
-        return { ...waypoint, time: latest };
-    });
-}
+    // Get total dive time including surface interval
+    const lastWaypoint = profile[profile.length - 1];
+    const totalTime = lastWaypoint.time + surfaceInterval;
 
-/** Name of the gas breathed at every time, 'Air' after the dive. */
-function gasNamesAt(times, profile, gases) {
-    if (!gases?.length) return times.map(() => 'Air');
-    const end = profile.at(-1).time;
-    let next = 0;
-    let gasId = gases[0].id;
-    return times.map(time => {
-        if (time > end) return 'Air';
-        for (; next < profile.length && profile[next].time <= time; next += 1) {
-            gasId = profile[next].gasId || gasId;
+    // Process each time step
+    let currentTime = 0;
+
+    while (currentTime <= totalTime) {
+        // Find current segment (between which waypoints are we?)
+        let waypointIndex = 0;
+        while (waypointIndex < profile.length - 1 && 
+               profile[waypointIndex + 1].time <= currentTime) {
+            waypointIndex++;
         }
-        return (gases.find(gas => gas.id === gasId) ?? gases[0]).name;
-    });
+
+        // Calculate current depth by interpolation
+        let currentDepth;
+        if (currentTime > lastWaypoint.time) {
+            // Surface interval - at 0 meters (AFTER the last waypoint)
+            currentDepth = 0;
+        } else if (currentTime === lastWaypoint.time) {
+            // Exactly at last waypoint - use its depth
+            currentDepth = lastWaypoint.depth;
+        } else {
+            const wp1 = profile[waypointIndex];
+            const wp2 = profile[waypointIndex + 1];
+            const segmentDuration = wp2.time - wp1.time;
+            const timeInSegment = currentTime - wp1.time;
+            
+            if (segmentDuration > 0) {
+                const fraction = timeInSegment / segmentDuration;
+                currentDepth = wp1.depth + fraction * (wp2.depth - wp1.depth);
+            } else {
+                currentDepth = wp1.depth;
+            }
+        }
+
+        // Get current N2 fraction (may change at gas switches)
+        const currentN2Fraction = currentTime > lastWaypoint.time 
+            ? N2_FRACTION  // Surface interval uses air (AFTER the last waypoint)
+            : getN2FractionAtTime(currentTime);
+        
+        // Get current gas name for display
+        let currentGasName = 'Air';
+        if (gases && gases.length > 0 && currentTime <= lastWaypoint.time) {
+            // Find the last gasId that was set at or before this time
+            let currentGasId = gases[0].id;
+            for (const wp of profile) {
+                if (wp.time <= currentTime) {
+                    if (wp.gasId) currentGasId = wp.gasId;
+                } else {
+                    break;
+                }
+            }
+            const gas = gases.find(g => g.id === currentGasId) || gases[0];
+            currentGasName = gas.name;
+        }
+
+        // Store current state
+        results.timePoints.push(currentTime);
+        results.depthPoints.push(currentDepth);
+        const ambientAtPoint = getAmbientPressure(
+            currentDepth, surfacePressure, pressurePerMeter
+        );
+        results.ambientPressures.push(ambientAtPoint);
+        results.alveolarN2Pressures.push(getAlveolarN2Pressure(ambientAtPoint, currentN2Fraction));
+        results.n2Fractions.push(currentN2Fraction);
+        results.gasNames.push(currentGasName);
+
+        // Calculate tissue loading for each compartment
+        COMPARTMENTS.forEach(comp => {
+            results.compartments[comp.id].pressures.push(currentPressures[comp.id]);
+        });
+
+        // Determine the next time step
+        // Key fix: don't cross waypoint boundaries - step TO the waypoint first
+        let nextTime = currentTime + intervalMinutes;
+        
+        // Check if we would cross a waypoint boundary
+        const nextWaypointTime = (waypointIndex < profile.length - 1) 
+            ? profile[waypointIndex + 1].time 
+            : totalTime + 1;
+        
+        // If next regular step would cross a waypoint, step exactly to waypoint instead
+        if (currentTime < nextWaypointTime && nextTime > nextWaypointTime) {
+            nextTime = nextWaypointTime;
+        }
+        
+        // Also handle stepping to end of dive
+        if (currentTime < lastWaypoint.time && nextTime > lastWaypoint.time) {
+            nextTime = lastWaypoint.time;
+        }
+        
+        const stepDuration = nextTime - currentTime;
+        
+        // Calculate depth at next time step
+        let nextDepth;
+        if (nextTime > lastWaypoint.time) {
+            // Surface interval - at 0 meters (AFTER the last waypoint)
+            nextDepth = 0;
+        } else if (nextTime === lastWaypoint.time) {
+            // Exactly at last waypoint - use its depth
+            nextDepth = lastWaypoint.depth;
+        } else {
+            // Find segment for next time
+            let nextWaypointIndex = waypointIndex;
+            while (nextWaypointIndex < profile.length - 1 && 
+                   profile[nextWaypointIndex + 1].time <= nextTime) {
+                nextWaypointIndex++;
+            }
+            
+            const wp1 = profile[nextWaypointIndex];
+            const wp2 = profile[nextWaypointIndex + 1];
+            const segmentDuration = wp2.time - wp1.time;
+            const timeInSegment = nextTime - wp1.time;
+            
+            if (segmentDuration > 0) {
+                const fraction = timeInSegment / segmentDuration;
+                nextDepth = wp1.depth + fraction * (wp2.depth - wp1.depth);
+            } else {
+                nextDepth = wp1.depth;
+            }
+        }
+
+        // Update tissue pressures for the step
+        const currentAmbient = getAmbientPressure(
+            currentDepth, surfacePressure, pressurePerMeter
+        );
+        const nextAmbient = getAmbientPressure(
+            nextDepth, surfacePressure, pressurePerMeter
+        );
+        
+        // Get N2 fraction for current and next time (handles gas switches)
+        const stepN2Fraction = currentTime > lastWaypoint.time 
+            ? N2_FRACTION  // Surface interval uses air (AFTER the last waypoint)
+            : getN2FractionAtTime(currentTime);
+        const nextN2Fraction = nextTime > lastWaypoint.time
+            ? N2_FRACTION
+            : getN2FractionAtTime(nextTime);
+            
+        const currentAlveolar = getAlveolarN2Pressure(currentAmbient, stepN2Fraction);
+        
+        // Rate of ambient pressure change (bar/min)
+        const ambientRate = (nextAmbient - currentAmbient) / stepDuration;
+        // Rate of alveolar pressure change (using average N2 fraction for the step)
+        const avgN2Fraction = (stepN2Fraction + nextN2Fraction) / 2;
+        const alveolarRate = ambientRate * avgN2Fraction;
+
+        COMPARTMENTS.forEach(comp => {
+            if (Math.abs(alveolarRate) < 0.0001) {
+                // Constant depth - use Haldane equation
+                currentPressures[comp.id] = haldaneEquation(
+                    currentPressures[comp.id],
+                    currentAlveolar,
+                    stepDuration,
+                    comp.halfTime
+                );
+            } else {
+                // Depth change - use Schreiner equation
+                currentPressures[comp.id] = schreinerEquation(
+                    currentPressures[comp.id],
+                    currentAlveolar,
+                    alveolarRate,
+                    stepDuration,
+                    comp.halfTime
+                );
+            }
+        });
+
+        currentTime = nextTime;
+    }
+
+    return results;
 }

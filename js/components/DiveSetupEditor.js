@@ -1624,24 +1624,13 @@ export class DiveSetupEditor extends EventTarget {
         // NDL simulates a direct ascent and applies GF High at the surface.
         // Display whole minutes, but classify against the exact threshold.
         const surfacePressure = this._getSurfacePressure();
-        let limit;
-        try {
-            limit = getNDLForDepth(
-                maxDepth,
-                gas,
-                gfHigh,
-                surfacePressure,
-                this._getPressurePerMeter()
-            );
-        } catch (err) {
-            if (err?.name !== 'InvalidRequest') throw err;
-            this.elements.ndlValue.textContent = '–';
-            this.elements.ndlStatus.textContent = translate('diveEditor.ndl.outOfRange', '⚠ out of range');
-            this.elements.ndlStatus.className = 'dse-ndl-status dse-ndl-warning';
-            this.elements.decoInfo.style.display = 'none';
-            return;
-        }
-        const { ndl, ndlExact } = limit;
+        const { ndl, ndlExact } = getNDLForDepth(
+            maxDepth,
+            gas,
+            gfHigh,
+            surfacePressure,
+            this._getPressurePerMeter()
+        );
         const status = getNDLStatus(ndlExact, bottomTime);
 
         if (status.state === 'unlimited') {
@@ -1745,7 +1734,7 @@ export class DiveSetupEditor extends EventTarget {
                     }
                 );
             } catch (err) {
-                if (err?.name === 'DecoCapExceededError' || err?.name === 'InvalidRequest') {
+                if (err?.name === 'DecoCapExceededError') {
                     alert(err.message);
                     return;
                 }

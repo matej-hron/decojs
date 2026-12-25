@@ -6,7 +6,6 @@
  */
 
 import { COMPARTMENTS } from '../tissueCompartments.js';
-import { compartmentCeiling, instantGF, interpolateGF as interpolate, mValue } from './library/start.js';
 import { PRESSURE_PER_METER, SURFACE_PRESSURE } from './constants.js';
 
 /**
@@ -19,7 +18,7 @@ import { PRESSURE_PER_METER, SURFACE_PRESSURE } from './constants.js';
  * @returns {number} Maximum tolerable tissue inert gas pressure in bar
  */
 export function getMValue(ambientPressure, a, b) {
-    return mValue(ambientPressure, a, b, 1);
+    return a + ambientPressure / b;
 }
 
 /**
@@ -34,7 +33,8 @@ export function getMValue(ambientPressure, a, b) {
  * @returns {number} GF-adjusted maximum tolerable tissue pressure in bar
  */
 export function getAdjustedMValue(ambientPressure, a, b, gf) {
-    return mValue(ambientPressure, a, b, gf);
+    const mValue = getMValue(ambientPressure, a, b);
+    return ambientPressure + gf * (mValue - ambientPressure);
 }
 
 /**
@@ -54,7 +54,15 @@ export function getAdjustedMValue(ambientPressure, a, b, gf) {
  *                   Negative if tissue is undersaturated, >1 if exceeds M-value
  */
 export function calculateInstantGF(tissuePressure, ambientPressure, compartment) {
-    return instantGF(tissuePressure, ambientPressure, compartment.aN2, compartment.bN2);
+    const mValue = getMValue(ambientPressure, compartment.aN2, compartment.bN2);
+    const denominator = mValue - ambientPressure;
+    
+    // Avoid division by zero (though this shouldn't happen with valid coefficients)
+    if (Math.abs(denominator) < 1e-10) {
+        return tissuePressure > ambientPressure ? Infinity : -Infinity;
+    }
+    
+    return (tissuePressure - ambientPressure) / denominator;
 }
 
 /**
@@ -108,7 +116,10 @@ export function calculateMaxGF(tissuePressures, ambientPressure) {
  * @returns {number} Minimum tolerable ambient pressure in bar (may be < SURFACE_PRESSURE)
  */
 export function getCompartmentCeiling(tissuePressure, a, b, gf) {
-    return compartmentCeiling(tissuePressure, a, b, gf);
+    // P_ceiling = b × (P_tissue - GF × a) / (b × (1 - GF) + GF)
+    const numerator = b * (tissuePressure - gf * a);
+    const denominator = b * (1 - gf) + gf;
+    return numerator / denominator;
 }
 
 /**
@@ -167,14 +178,32 @@ export function getDiveCeiling(
  * 
  * This is the pAnchor-based GF interpolation (Baker GF convention).
  * The pAnchor is the first stop depth's ambient pressure, produced by
- * {@link findFirstStop}.
+ * {@link findFirstStopAtGFLow}.
  *
  * @param {number} currentAmbient - Current ambient pressure in bar
- * @param {number} pAnchor - GF ramp anchor pressure in bar (from findFirstStop)
+ * @param {number} pAnchor - GF ramp anchor pressure in bar (from findFirstStopAtGFLow)
  * @param {number} gfLow - GF Low value (0-1)
  * @param {number} gfHigh - GF High value (0-1)
  * @returns {number} Interpolated GF (0-1)
  */
 export function interpolateGF(currentAmbient, pAnchor, gfLow, gfHigh, surfacePressure = SURFACE_PRESSURE) {
-    return interpolate(currentAmbient, pAnchor, gfLow, gfHigh, surfacePressure);
+    // At or deeper than anchor: use GF Low
+    if (currentAmbient >= pAnchor) {
+        return gfLow;
+    }
+    
+    // At or above surface: use GF High
+    if (currentAmbient <= surfacePressure) {
+        return gfHigh;
+    }
+    
+    // Linear interpolation between pAnchor and surface
+    // GF = GF_low + (GF_high - GF_low) × (pAnchor - Pamb) / (pAnchor - 1.0)
+    const range = pAnchor - surfacePressure;
+    if (range <= 0) {
+        return gfHigh; // Edge case: anchor at surface
+    }
+    
+    const fraction = (pAnchor - currentAmbient) / range;
+    return gfLow + fraction * (gfHigh - gfLow);
 }

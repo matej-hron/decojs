@@ -57,6 +57,7 @@ export {
 } from './deco/gradients.js';
 
 export {
+    findFirstStopAtGFLow,
     getFirstStopDepth,
     calculateCeilingTimeSeries,
     calculateCeilingTimeSeriesDetailed,

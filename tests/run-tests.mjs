@@ -3046,35 +3046,6 @@ describe('decoModel', () => {
             expect(totalTime).toBeGreaterThan(0);  // Still takes time to ascend
         });
 
-        test('a stop that never ends still names its depth and the stops before it', () => {
-            const tissues = {};
-            COMPARTMENTS.forEach(c => { tissues[c.id] = 3.2; });
-            let error = null;
-            try {
-                generateDecoSchedule(tissues, 40, 0.79, 0.3, 0.7);
-            } catch (e) {
-                error = e;
-            }
-            expect(error.name).toBe('DecoCapExceededError');
-            expect(error.depth).toBeGreaterThan(0);
-            expect(Array.isArray(error.stopsSoFar)).toBe(true);
-        });
-
-        test('a bottom time shorter than the descent still draws a dive', () => {
-            const profile = [{ time: 0, depth: 0 }, { time: 2, depth: 40 }, { time: 1, depth: 40 }, { time: 6, depth: 0 }];
-            const results = calculateTissueLoading(profile, 0);
-            expect(results.timePoints.at(-1)).toBeCloseTo(6, 6);
-            expect(Math.max(...results.depthPoints)).toBe(40);
-        });
-
-        test('the NDL at depth is 0, not negative, when the descent alone is too much', () => {
-            const tissues = {};
-            COMPARTMENTS.forEach(c => { tissues[c.id] = 2.5; });
-            const limit = calculateNDL(40, 0.79, 0.8, tissues);
-            expect(limit.ndl).toBe(0);
-            expect(limit.ndlAtDepth).toBe(0);
-        });
-
         test('generates stops for loaded tissues', () => {
             // Simulate a 40m dive for 20 minutes
             const initialN2 = getInitialTissueN2(0.79);

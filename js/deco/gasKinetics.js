@@ -5,9 +5,8 @@
  * public surface so existing importers are unaffected.
  */
 
-import { COMPARTMENTS } from '../tissueCompartments.js';
-import { alveolarN2, haldane, schreiner } from './library/start.js';
-import { N2_FRACTION, PRESSURE_PER_METER, SURFACE_PRESSURE } from './constants.js';
+import { COMPARTMENTS, getRateConstant } from '../tissueCompartments.js';
+import { N2_FRACTION, PRESSURE_PER_METER, SURFACE_PRESSURE, WATER_VAPOR_PRESSURE } from './constants.js';
 import { getAmbientPressure } from './environment.js';
 
 /**
@@ -19,7 +18,7 @@ import { getAmbientPressure } from './environment.js';
  * @returns {number} Alveolar N2 pressure in bar
  */
 export function getAlveolarN2Pressure(ambientPressure, n2Fraction = N2_FRACTION) {
-    return alveolarN2(ambientPressure, n2Fraction);
+    return (ambientPressure - WATER_VAPOR_PRESSURE) * n2Fraction;
 }
 
 /**
@@ -43,7 +42,8 @@ export function getInitialTissueN2(n2Fraction = N2_FRACTION, surfacePressure = S
  * @returns {number} Final tissue N2 pressure in bar
  */
 export function haldaneEquation(initialPressure, alveolarPressure, time, halfTime) {
-    return haldane(initialPressure, alveolarPressure, time, halfTime);
+    const k = getRateConstant(halfTime);
+    return alveolarPressure + (initialPressure - alveolarPressure) * Math.exp(-k * time);
 }
 
 /**
@@ -59,7 +59,10 @@ export function haldaneEquation(initialPressure, alveolarPressure, time, halfTim
  * @returns {number} Final tissue N2 pressure in bar
  */
 export function schreinerEquation(initialPressure, initialAlveolarPressure, rate, time, halfTime) {
-    return schreiner(initialPressure, initialAlveolarPressure, rate, time, halfTime);
+    const k = getRateConstant(halfTime);
+    const term1 = initialAlveolarPressure + rate * (time - 1/k);
+    const term2 = (initialAlveolarPressure - initialPressure - rate/k) * Math.exp(-k * time);
+    return term1 - term2;
 }
 
 /**
@@ -80,11 +83,11 @@ export function simulateDepthTime(
     const ambientPressure = getAmbientPressure(
         depth, surfacePressure, pressurePerMeter
     );
-    const alveolar = getAlveolarN2Pressure(ambientPressure, n2Fraction);
+    const alveolarN2 = getAlveolarN2Pressure(ambientPressure, n2Fraction);
     
     const newPressures = {};
     COMPARTMENTS.forEach(comp => {
-        newPressures[comp.id] = haldaneEquation(tissuePressures[comp.id], alveolar, time, comp.halfTime);
+        newPressures[comp.id] = haldaneEquation(tissuePressures[comp.id], alveolarN2, time, comp.halfTime);
     });
     
     return newPressures;
