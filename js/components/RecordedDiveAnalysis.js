@@ -297,6 +297,7 @@ export class RecordedDiveAnalysis {
         this.linkSent = false;
         this._userKnown = false;
         this._selectToken = 0;
+        this._chartsToken = 0;
         this.dives = [];
         this.errors = [];
         this.isDemo = false;
@@ -873,16 +874,23 @@ export class RecordedDiveAnalysis {
             : '';
     }
 
+    /** The chart classes, loaded with the first dive shown. */
+    async _loadChartClasses() {
+        const [{ DiveProfileChart }, { MValueChart }, { GFChart }] = await Promise.all([
+            import('../charts/DiveProfileChart.js'),
+            import('../charts/MValueChart.js'),
+            import('../charts/GFChart.js'),
+        ]);
+        return { DiveProfileChart, MValueChart, GFChart };
+    }
+
     async _renderCharts(setup, deviceCeiling, dive, start) {
         if (this.destroyed) return;
+        const token = ++this._chartsToken;
         if (!this.charts) {
-            const [{ DiveProfileChart }, { MValueChart }, { GFChart }] = await Promise.all([
-                import('../charts/DiveProfileChart.js'),
-                import('../charts/MValueChart.js'),
-                import('../charts/GFChart.js'),
-            ]);
-            if (this.destroyed) return;
-            if (this.charts) return this._renderCharts(setup, deviceCeiling, dive, start);
+            const { DiveProfileChart, MValueChart, GFChart } = await this._loadChartClasses();
+            // Loads can finish in any order: only the newest request may draw, or an earlier dive would replace it.
+            if (this.destroyed || token !== this._chartsToken) return;
             this.charts = {
                 profile: new DiveProfileChart(this.el.profile, {
                     diveSetup: setup,
