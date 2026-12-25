@@ -11,7 +11,7 @@ import { toDiveSetup, prepareRecordedSetup, THIN_TOLERANCE_M } from '../js/impor
 import { thinProfile } from '../js/import/thinProfile.js';
 import { analyzeRecordedDive, summarizeRecordedDive, CEILING_VIOLATION_TOLERANCE_M, DECO_CEILING_THRESHOLD_M } from '../js/import/recordedDiveSummary.js';
 import { DiveProfileChart } from '../js/charts/DiveProfileChart.js';
-import { isDlfFileName, loadDiveFiles, fetchDemoFiles, clampGfPair, deviceGf, canAnalyze, CHART_VIEWS, chartViewOptions, describeStart, carriedOverOptions } from '../js/components/RecordedDiveAnalysis.js';
+import { RecordedDiveAnalysis, isDlfFileName, loadDiveFiles, fetchDemoFiles, clampGfPair, deviceGf, canAnalyze, CHART_VIEWS, chartViewOptions, describeStart, carriedOverOptions } from '../js/components/RecordedDiveAnalysis.js';
 import { getPressurePerMeter } from '../js/deco/environment.js';
 import { DEFAULT_DIVE_PROFILE_OPTIONS, mergeOptions, normalizeDiveSetup } from '../js/charts/chartTypes.js';
 import { matchEntryGases, recordedGasSetup, ASSUMED_SAC_LPM } from '../js/import/recordedGas.js';
@@ -534,5 +534,33 @@ describe('carried-over tissues in the Tissues view', () => {
         c.visibleCompartments.add(1); // e.g. a keyboard expand that did not mark the pick
         c._setOptions({ carriedOver: { ...opt } });
         assert.deepEqual([...c.visibleCompartments].sort((a, b) => a - b), [1, 10, 11, 12]);
+    });
+});
+
+describe('charts of a dive picked while the chart code loads', () => {
+    /** Ask for dive A, then B, before the chart classes have loaded; finish the loads in `order`. */
+    async function shownDive(order) {
+        const loads = [];
+        class Chart {
+            constructor(el, { diveSetup, options }) { this.dive = diveSetup; this.options = options; this.currentTimeIndex = 0; }
+            update(diveSetup) { this.dive = diveSetup; }
+            setTimeIndex() {}
+        }
+        const page = Object.assign(Object.create(RecordedDiveAnalysis.prototype), {
+            destroyed: false, charts: null, _chartsToken: 0, el: {},
+            _profileOptions: () => ({}),
+            _loadChartClasses: () => new Promise(resolve => loads.push(() => resolve({ DiveProfileChart: Chart, MValueChart: Chart, GFChart: Chart }))),
+        });
+        const renders = ['A', 'B'].map(dive => page._renderCharts(dive, null, dive, null));
+        for (const i of order) {
+            loads[i]();
+            await renders[i];
+        }
+        return Object.values(page.charts).map(chart => chart.dive);
+    }
+
+    test('the last dive picked is shown, whichever load finishes first', async () => {
+        assert.deepEqual(await shownDive([0, 1]), ['B', 'B', 'B']);
+        assert.deepEqual(await shownDive([1, 0]), ['B', 'B', 'B']);
     });
 });
