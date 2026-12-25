@@ -277,9 +277,11 @@ function createScheduleContext(
         },
         advanceRuntime(duration) {
             if (scheduleRuntime !== null) {
-                scheduleRuntime = Math.round(
-                    (scheduleRuntime + duration) * 10
-                ) / 10;
+                scheduleRuntime += duration;
+                // Continuous levels are 0.01 min apart: rounding would drop every ascent
+                if (!continuousDeco) {
+                    scheduleRuntime = Math.round(scheduleRuntime * 10) / 10;
+                }
             }
         },
         addAscentTime(duration) {

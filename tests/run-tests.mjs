@@ -4219,6 +4219,18 @@ describe('Decompression schedule modes', () => {
         expect(Number.isFinite(levelEvent.runtime)).toBe(true);
     });
 
+    test('audit run times agree with the profile in every mode', () => {
+        for (const decoMode of Object.values(DECO_MODES)) {
+            const profile = generateDecoProfile(
+                40, 25, air, 30, 80, { enabled: false }, { decoMode, audit: true }
+            );
+            const lastLevel = profile.decisionAudit.events.at(-1);
+            const leavesLastStop = profile.waypoints.at(-2);
+            expect(lastLevel.type).toBe('level-decision');
+            expect(Math.abs(lastLevel.runtime - leavesLastStop.time) < 0.05).toBe(true);
+        }
+    });
+
     test('returns the audit from the same profile-generation branch', () => {
         const baseline = generateDecoProfile(33, 13, air, 30, 80);
         const audited = generateDecoProfile(
