@@ -47,9 +47,11 @@ function withVariant(variant, run) {
     }
 }
 
-function plan({ depth, bottomTime, gases, gfLow, gfHigh, safetyStop = false, mode, gasSwitchTime, startTissues, environment }) {
+function plan({ depth, bottomTime, gases, gfLow, gfHigh, safetyStop = false, mode, gasSwitchTime, startTissues, environment, wholeMinutes }, audit = false) {
     const options = { ...environmentOf(environment), decoMode: mode ?? 'standard' };
     if (gasSwitchTime !== undefined) options.gasSwitchTime = gasSwitchTime;
+    if (wholeMinutes) options.alignRuntimeDepartures = true;
+    if (audit) options.audit = true;
     if (startTissues) options.initialTissuePressures = toMap(startTissues);
     const stop = { enabled: safetyStop, depth: 5, time: 3 };
     try {
@@ -125,6 +127,10 @@ export const OPERATIONS = {
         return { ndl: limit(result.ndl), controllingCompartment: result.controllingCompartment };
     }),
     plan: args => withVariant(args.variant, () => describePlan(plan(args))),
+    audit: args => withVariant(args.variant, () => {
+        const result = plan(args, true);
+        return result.error ? result : { ...describePlan(result), decisionAudit: result.decisionAudit };
+    }),
     simulate: args => withVariant(args.variant, () => {
         const result = plan(args);
         const { surfacePressure, pressurePerMeter } = environmentOf(args.environment);
