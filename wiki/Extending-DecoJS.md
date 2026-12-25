@@ -21,7 +21,7 @@ export const BOTTOM_GASES = [
 ];
 ```
 
-MOD is derived automatically by `calculateMOD()` (`diveSetup.js:972`) whenever the gas is used. Exact integer-metre boundaries are preserved within floating-point tolerance; other values round down conservatively. The `he` fraction is tracked in the gas record but the decompression algorithm lumps it into the inert-gas calculation via the gas's effective N₂-equivalent; separate helium kinetics are not implemented (see [Validation-and-Testing](Validation-and-Testing.md#test-gaps)).
+MOD is derived automatically by `calculateMOD()` whenever the gas is used. Exact integer-metre boundaries are preserved within floating-point tolerance; other values round down conservatively. The `he` fraction is tracked in the gas record, but only nitrogen loads the tissues; helium kinetics are not implemented (see [Validation-and-Testing](Validation-and-Testing.md#test-gaps)).
 
 The `DiveSetupEditor` picks new gases up automatically — no UI change is needed.
 
@@ -124,24 +124,21 @@ Translation keys use dot-notation (e.g. `chart.profile.datasetDepth`) and the `t
 
 ## Changing the deco loop discretisation
 
-`generateDecoSchedule()` in `js/decoModel.js` (line 899) accepts two discretisation options:
-
-- `stopIncrement` — vertical stop grid in metres. Default `3` (standard Bühlmann / decotengu convention).
-- `timeIncrement` — stop-time quantum in minutes. Default `1`.
-
-For continuous-mode rendering (used on the theory pages to draw a smooth GF ramp animation rather than stepped stops):
+The stop levels and the time steps belong to `StopStyle` in the Rust library (`src/algorithm.rs`), chosen with
+`decoMode` on the site:
 
 ```javascript
-// continuous deco
-generateDecoSchedule(tissues, depth, n2, gfLow, gfHigh, gases, {
-    stopIncrement: 0.1,   // metres — finer than the gradient-factor ramp slope
-    timeIncrement: 0.1,   // minutes (6 s)
-});
+generateDecoSchedule(tissues, depth, n2, gfLow, gfHigh, gases, { decoMode: 'continuous' }); // 0.1 m, 0.1 min
 ```
 
-Continuous mode enforces `MIN_STOP_TIME = 2 min` per recorded stop (`deco/schedule.js:172`) so the output is not drowned in micro-stops. The deco-time cap `DECO_STOP_MAX_MINUTES = 300` still applies.
+`gasSwitchTime` (default 0, minutes held at the switch depth) can be set on the same call. The other choices, such
+as the ascent speed (10 m/min), the oxygen pressure for switching gas (1.6 bar) or the longest stop (300 min), are
+fields of `Policy::DECOTHEORY`. To change one, or to add a stop style:
 
-Also tunable on the same call: `ascentRate` (default 10 m/min), `gasSwitchTime` (default 0 — minutes held at switch depth), `maxPpO2` (default 1.6 — deco-gas MOD ceiling).
+1. Change it in [deco](https://github.com/matej-hron/deco) and run its tests.
+2. Build the library with `./wasm/build.sh` there.
+3. Here run `node scripts/update-library.mjs <path to the deco checkout>`, bump the version and run `npm test`.
+4. If results change on purpose, record the golden answers again (`tests/golden/README.md`).
 
 When extending profile generation, keep configured deco gases on the
 `generateDecoSchedule` path even for NDL dives. The generated `gasId` waypoints

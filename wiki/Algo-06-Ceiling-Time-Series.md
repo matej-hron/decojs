@@ -1,146 +1,143 @@
 # Algo-06 — Ceiling Time Series
 
-> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+> The code on this page is from [deco](https://github.com/matej-hron/deco), the Rust library that calculates everything on decotheory.eu since v0.6.350. The repository is private, so the parts that matter are quoted here. Depths, times and pressures are the types `Metres`, `Minutes` and `Bar`: thin wrappers around a number (`.0` takes it out) that stop the compiler from accepting one in place of another.
 
 A per-timepoint ceiling overlay for chart rendering. This is separate from deco scheduling — the scheduler computes stops, this computes what the ceiling *looks like* moment-by-moment so the chart can draw it as a red line approaching zero as deco proceeds.
 
-## Entry points
+## Entry point
 
-```javascript
-// js/deco/ceiling.js:250 (signature)
-export function calculateCeilingTimeSeries(
-    results, gfLow, gfHigh = gfLow, providedPAnchor = null
-)
-```
-
-Thin wrapper returning only the overall `ceilingDepths` array. Most callers want the detailed version:
-
-```javascript
-// js/deco/ceiling.js:281 (signature)
-export function calculateCeilingTimeSeriesDetailed(results, gfLow, gfHigh = gfLow, providedPAnchor = null)
-```
-
-Both functions read `results.surfacePressure`, produced by
-`calculateTissueLoading`, so a zero-metre ceiling means the selected altitude
-surface rather than sea level.
-
-Returns:
-
-```javascript
-{
-  ceilingDepths: [...],        // overall ceiling depth (m) at each time point
-  compartmentCeilings: {        // per-compartment ceilings for the M-value chart
-    1: [0, 0, ..., 1.2, 2.1, ...],
-    2: [...], ..., 16: [...]
-  },
-  gfValues: [...],             // GF in effect at each time point (for debugging)
-  pAnchor: 2.40                // the anchor pressure actually used
+```rust
+// src/simulation.rs
+/// The ceiling at every moment, with the gradient factor allowed there.
+pub fn ceilings(moments: &[Moment], anchor: Metres, settings: &Settings) -> Vec<Metres> {
+    moments
+        .iter()
+        .zip(gradient_factors(moments, anchor, settings))
+        .map(|(moment, gf)| {
+            let ceiling = moment.tissues.ceiling(settings.variant, gf, &settings.environment);
+            ceiling.depth
+        })
+        .collect()
 }
 ```
 
-`results` is the object returned by `calculateTissueLoading` (see [Algo-01-Ascent-Simulation](Algo-01-Ascent-Simulation.md)).
+`moments` come from [Algo-01-Ascent-Simulation](Algo-01-Ascent-Simulation.md). 0 m is always the surface of the dive
+site, also at altitude.
+
+On the site the loop over the moments is still JavaScript: `calculateCeilingTimeSeriesDetailed()`
+(`js/deco/ceiling.js`) asks the library for the formulas at every point, because the M-value chart also needs the
+ceiling of every compartment. It returns `ceilingDepths`, `compartmentCeilings`, `gfValues` and the `pAnchor` it
+used. The answers are the same as from the functions shown here; tests compare them.
 
 ## Algorithm
 
-### 1. Detect the start of ascent
+### 1. Find the anchor once
 
-```javascript
-// js/deco/ceiling.js:295-316
-let maxDepthSeen = results.depthPoints[0];
-…
-for (let i = 0; i < results.timePoints.length; i++) {
-    if (results.depthPoints[i] > maxDepthSeen) maxDepthSeen = results.depthPoints[i];
-}
-let ascentStartIndex = 0;
-const depthTolerance = 0.1;
-for (let i = 0; i < results.timePoints.length; i++) {
-    if (Math.abs(results.depthPoints[i] - maxDepthSeen) < depthTolerance) {
-        ascentStartIndex = i;
-    }
-}
-```
+```rust
+// src/simulation.rs
+/// Where the gradient factor of a finished dive starts to grow, 0 m if it needed no decompression.
+///
+/// The schedule is worked out again from the end of the bottom phase. If the diver's stops don't follow it,
+/// the last level they held counts instead. `gases` starts with the bottom gas.
+pub fn anchor_of(
+    moments: &[Moment],
+    waypoints: &[Waypoint],
+    gases: &[Gas],
+    settings: &Settings,
+) -> Result<Metres, StopTooLong> {
+    /// Metres. This close to the deepest point still counts as the bottom.
+    const BOTTOM: f64 = 0.5;
+    const SAME: f64 = 1e-9;
 
-"Start of ascent" = the **last** time index still at max depth. The 0.1 m tolerance absorbs floating-point drift in the waypoint interpolation.
+    let deepest = moments
+        .iter()
+        .map(|moment| moment.depth.0)
+        .fold(f64::NEG_INFINITY, f64::max);
+    let Some(leaving) = moments.iter().rfind(|moment| (moment.depth.0 - deepest).abs() < BOTTOM) else {
+        return Ok(Metres(0.0));
+    };
+    let schedule_from = |depth: Metres, moment: &Moment| {
+        let deco_gases = gases.get(1..).unwrap_or_default();
+        schedule(&moment.tissues, depth, moment.time, moment.gas, deco_gases, settings)
+    };
+    let planned = schedule_from(Metres(deepest), leaving)?;
 
-### 2. Compute `pAnchor` once
-
-```javascript
-// js/deco/ceiling.js:319-338 (calculateCeilingTimeSeriesDetailed)
-if (pAnchor === null) {
-    const tissuesAtAscentStart = {};
-    for (const compId of Object.keys(results.compartments)) {
-        tissuesAtAscentStart[compId] = results.compartments[compId].pressures[ascentStartIndex];
-    }
-    const n2Fraction = results.n2Fractions ? results.n2Fractions[ascentStartIndex] : N2_FRACTION;
-    const directAscent = evaluateDirectAscent(
-        tissuesAtAscentStart, maxDepthSeen, n2Fraction, gfHigh, surfacePressure
-    );
-    pAnchor = directAscent.ceilingDepth === 0
-        ? surfacePressure
-        : findFirstStopAtGFLow(
-            tissuesAtAscentStart, maxDepthSeen, n2Fraction, gfLow
-        ).pAnchor;
-}
-```
-
-If the caller passes `providedPAnchor`, it is used verbatim. Otherwise the
-function first performs the scheduler's direct-ascent check at $GF_{high}$.
-Only a failed direct ascent invokes the GF Low first-stop search.
-
-**Why `pAnchor` must come from outside when possible**: it is a property of the *ascent* — of the tissue state right before the diver starts heading up. It is not recomputed per timepoint because that would produce a different value at every sample and cause the displayed ceiling to disagree with the scheduler's ceiling. Passing it in from `generateDecoSchedule` (or having both call sites use `findFirstStopAtGFLow`) guarantees chart-and-scheduler consistency.
-
-### 3. Per-timepoint GF and ceiling
-
-```javascript
-// js/deco/ceiling.js:340-387
-for (let i = 0; i < results.timePoints.length; i++) {
-    const currentDepth = results.depthPoints[i];
-    const currentAmbient = results.ambientPressures[i];
-
-    const tissuePressures = {};
-    for (const compId of Object.keys(results.compartments)) {
-        tissuePressures[compId] = results.compartments[compId].pressures[i];
-    }
-
-    const isAscending = currentDepth < previousDepth;
-    if (isAscending && !ascentStarted && currentDepth < maxDepthSeen) {
-        ascentStarted = true;
-    }
-
-    let gf;
-    if (pAnchor <= surfacePressure) {
-        gf = gfHigh;
-    } else if (!ascentStarted || currentAmbient >= pAnchor) {
-        gf = gfLow;
-    } else {
-        gf = interpolateGF(currentAmbient, pAnchor, gfLow, gfHigh);
-    }
-    gfValues.push(gf);
-
-    let maxCeilingDepth = 0;
-    for (const comp of COMPARTMENTS) {
-        const tissueP = tissuePressures[comp.id];
-        const ceilingPressure = getCompartmentCeiling(tissueP, comp.aN2, comp.bN2, gf);
-        const ceilingDepth = Math.max(
-            0,
-            (ceilingPressure - surfacePressure) / pressurePerMeter
-        );
-        compartmentCeilings[comp.id].push(ceilingDepth);
-        if (ceilingDepth > maxCeilingDepth) maxCeilingDepth = ceilingDepth;
-    }
-
-    ceilingDepths.push(maxCeilingDepth);
-    previousDepth = currentDepth;
+    let holds: Vec<(Metres, Minutes)> = waypoints
+        .windows(2)
+        .filter(|pair| {
+            let (arrival, departure) = (pair[0], pair[1]);
+            arrival.time.0 >= leaving.time.0 - SAME
+                && arrival.depth.0 > 0.0
+                && (arrival.depth.0 - departure.depth.0).abs() <= SAME
+                && departure.time > arrival.time
+        })
+        .map(|pair| (pair[0].depth, pair[1].time))
+        .collect();
+    let mut held: Vec<Metres> = holds.iter().map(|(depth, _)| *depth).collect();
+    held.dedup();
+    let mut stops: Vec<Metres> = planned.stops.iter().map(|stop| stop.depth).collect();
+    stops.dedup();
+    let Some((depth, left)) = holds.last().filter(|_| held != stops) else {
+        return Ok(planned.anchor);
+    };
+    let distance = |moment: &&Moment| (moment.time.0 - left.0).abs();
+    let nearest = moments.iter().min_by(|a, b| distance(a).total_cmp(&distance(b)));
+    Ok(schedule_from(*depth, nearest.unwrap_or(leaving))?.anchor)
 }
 ```
 
-Per iteration:
+The anchor belongs to the ascent, to the tissues right before the diver starts up. If every moment looked for its
+own, the drawn ceiling would disagree with the schedule. So the schedule is worked out once more from the **last**
+moment near the deepest point, and its anchor counts for the whole dive.
 
-- Decide which GF to use. A profile without an anchor uses $GF_{high}$
-  throughout. With a real anchor, use $GF_{low}$ before ascent and at or below
-  the anchor; above it, interpolate toward $GF_{high}$.
-- For each of the 16 compartments, call `getCompartmentCeiling` with the active GF. Convert to depth.
-- Overall ceiling is the max (deepest) across all compartments.
+A diver who held other stops than the calculated ones, for example in a profile drawn by hand, gets the anchor
+from the last level they held.
+
+### 2. The gradient factor at every moment
+
+```rust
+// src/simulation.rs
+/// The gradient factor allowed at every moment: low until the ascent, then growing from the anchor up.
+pub fn gradient_factors(moments: &[Moment], anchor: Metres, settings: &Settings) -> Vec<f64> {
+    let Settings {
+        environment,
+        gf_low,
+        gf_high,
+        ..
+    } = *settings;
+    let mut ascending = false;
+    let mut previous: Option<Metres> = None;
+    moments
+        .iter()
+        .map(|moment| {
+            ascending |= previous.is_some_and(|previous| moment.depth < previous);
+            previous = Some(moment.depth);
+            if anchor.0 == 0.0 {
+                gf_high
+            } else if !ascending {
+                gf_low
+            } else {
+                let ambient = environment.ambient(moment.depth);
+                gradient_factor_at(
+                    ambient,
+                    environment.ambient(anchor),
+                    gf_low,
+                    gf_high,
+                    environment.surface,
+                )
+            }
+        })
+        .collect()
+}
+```
+
+- A dive without an anchor uses $GF_{high}$ from start to end.
+- Otherwise $GF_{low}$ counts until the ascent begins, and at the anchor and below it. Above the anchor the factor grows towards $GF_{high}$.
+
+### 3. The ceiling
+
+`Tissues::ceiling` takes the deepest ceiling of the 16 compartments at that gradient factor, see
+[Model-04-M-Values](Model-04-M-Values.md#ceiling--the-shallowest-safe-ambient-pressure).
 
 ## Three different ceilings, and why they disagree
 
@@ -150,24 +147,21 @@ something called "the ceiling", and they deliberately do **not** agree.
 
 | # | Where | GF evaluated at | Answers |
 |---|---|---|---|
-| 1 | This function (profile + tissue-loading chart) | the **diver's own** ambient pressure | "how shallow could I be *right now*?" |
-| 2 | `completeStopLevels` (`js/deco/schedule.js:572-591`) | the **next stop's** ambient pressure | "may I leave this stop for the next one?" |
+| 1 | `ceilings` (profile + tissue-loading chart) | the **diver's own** ambient pressure | "how shallow could I be *right now*?" |
+| 2 | The stop loop (`stop_and_rise`) | the **next stop's** ambient pressure | "may I leave this stop for the next one?" |
 | 3 | The M-value / GF corridor in the P–P plane | every pressure along the ramp at once | "where does my tissue point cross the corridor line?" |
 
 ### 1 vs 2 — the same convention, one step apart
 
 Both take a GF *from a depth* and then ask for the plain ceiling at that GF:
 
-```javascript
-// scheduler, js/deco/schedule.js:576
-const gfThere = interpolateGF(
-    getAmbientPressure(nextStopDepth, context.surfacePressure, context.pressurePerMeter),
-    context.pAnchor, context.gfLow, context.gfHigh, context.surfacePressure
-);
-const { ceilingDepth } = getDiveCeiling(
-    tissues, gfThere, context.surfacePressure, context.pressurePerMeter
-);
-if (ceilingDepth <= nextStopDepth) { /* ascend */ }
+```rust
+// src/algorithm/schedule.rs
+let next = Metres(to_tenths(self.depth.0 - style.spacing()).max(0.0));
+let gf = self.gradient_factor(next);
+// …
+let ceiling = self.ceiling(gf);
+if ceiling.depth <= next { /* go up */ }
 ```
 
 The only difference is *which* depth. The chart uses where the diver is; the
@@ -200,7 +194,7 @@ line — i.e. applying the ramp at *every* pressure, including pressures the div
 never ascended to.
 
 This function does not do that. Until ascent begins it holds $GF_{low}$ flat
-(`!ascentStarted` in the GF selection above). On the reference dive
+(`!ascending` above). On the reference dive
 31 m / 29 min, air, GF 30/80 at the end of the bottom phase:
 
 | | ceiling at t = 29 min |
@@ -236,9 +230,8 @@ on/off-gassing that will occur during a future ascent.
 
 ## Consistency with the scheduler
 
-`generateDecoSchedule` returns `pAnchor`. `DiveProfileChart` obtains the same
-scheduler decision through `calculateChartGFAnchor` and passes it as
-`providedPAnchor`, so the profile overlay, M-value chart, GF chart, and audit
+`DiveProfileChart` gets the anchor from the schedule through
+`calculateChartGFAnchor` and passes it on as `providedPAnchor`, so the profile overlay, M-value chart, GF chart, and audit
 all agree about **whether a ramp exists and where it is anchored**.
 
 They do not all produce the same ceiling *value* — see
@@ -248,7 +241,7 @@ above. Shared anchor, different readings off it.
 
 ## Cross-references
 
-- [Algo-01-Ascent-Simulation](Algo-01-Ascent-Simulation.md) — produces the `results` object consumed here.
-- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md) — `findFirstStopAtGFLow`, the canonical anchor computation.
-- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md) — `generateDecoSchedule` returns the `pAnchor` to pass in as `providedPAnchor`.
-- [Model-05-Gradient-Factors](Model-05-Gradient-Factors.md) — `interpolateGF` and the ramp geometry.
+- [Algo-01-Ascent-Simulation](Algo-01-Ascent-Simulation.md) — where the moments come from.
+- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md) — how the anchor is found.
+- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md) — the schedule the anchor belongs to.
+- [Model-05-Gradient-Factors](Model-05-Gradient-Factors.md) — the ramp between both gradient factors.

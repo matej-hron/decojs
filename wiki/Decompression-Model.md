@@ -1,10 +1,10 @@
 # Decompression Model
 
-> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+> The code on this page is from [deco](https://github.com/matej-hron/deco), the Rust library that calculates everything on decotheory.eu since v0.6.350. The repository is private, so the parts that matter are quoted here. Depths, times and pressures are the types `Metres`, `Minutes` and `Bar`: thin wrappers around a number (`.0` takes it out) that stop the compiler from accepting one in place of another.
 
 The mathematical machinery DecoJS uses to track inert gas loading across 16 theoretical tissue compartments and compute ascent limits from them. These pages are the developer-facing counterpart to `pressure.html`, `tissue-loading.html`, `m-values.html`, and `gradient-factors.html` — they assume the reader already knows what inert-gas loading is and want to see the algorithm as it is coded.
 
-For algorithm-level orchestration (how these equations drive a simulated ascent, deco-stop search, NDL computation), see [Algorithms](Algorithms.md). For the JavaScript module/function index, see [Architecture](Architecture.md).
+For algorithm-level orchestration (how these equations drive a simulated ascent, deco-stop search, NDL computation), see [Algorithms](Algorithms.md). For the module and function index of the site, see [Architecture](Architecture.md).
 
 ## Notation
 
@@ -24,35 +24,55 @@ Used consistently across all Model pages.
 | $M$ | M-value, maximum tolerable $P_t$ at a given $P_{amb}$ | bar |
 | $GF$ | Gradient factor, fraction of supersaturation budget used | 0–1 internally |
 
-**GF storage convention**: DecoJS UI code (`js/diveSetup.js`) stores GF as percent (`DEFAULT_GF_LOW = 100`, `DEFAULT_GF_HIGH = 100`); algorithmic code in `js/decoModel.js` uses fractions (`DEFAULT_GF_LOW = 1.0`, `DEFAULT_GF_HIGH = 1.0`). Conversion happens at the boundary.
+**GF storage convention**: the site and the requests to the library use percent; the formulas use fractions. Conversion happens at the boundary.
 
 All depths are in meters, all times in minutes.
 
 ## Unit constants
 
-Defined at the top of `js/decoModel.js`:
+The library defines:
 
-```javascript
-// js/deco/constants.js:12-24
-export const SURFACE_PRESSURE = 1.01325;       // 1 atm exactly, in bar
-export const WATER_VAPOR_PRESSURE = 0.0627;    // alveolar H2O correction at 37°C, in bar
-export const N2_FRACTION = 0.7902;             // N2 + Ar lumped, per ZH-L convention
-export const PRESSURE_PER_METER = 0.1;         // EN 13319 convention, bar/m
+```rust
+// src/physics.rs
+/// Pressure at sea level in the standard atmosphere.
+pub const SEA_LEVEL: Bar = Bar(1.01325);
+/// Water vapour pressure in the lungs.
+pub const WATER_VAPOUR: Bar = Bar(0.0627);
+/// Nitrogen fraction of air.
+pub const AIR_N2: f64 = 0.7902;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Water {
+    /// The round figure dive computers and tables use: 1 bar per 10 m.
+    Standard,
+    Fresh,
+    Sea,
+    /// Kilograms per cubic metre, as dive computers store it.
+    Density(f64),
+}
+
+/// How much the pressure grows with each metre, in bar.
+pub fn bar_per_metre(self) -> f64 {
+    let density = match self {
+        Water::Standard => return 0.1,
+        Water::Fresh => 1000.0,
+        Water::Sea => 1025.0,
+        Water::Density(density) => density,
+    };
+    density * STANDARD_GRAVITY / 100_000.0
+}
 ```
 
-`N2_FRACTION = 0.7902` (not 0.79) is the standard Bühlmann convention — argon (~0.93%) is lumped into the nitrogen compartment because it has similar kinetics.
-`PRESSURE_PER_METER = 0.1` is the default EN 13319 indicated-depth
-convention. `getPressurePerMeter(environment)` also supports freshwater
-(1000&nbsp;kg/m³, 0.0980665&nbsp;bar/m) and seawater (1025&nbsp;kg/m³,
-0.1005181625&nbsp;bar/m). Profiles without `environment.waterType` remain on
-the EN default for backward compatibility.
+`AIR_N2 = 0.7902` (not 0.79) is the standard Bühlmann convention — argon (~0.93%) is lumped into the nitrogen compartment because it has similar kinetics.
+`Water::Standard`, 0.1&nbsp;bar per metre, is the EN 13319 convention and the default. Fresh water comes to
+0.0980665&nbsp;bar/m, sea water to 0.1005181625&nbsp;bar/m. A dive setup without `environment.waterType` uses the
+default. The site needs a few of these constants without loading the library, so `js/deco/constants.js` and
+`environment.js` hold them too.
 
-`SURFACE_PRESSURE` remains the backward-compatible sea-level default. Altitude-aware
-calculations call `getPressureAtAltitude(altitude)` and pass the resulting absolute
-surface pressure through ambient-pressure conversion, initial tissue saturation, NDL,
-ceilings, the GF ramp, gas consumption, and the decompression scheduler. The standard
-atmosphere is used to convert altitude to pressure; the sandbox currently assumes the
-diver is fully acclimatized to the selected altitude.
+Sea level is the default. For a dive at altitude the pressure at the surface goes into the `Environment`, and from
+there into ambient pressure, initial tissue saturation, NDL, ceilings, the GF ramp, gas consumption and the
+schedule. The standard atmosphere is used to convert altitude to pressure; the sandbox currently assumes the diver
+is fully acclimatized to the selected altitude.
 
 ### Atmospheric pressure at altitude
 
@@ -67,7 +87,7 @@ and a fixed scale height $H$ (approximately 8.4&nbsp;km). It is useful for
 explaining why pressure decreases approximately exponentially with altitude, but
 it is not the exact equation used by DecoJS.
 
-`getPressureAtAltitude(h)` uses the standard-atmosphere troposphere model, which
+`pressure_at_altitude` uses the standard-atmosphere troposphere model, which
 accounts for the standard temperature lapse rate:
 
 $$

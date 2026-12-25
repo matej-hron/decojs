@@ -1,111 +1,159 @@
 # Algo-01 — Ascent Simulation
 
-> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+> The code on this page is from [deco](https://github.com/matej-hron/deco), the Rust library that calculates everything on decotheory.eu since v0.6.350. The repository is private, so the parts that matter are quoted here. Depths, times and pressures are the types `Metres`, `Minutes` and `Bar`: thin wrappers around a number (`.0` takes it out) that stop the compiler from accepting one in place of another.
 
 Replay a full dive waypoint array over all 16 ZH-L16 compartments and produce a time series of tissue pressures. This drives both chart rendering (the tissue-loading plot) and downstream ceiling computation.
 
 ## Entry point
 
-```javascript
-// js/deco/schedule.js:223 (signature)
-export function calculateTissueLoading(profile, surfaceInterval = 60, options = {})
-```
+```rust
+// src/simulation.rs
+/// A bend in the line of depth over time.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Waypoint {
+    pub time: Minutes,
+    pub depth: Metres,
+    /// The gas breathed from here on. `None` means no change.
+    pub gas: Option<Gas>,
+}
 
-`options.surfacePressure` selects the local surface pressure. If omitted, the
-entire calculation is identical to the historical sea-level path.
-`options.pressurePerMeter` selects the EN 13319, freshwater, or seawater
-depth-to-pressure conversion and is returned as `results.pressurePerMeter` so
-ceilings, charts, and gas consumption reuse the same factor.
+/// The diver at one point in time.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Moment {
+    pub time: Minutes,
+    pub depth: Metres,
+    pub gas: Gas,
+    pub tissues: Tissues,
+}
 
-Returns:
+/// The dive every 10 seconds and at every waypoint, then the same for `surface_interval` on air.
+///
+/// Waypoints must be in time order.
+pub fn simulate(
+    waypoints: &[Waypoint],
+    first_gas: Gas,
+    surface_interval: Minutes,
+    start: &Tissues,
+    settings: &Settings,
+) -> Vec<Moment> {
+    let Some(last) = waypoints.last() else {
+        return Vec::new();
+    };
+    let line = Line { waypoints, first_gas };
+    let end = last.time.0 + surface_interval.0;
+    let mut moments = Vec::new();
+    let mut tissues = *start;
+    let mut time = 0.0;
+    while time <= end {
+        let now = Moment {
+            time: Minutes(time),
+            depth: line.depth_at(time),
+            gas: line.gas_at(time),
+            tissues,
+        };
+        moments.push(now);
 
-```javascript
-{
-  timePoints: [...],          // minutes, at CALC_INTERVAL (10 s) resolution
-  depthPoints: [...],         // meters, interpolated between waypoints
-  ambientPressures: [...],    // bar
-  pressurePerMeter: 0.1,      // bar/m, resolved from the selected water type
-  alveolarN2Pressures: [...], // bar, post water-vapor correction
-  n2Fractions: [...],         // reflects gas switches
-  gasNames: [...],
-  gasSwitches: [...],         // explicit {time, depth, fromGasName, gasName, gasId} events
-  compartments: { 1: { pressures: [...], halfTime, label, color }, ..., 16: {...} }
+        let next = line.next_waypoint_after(time).min(time + STEP);
+        tissues = step(
+            &now,
+            line.depth_at(next),
+            line.gas_at(next),
+            Minutes(next - time),
+            settings,
+        );
+        time = next;
+    }
+    moments
 }
 ```
 
-`CALC_INTERVAL = 10` seconds (`js/deco/constants.js:9`); every 10 s a new row is pushed. Smaller steps do not meaningfully change the final tissue state — the Schreiner equation is exact for a constant rate, so the step only affects *where samples are taken for plotting*, not numerical accuracy.
+`Settings` carry the air pressure at the surface and the water, so the same function serves sea level and
+altitude, fresh and sea water.
+
+The site calls it through `calculateTissueLoading()` (`js/deco/profile.js`), which asks the library for `loading`
+and gives the charts curves by name: `timePoints`, `depthPoints`, `ambientPressures`, `alveolarN2Pressures`,
+`n2Fractions`, `gasNames`, `gasSwitches` and `compartments[1..16].pressures`.
+
+`STEP` is 10 seconds: that often a new `Moment` is added. Smaller steps do not meaningfully change the final tissue state — the Schreiner equation is exact for a constant rate, so the step only affects *where samples are taken for plotting*, not numerical accuracy.
 
 ## Initial tissue state
 
-```javascript
-// js/deco/constants.js:44-46
-export function getInitialTissueN2(n2Fraction = N2_FRACTION) {
-    return getAlveolarN2Pressure(SURFACE_PRESSURE, n2Fraction);
+```rust
+// src/model.rs
+/// A rested diver. Always saturated on air: nobody breathes nitrox at the surface for days.
+pub fn surface_saturated(environment: &Environment) -> Tissues {
+    Tissues([alveolar_n2(environment.surface, AIR_N2); COMPARTMENT_COUNT])
 }
 ```
 
 The dive always starts from tissues saturated on **air**, whatever the first gas: nobody breathes nitrox at the surface for days before a dive. This matches decotengu, whose `START_P_N2` is 0.7902 for every bottom gas.
 
-This evaluates to $(1.01325 - 0.0627) \cdot 0.7902 \approx 0.7510$ bar. All 16 compartments are initialized to the same value — reasonable because an extended surface interval at constant breathing gas equilibrates every half-time ($6 T_{1/2}$ closes 98.4 % of the gradient; even TC16's 635 min half-time reaches near-equilibrium within a few days).
+At sea level this evaluates to $(1.01325 - 0.0627) \cdot 0.7902 \approx 0.7510$ bar. All 16 compartments are initialized to the same value — reasonable because an extended surface interval at constant breathing gas equilibrates every half-time ($6 T_{1/2}$ closes 98.4 % of the gradient; even TC16's 635 min half-time reaches near-equilibrium within a few days).
 
-The actual seeding code (`js/deco/schedule.js:206–217`) checks for `options.initialTissuePressures` first:
+### Repetitive dives
 
-```javascript
-// js/deco/schedule.js:206-217
-const seededPressures = options.initialTissuePressures || null;
-COMPARTMENTS.forEach(comp => {
-    currentPressures[comp.id] = seededPressures
-        ? seededPressures[comp.id]
-        : initialN2;
-});
-```
-
-### Repetitive-dive seeding (`options.initialTissuePressures`)
-
-For a repetitive dive the diver enters the water with residual nitrogen from the previous dive. Callers pass a `{ [compartmentId]: nitrogenPressureBar }` map in `options.initialTissuePressures` to seed every compartment from the prior-dive tissue state rather than surface equilibrium. This is how `js/tripPlanner.js` chains tissue loading across dives: the `endTissue` map from dive N is surface-off-gassed with `simulateDepthTime`, and the result is passed as `initialTissuePressures` to `calculateTissueLoading` (and to `generateDecoProfile`) for dive N+1. When the option is absent, behaviour is unchanged — surface equilibrium via `getInitialTissueN2`.
+`simulate` starts from the tissues it is given. For a rested diver those are `Tissues::surface_saturated`, for a
+repetitive dive the tissues left from the dive before, after the surface interval on air. `js/tripPlanner.js`
+chains dives this way with `options.initialTissuePressures`, and `src/trip.rs` in the library does the same.
 
 ## Segment dispatch
 
-Inside the main loop, DecoJS avoids calling Schreiner with `rate = 0` (a numerically bad idea — the Schreiner form divides by $k$ and reduces to Haldane only in the limit). It explicitly dispatches:
+A step without a depth change uses Haldane, every other step Schreiner. With a rate of exactly 0 both give the same result; the separate branch keeps the simple case simple.
 
-```javascript
-// js/deco/schedule.js:358-380
-const ambientRate = (nextAmbient - currentAmbient) / stepDuration;
-const avgN2Fraction = (stepN2Fraction + nextN2Fraction) / 2;
-const alveolarRate = ambientRate * avgN2Fraction;
+```rust
+// src/simulation.rs
+fn step(from: &Moment, depth: Metres, gas: Gas, time: Minutes, settings: &Settings) -> Tissues {
+    /// Bar per minute. Slower than this counts as staying at one depth.
+    const STANDING_STILL: f64 = 0.0001;
 
-COMPARTMENTS.forEach(comp => {
-    if (Math.abs(alveolarRate) < 0.0001) {
-        // Constant depth - use Haldane equation
-        currentPressures[comp.id] = haldaneEquation(
-            currentPressures[comp.id], currentAlveolar, stepDuration, comp.halfTime
-        );
-    } else {
-        // Depth change - use Schreiner equation
-        currentPressures[comp.id] = schreinerEquation(
-            currentPressures[comp.id], currentAlveolar, alveolarRate, stepDuration, comp.halfTime
-        );
-    }
-});
+    let leg = Leg {
+        n2: from.gas.n2,
+        settings,
+    };
+    let alveolar = leg.alveolar(from.depth);
+    let ambient = |depth| settings.environment.ambient(depth).0;
+    // On a step that ends with a gas switch, the average of both gases
+    let n2 = (from.gas.n2 + gas.n2) / 2.0;
+    let rate = (ambient(depth) - ambient(from.depth)) / time.0 * n2;
+    leg.each(&from.tissues, |tissue, half_time| {
+        if rate.abs() < STANDING_STILL {
+            haldane(tissue, alveolar, time, half_time)
+        } else {
+            schreiner(tissue, alveolar, rate, time, half_time)
+        }
+    })
+}
 ```
 
-Threshold `0.0001 bar/min` is tight enough that stop segments (rate exactly 0) always hit the Haldane branch. For a 3 m ascent at 10 m/min the alveolar rate is ≈ 0.079 bar/min — safely in the Schreiner branch.
+The threshold of `0.0001 bar/min` is tight enough that stop segments (rate exactly 0) always hit the Haldane branch. For an ascent at 10 m/min on air the alveolar rate is ≈ 0.79 bar/min — safely in the Schreiner branch.
 
 ## Waypoint-aware stepping
 
-The loop does not simply advance by 10 s — it snaps to the next waypoint time if a straight 10 s step would cross one:
+The loop does not simply advance by 10 s — it stops at the next waypoint if that comes sooner:
 
-```javascript
-// js/deco/schedule.js:295-309
-let nextTime = currentTime + intervalMinutes;
-const nextWaypointTime = (waypointIndex < profile.length - 1)
-    ? profile[waypointIndex + 1].time
-    : totalTime + 1;
-if (currentTime < nextWaypointTime && nextTime > nextWaypointTime) {
-    nextTime = nextWaypointTime;
+```rust
+// src/simulation.rs
+let next = line.next_waypoint_after(time).min(time + STEP);
+tissues = step(
+    &now,
+    line.depth_at(next),
+    line.gas_at(next),
+    Minutes(next - time),
+    settings,
+);
+time = next;
+
+// …
+
+fn next_waypoint_after(&self, time: f64) -> f64 {
+    self.waypoints
+        .get(self.reached(time))
+        .map_or(f64::INFINITY, |waypoint| waypoint.time.0)
 }
-if (currentTime < lastWaypoint.time && nextTime > lastWaypoint.time) {
-    nextTime = lastWaypoint.time;
+
+/// How many waypoints the diver has reached by `time`.
+fn reached(&self, time: f64) -> usize {
+    self.waypoints.partition_point(|waypoint| waypoint.time.0 <= time)
 }
 ```
 
@@ -113,23 +161,31 @@ This guarantees each segment is driven by exactly one `(wp_i, wp_{i+1})` pair �
 
 ## Gas switches
 
-Each waypoint may carry an optional `gasId` field. `calculateTissueLoading` reads this via the `getN2FractionAtTime()` closure (`js/deco/schedule.js:279-299`) — the current gas sticks until a waypoint with a new `gasId` is seen. Tissue pressure is continuous across a switch; only the alveolar target $P_{alv}$ changes, so the Schreiner rate for the *next* segment picks up the new $f_{N_2}$. See [Algo-05-Multi-Gas-Switching](Algo-05-Multi-Gas-Switching.md) for how these waypoints are produced.
+A waypoint may name a gas, which is breathed from there on; without one nothing changes:
+
+```rust
+// src/simulation.rs
+fn gas_at(&self, time: f64) -> Gas {
+    if self.is_over(time) {
+        return Gas::AIR;
+    }
+    let reached = &self.waypoints[..self.reached(time)];
+    reached
+        .iter()
+        .rev()
+        .find_map(|waypoint| waypoint.gas)
+        .unwrap_or(self.first_gas)
+}
+```
+
+Tissue pressure is continuous across a switch; only the alveolar target $P_{alv}$ changes. On the step that ends with the switch, `step` takes the average of both nitrogen fractions for the rate. See [Algo-05-Multi-Gas-Switching](Algo-05-Multi-Gas-Switching.md) for how these waypoints are produced.
 
 ## Surface interval
 
-The `surfaceInterval` parameter (default 60 min) appends depth = 0 time *after* the final waypoint, using air (`N2_FRACTION = 0.7902`) regardless of the final in-water gas:
-
-```javascript
-// js/deco/schedule.js:260-262
-const currentN2Fraction = currentTime > lastWaypoint.time
-    ? N2_FRACTION  // Surface interval uses air
-    : getN2FractionAtTime(currentTime);
-```
-
-This lets unit tests chain dives, though the current chart layer renders only `dives[0]` (see CLAUDE.md — repetitive-dive UI is on the roadmap).
+`surface_interval` adds time at 0 m *after* the final waypoint. The diver breathes air there whatever the last gas in the water: `is_over` in `gas_at` above, and `depth_at` returns 0 m in the same way. The site asks for 60 minutes unless told otherwise.
 
 ## Cross-references
 
 - [Model-02-Haldane-Equation](Model-02-Haldane-Equation.md) and [Model-03-Schreiner-Equation](Model-03-Schreiner-Equation.md) — the equations being dispatched.
-- [Algo-06-Ceiling-Time-Series](Algo-06-Ceiling-Time-Series.md) — consumes the `results` object from `calculateTissueLoading` to overlay ceilings.
+- [Algo-06-Ceiling-Time-Series](Algo-06-Ceiling-Time-Series.md) — puts a ceiling on every moment.
 - [Architecture](Architecture.md) — `calculateTissueLoading` is the main hot-path consumed by every chart component.

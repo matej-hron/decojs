@@ -1,45 +1,43 @@
 # Algo-05 — Multi-Gas Switching
 
-> **Since v0.6.350 the site runs this in the Rust library [deco](https://github.com/matej-hron/deco), compiled to WebAssembly.** The algorithm and its results are the same. The JavaScript shown here is the engine of v0.6.349, kept because it is easier to read; its line numbers refer to that version.
+> The code on this page is from [deco](https://github.com/matej-hron/deco), the Rust library that calculates everything on decotheory.eu since v0.6.350. The repository is private, so the parts that matter are quoted here. Depths, times and pressures are the types `Metres`, `Minutes` and `Bar`: thin wrappers around a number (`.0` takes it out) that stop the compiler from accepting one in place of another.
 
-Real technical dives carry one bottom gas plus one or more deco gases — EAN50 for shallow stops, pure O₂ for the last 6 m. DecoJS handles this across three layers: MOD calculation, gas-priority selection inside the deco loop, and waypoint-level switch insertion for chart rendering.
+Real technical dives carry one bottom gas plus one or more deco gases — EAN50 for shallow stops, pure O₂ for the last 6 m. This takes three steps: the maximum depth of every gas, the choice of a gas on the way up, and the waypoints that show the switches in the charts.
 
 ## MOD calculation
 
-```javascript
-// js/diveSetup.js
-export function calculateMOD(o2Fraction, maxPpO2 = 1.4, surfacePressure = 1, pressurePerMeter = PRESSURE_PER_METER) {
-    if (o2Fraction <= 0) return Infinity;
-    const maxAmbient = maxPpO2 / o2Fraction;
-    const depth = (maxAmbient - surfacePressure) / pressurePerMeter;
-    const nearestMeter = Math.round(depth);
-    const tolerance = Number.EPSILON * Math.max(1, Math.abs(depth)) * 4;
-    return Math.abs(depth - nearestMeter) <= tolerance
-        ? nearestMeter
-        : Math.floor(depth);
+```rust
+// src/physics.rs
+/// Maximum operating depth in whole metres. Gases are usually rated with 1 bar at the surface.
+pub fn max_operating_depth(o2: f64, max_pp_o2: Bar, surface: Bar, water: Water) -> Metres {
+    let depth = (max_pp_o2.0 / o2 - surface.0) / water.bar_per_metre();
+    // 1.6 / 0.5 gives 21.999…, which must still count as 22 m
+    let nearest = depth.round();
+    let tolerance = f64::EPSILON * depth.abs().max(1.0) * 4.0;
+    Metres(if (depth - nearest).abs() <= tolerance {
+        nearest
+    } else {
+        depth.floor()
+    })
 }
 ```
 
 $$MOD = \left\lfloor \frac{p_{\mathrm{O_2,max}}/f_{\mathrm{O_2}} - p_{\mathrm{surface}}}{\rho g / 10^5} \right\rfloor \mathrm{m}$$
 
-Default `maxPpO2 = 1.4` for bottom gas; `1.6` for deco (relaxed because the diver is resting at a stop, not working). Non-integer depths round toward shallower. Values within floating-point tolerance of an exact integer remain at that integer, so EAN50 correctly reports 18 m at 1.4 bar rather than 17 m.
-The default `surfacePressure = 1` preserves the established sea-level MOD
-convention; the altitude planner shifts this reference by the local atmospheric
+The site uses 1.4 bar for the bottom gas and 1.6 bar for decompression (relaxed because the diver is resting at a stop, not working). Non-integer depths round toward shallower. Values within floating-point tolerance of an exact integer remain at that integer, so EAN50 correctly reports 18 m at 1.4 bar rather than 17 m.
+Gases are usually rated with `surface` 1 bar at sea level; the altitude planner shifts this reference by the local atmospheric
 pressure difference.
 The editor passes the selected water conversion, so the same oxygen-pressure
 limit corresponds to a slightly deeper indicated MOD in freshwater and a
 slightly shallower one in seawater.
 
-The deco loop then snaps MOD to the 3 m stop grid:
+The schedule moves the switch up to the 3 m stop grid.
 
-```javascript
-// js/deco/schedule.js:166
-const switchDepth = Math.max(0, Math.floor(mod / stopIncrement) * stopIncrement);
-```
+See `switch_points` in [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md#gas-switch-points).
 
 Examples at $ppO_2 = 1.6$:
 
-| Gas | $f_{O_2}$ | MOD (m) | switchDepth (3 m grid) |
+| Gas | $f_{O_2}$ | MOD (m) | Switch depth (3 m grid) |
 |-----|-----------|---------|------------------------|
 | EAN50 | 0.50 | 22 | 21 |
 | EAN80 | 0.80 | 10 | 9 |
@@ -57,55 +55,61 @@ MOD continue to trigger the warning.
 
 ## Gas priority in the deco loop
 
-When multiple deco gases are eligible at a depth (i.e. within MOD and not yet switched), DecoJS picks the one with the **deepest** MOD — the richest gas that's still safe. This enforces sequential switching: EAN50 at 21 m before O₂ at 6 m, never the other way around.
+When multiple deco gases are eligible at a depth (within their MOD and with less nitrogen than the current gas), the diver takes the one with the **deepest** switch point. This enforces sequential switching: EAN50 at 21 m before O₂ at 6 m, never the other way around.
 
-```javascript
-// js/deco/schedule.js:176-210
-function switchToBestGas(context, atDepth, recordSwitch = true) {
-    const eligible = context.gasSwitchPoints.filter(gas =>
-        atDepth <= gas.switchDepth &&
-        gas.n2 < context.getCurrentN2() &&
-        !context.usedGases.has(gas.id ?? gas.name)
-    );
-    if (eligible.length === 0) return false;
-
-    const best = eligible.reduce((a, b) => (b.switchDepth > a.switchDepth ? b : a));
-    const key = best.id ?? best.name;
-    context.setCurrentGas(best.n2, best.name);
-    context.usedGases.add(key);
-    if (recordSwitch) {
-        context.gasSwitches.push({ depth: atDepth, gas: best.name, gasId: key });
-    }
-    return true;
+```rust
+// src/algorithm/schedule.rs
+/// Takes the gas with the deepest switch point that has less nitrogen than the current one.
+fn switch_to_better_gas(&mut self, at_stop_level: bool) -> bool {
+    let better = self
+        .switch_points
+        .iter()
+        .find(|point| self.depth <= point.depth && point.gas.n2 < self.gas.n2);
+    let Some(point) = better else { return false };
+    self.gas = point.gas;
+    self.done.switches.push(GasSwitch {
+        depth: self.depth,
+        gas: self.gas,
+    });
+    self.record(DecisionKind::GasSwitch {
+        depth: self.depth,
+        gas: self.gas,
+        hold: self.settings.policy.gas_switch_time,
+        at_stop_level,
+    });
+    true
 }
 ```
 
-`usedGases` is a `Set` preventing re-selection of a gas already switched to. The key expression `gas.id ?? gas.name` (`js/deco/schedule.js:183`) handles gases without an explicit id field. The `gas.n2 < currentN2` guard ensures we never "switch" to a gas with equal or worse inert-gas fraction than the current one.
+The points are sorted deepest first, so `find` returns the deepest one that fits. The nitrogen of the current gas falls with every switch, so the diver never goes back to a gas they already left.
 
 ## Where switches are handled — three layers
 
-### 1. Anchor search (`findFirstStopAtGFLow`)
+### 1. Search for the first stop
 
-The grid-iterating ascent simulation accepts `gasSwitchPoints` and applies them as it crosses each switch depth (via `_simulateAscentWithGasSwitches`). Without this, the dive ceiling at GF_low would be computed as if the diver stayed on bottom gas to the surface, yielding an incorrectly deep first stop. See [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md).
+The simulated ascents of the search change gas at every switch point they pass (`rise_through_switches`). Without this the first stop would come out too deep. See [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md#gas-switches).
 
-### 2. Deco scheduler (`generateDecoSchedule`)
+### 2. Schedule
 
-Gas switches can occur either:
-- **During ascent to first stop**, at MOD depths that lie between `currentDepth` and `firstStopDepth` (`js/deco/schedule.js:468-498`). Important when a rich deco gas is usable before the first mandatory stop.
-- **On arrival at a stop depth**, via `switchToBestGas(depth)` inside the stop loop (`js/deco/schedule.js:532`).
-- **During ascent in a no-deco scenario**, if the dive is within NDL but deco gases are still carried for ascent richness (`js/deco/schedule.js:440-466`).
+The diver changes gas:
 
-### 3. Waypoint insertion (`insertGasSwitchWaypoints`)
+- **On the way to the first stop**, at every switch point between the bottom and that stop (`rise_to`).
+- **On arrival at a stop level** (`stop_and_rise`).
+- **On the way to the surface without stops**, if the dive is within its NDL but the diver carries decompression gases. This is `rise_to` with the surface as its target.
+
+### 3. Waypoints (`insertGasSwitchWaypoints`)
+
+This part draws the profile and stays in JavaScript.
 
 ```javascript
-// js/diveSetup.js:1009 (signature)
+// js/diveSetup.js (signature)
 export function insertGasSwitchWaypoints(waypoints, gases, ascentRate = 10, maxPpO2 = 1.6, gasSwitchTime = DEFAULT_GAS_SWITCH_TIME)
 ```
 
 Post-processes a complete waypoint array to add explicit switch waypoints at the correct depth/time. Pre-scans for existing stops to avoid inserting redundant waypoints where a deco stop is already scheduled at the switch depth:
 
 ```javascript
-// js/diveSetup.js:1040-1047
+// js/diveSetup.js
 const existingStopDepths = new Set();
 for (let i = 0; i < waypoints.length - 1; i++) {
     if (waypoints[i].depth === waypoints[i + 1].depth && waypoints[i].depth > 0) {
@@ -115,10 +119,10 @@ for (let i = 0; i < waypoints.length - 1; i++) {
 ```
 
 When inserting, the function:
-- Rounds switch depth to 3 m grid with `Math.floor(decoGas.mod / 3) * 3` (`js/diveSetup.js:1071`).
+- Rounds switch depth to 3 m grid with `Math.floor(decoGas.mod / 3) * 3`.
 - If there is no existing stop at that depth, inserts an arrival waypoint and a departure waypoint separated by `gasSwitchTime` minutes.
 - If there is an existing stop, merges: updates the stop's `gasId` rather than inserting a parallel row.
-- Marks every ascending waypoint with the `currentGasId` so downstream consumers (chart, tissue simulation) pick up the correct $f_{N_2}$.
+- Marks every waypoint on the way up with its gas so downstream consumers (chart, tissue simulation) pick up the correct $f_{N_2}$.
 
 `generateDecoProfile` uses the full scheduler path whenever one or more deco
 gases are configured, even if the bottom time is within NDL. This keeps the
@@ -137,7 +141,7 @@ the safety stop.
 export const DEFAULT_GAS_SWITCH_TIME = 0;
 ```
 
-Configurable 0–5 min. Zero matches decotengu (an instantaneous switch) — the diver is conceptually assumed to verify the regulator + clear O₂ windows within the natural stop duration. Conventions that add a minute or two at the switch as a safety margin are accommodated by setting `gasSwitchTime > 0` — the time is added to the stop at the switch depth, and tissue loading is simulated for that time on the *new* gas (`js/deco/schedule.js:359-420`).
+Configurable 0–5 min. In the library it is `gas_switch_time` in the policy. Zero matches decotengu (an instantaneous switch) — the diver is conceptually assumed to verify the regulator + clear O₂ windows within the natural stop duration. Conventions that add a minute or two at the switch as a safety margin are accommodated by setting `gasSwitchTime > 0` — the time is added to the stop at the switch depth, and tissue loading is simulated for that time on the *new* gas (`hold_after_switch` and `stop_and_rise`).
 
 ## Gas fraction across a switch
 
@@ -148,13 +152,13 @@ Tissue pressure is continuous across a switch. What changes is the alveolar targ
 40 m on air + EAN50 + O₂, 25 min bottom, $GF = 30/85$:
 
 1. Descent to 40 m on **air**; bottom time 25 min on **air**.
-2. Ascent 40 → 21 m on air. At 21 m, switch to **EAN50** (MOD 21 m on 3 m grid). `usedGases = { ean50 }`.
-3. Ascent 21 → 15 m (first stop) on EAN50. Stop at 15 m, 12 m, 9 m on EAN50.
-4. At 6 m, switch to **O₂** (MOD 6 m on 3 m grid). `usedGases = { ean50, o2 }`.
-5. Stop at 6 m and 3 m on O₂.
+2. Ascent 40 → 21 m on air. At 21 m, switch to **EAN50**.
+3. Ascent 21 → 18 m, the first stop, on EAN50. Stops at 18, 15, 12 and 9 m on EAN50, 1 min each.
+4. At 6 m, switch to **O₂**.
+5. Stops at 6 m (3 min) and 3 m (5 min) on O₂.
 6. Ascent 3 → 0 m on O₂.
 
-Each switch is recorded in `gasSwitches: [{depth: 21, gas: 'EAN50', gasId: 2}, {depth: 6, gas: 'O2', gasId: 3}]` for chart annotation.
+On the site each switch is recorded in `gasSwitches: [{depth: 21, gas: 'EAN50', gasId: 2}, {depth: 6, gas: 'O2', gasId: 3}]` for chart annotation.
 
 ## Regression — gas switch at time 0
 
@@ -162,6 +166,6 @@ Each switch is recorded in `gasSwitches: [{depth: 21, gas: 'EAN50', gasId: 2}, {
 
 ## Cross-references
 
-- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md) — where `gasSwitchPoints` is first consumed.
-- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md) — the stop-loop's `switchToBestGas` dispatcher.
+- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md) — the first use of the switch points.
+- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md) — the switch points and the stop loop.
 - [Algo-06-Ceiling-Time-Series](Algo-06-Ceiling-Time-Series.md) — how gas changes propagate through the ceiling overlay.
