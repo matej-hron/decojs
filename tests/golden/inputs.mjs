@@ -125,13 +125,29 @@ const audits = () => {
     ));
 };
 
+const line = (...points) => points.map(([time, depth, gasId]) => ({ time, depth, ...(gasId ? { gasId } : {}) }));
+
 const curves = () => cases('simulate', [
     { depth: 30, bottomTime: 15, gases: [AIR], gfLow: 85, gfHigh: 85, safetyStop: true, surfaceInterval: 15 },
     { depth: 40, bottomTime: 30, gases: [AIR, EAN50], gfLow: 30, gfHigh: 70, surfaceInterval: 30 },
     { depth: 33, bottomTime: 45, gases: [EAN32], gfLow: 40, gfHigh: 85 },
     { depth: 30, bottomTime: 40, gases: [AIR, EAN50], gfLow: 50, gfHigh: 80, mode: 'continuous' },
-    { depth: 30, bottomTime: 30, gases: [AIR], gfLow: 40, gfHigh: 80, environment: ALTITUDE }
+    { depth: 30, bottomTime: 30, gases: [AIR], gfLow: 40, gfHigh: 80, environment: ALTITUDE },
+    // Stops that don't follow the schedule, with a gas switch: the diver ends up above the ceiling
+    {
+        gases: [AIR, EAN50], gfLow: 30, gfHigh: 70,
+        waypoints: line([0, 0], [2, 40], [25, 40], [27, 20, 'ean50'], [28.1, 9], [31.1, 9], [31.5, 5], [36.5, 5], [37, 0])
+    },
+    // Several levels, up and down, starting with loaded tissues
+    {
+        gases: [EAN32], gfLow: 20, gfHigh: 85, startTissues: TISSUES[2].map(p => Math.min(p, 1.2)),
+        waypoints: line([0, 0], [1.5, 28], [20, 28], [21, 18], [35, 22.5], [36.8, 5], [44, 5], [44.5, 0])
+    }
 ]);
+
+const RECORDED_DIVES = ['00000092', '00000095', '00000098', '00000099', '00000100', '00000101'];
+
+const dives = () => cases('recordedDive', grid({ id: RECORDED_DIVES }));
 
 const trips = () => {
     const day = (list, gases) => list.map(([startDateTime, maxDepth, bottomTime, extra], i) => ({
@@ -143,13 +159,14 @@ const trips = () => {
             { gases: [EAN32], gfLow: 40, gfHigh: 85, dives: day([[0, 30, 30], [90, 27, 40], [200, 21, 50]]) },
             { gases: [AIR, EAN50], gfLow: 30, gfHigh: 70, dives: day([[0, 45, 30], [240, 45, 30]]) },
             { gases: [EAN32], gfLow: 85, gfHigh: 85, dives: day([[0, 30, 0, { ndlLocked: true }], [60, 30, 0, { ndlLocked: true }], [150, 6, 0, { ndlLocked: true }]]) },
+            { gases: [AIR], gfLow: 85, gfHigh: 85, dives: day([[0, 40, 40], [110, 45, 0, { ndlLocked: true }]]) }, // no NDL left
             { gases: [AIR], gfLow: 85, gfHigh: 85, environment: ALTITUDE, dives: day([[0, 24, 30], [100, 18, 40]]) },
             { gases: [AIR], gfLow: 85, gfHigh: 85, dives: day([[0, 30, 25], [20, 18, 30]]) } // overlapping dives
         ]),
-        ...cases('recorded', ['00000092', '00000095', '00000098', '00000099', '00000100', '00000101'].map((id, i, all) => ({
+        ...cases('recorded', RECORDED_DIVES.map((id, i, all) => ({
             id, earlier: all.slice(0, i), gfLow: 40, gfHigh: 85
         })))
     ];
 };
 
-export const GOLDEN_FILES = { formulas, ndl, plans, audits, curves, trips };
+export const GOLDEN_FILES = { formulas, ndl, plans, audits, curves, dives, trips };

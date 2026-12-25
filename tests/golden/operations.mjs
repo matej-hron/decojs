@@ -132,14 +132,15 @@ export const OPERATIONS = {
         return result.error ? result : { ...describePlan(result), decisionAudit: result.decisionAudit };
     }),
     simulate: args => withVariant(args.variant, () => {
-        const result = plan(args);
+        const waypoints = args.waypoints ?? plan(args).waypoints;
         const { surfacePressure, pressurePerMeter } = environmentOf(args.environment);
-        const loading = deco.calculateTissueLoading(result.waypoints, args.surfaceInterval ?? 0, {
-            gases: args.gases, surfacePressure, pressurePerMeter
+        const loading = deco.calculateTissueLoading(waypoints, args.surfaceInterval ?? 0, {
+            gases: args.gases, surfacePressure, pressurePerMeter,
+            initialTissuePressures: args.startTissues ? toMap(args.startTissues) : undefined
         });
         const setup = {
             gases: args.gases, gfLow: args.gfLow, gfHigh: args.gfHigh, decoMode: args.mode ?? 'standard',
-            environment: args.environment, dives: [{ waypoints: result.waypoints }]
+            environment: args.environment, dives: [{ waypoints }]
         };
         const { pAnchor } = calculateChartGFAnchor(setup, loading);
         const ceilings = deco.calculateCeilingTimeSeries(loading, args.gfLow / 100, args.gfHigh / 100, pAnchor);
@@ -152,7 +153,8 @@ export const OPERATIONS = {
                 tissues: toList(loading.compartments).map(comp => comp.pressures[i])
             }))
             .filter((_, i) => i % 6 === 0 || i === last);
-        return { pAnchor, gasUsedLitres: consumption.consumedByGasId, samples };
+        const summary = summarizeRecordedDive({ results: loading, ceilingDepths: ceilings });
+        return { pAnchor, gasUsedLitres: consumption.consumedByGasId, summary, samples };
     }),
     trip: ({ gases, gfLow, gfHigh, dives, environment }) => {
         const trip = planTrip({ gases, gfLow, gfHigh, dives, environment });
@@ -166,15 +168,33 @@ export const OPERATIONS = {
             }))
         };
     },
+    // What the engine needs from a dive computer log, so 'recorded' can be replayed without a DLF parser
+    recordedDive: ({ id }) => {
+        const dive = loadRecorded(id);
+        return {
+            startSeconds: Date.parse(`${dive.start.local}Z`) / 1000,
+            durationSeconds: dive.duration,
+            mode: dive.mode,
+            warnings: dive.warnings,
+            environment: dive.environment,
+            gases: dive.gases,
+            gasSwitches: dive.events.filter(event => event.type === 'gasSwitch').map(({ t, gasId }) => ({ t, gasId })),
+            samples: dive.samples.map(({ t, depth }) => [t, depth])
+        };
+    },
     recorded: ({ id, earlier, gfLow, gfHigh }) => {
         const target = loadRecorded(id);
-        const start = startStateFor(target, [...earlier.map(loadRecorded), target]);
+        const earlierDives = earlier.map(loadRecorded);
+        const start = startStateFor(target, [...earlierDives, target]);
         const { setup } = prepareRecordedSetup(target);
         const summary = summarizeRecordedDive(analyzeRecordedDive({
             ...setup, gfLow, gfHigh, initialTissuePressures: start.initialTissuePressures
         }));
         return {
             startReason: start.reason,
+            previousGapMin: start.previousGapMin,
+            chain: start.chain.map(({ dive, surfaceIntervalMin }) => ({ id: earlier[earlierDives.indexOf(dive)], surfaceIntervalMin })),
+            preload: start.preload,
             startTissues: start.initialTissuePressures ? toList(start.initialTissuePressures) : null,
             ...summary
         };
