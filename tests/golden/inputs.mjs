@@ -95,6 +95,36 @@ const plans = () => {
     ]);
 };
 
+/** Plans with every decision on the way recorded, with and without departures on whole minutes. */
+const audits = () => {
+    const seeded = { startTissues: TISSUES[2].map(p => Math.min(p, 1.1)) };
+    const standard = [
+        { depth: 24, bottomTime: 3, gases: [AIR], gfLow: 30, gfHigh: 80 }, // within the NDL
+        { depth: 30, bottomTime: 10, gases: [AIR, EAN50], gfLow: 100, gfHigh: 100, gasSwitchTime: 2 }, // a switch, no stops
+        { depth: 33, bottomTime: 13, gases: [AIR], gfLow: 30, gfHigh: 80 },
+        { depth: 33, bottomTime: 22.5, gases: [EAN32], gfLow: 30, gfHigh: 80, safetyStop: true },
+        { depth: 33, bottomTime: 45, gases: [EAN32, EAN80], gfLow: 50, gfHigh: 80, gasSwitchTime: 1 },
+        { depth: 40, bottomTime: 25, gases: [AIR], gfLow: 100, gfHigh: 100 },
+        { depth: 42, bottomTime: 15, gases: [AIR, EAN32], gfLow: 30, gfHigh: 70, gasSwitchTime: 2 }, // waits extra at the switch
+        { depth: 40, bottomTime: 25, gases: [AIR, EAN50], gfLow: 30, gfHigh: 70 },
+        { depth: 51, bottomTime: 30, gases: [AIR, EAN50], gfLow: 20, gfHigh: 90, gasSwitchTime: 2 },
+        { depth: 60, bottomTime: 25, gases: [AIR, EAN50, O2], gfLow: 30, gfHigh: 70, gasSwitchTime: 2 },
+        { depth: 60, bottomTime: 25, gases: [AIR, EAN50, O2], gfLow: 90, gfHigh: 90, gasSwitchTime: 2 }, // switch below the first stop
+        { depth: 60, bottomTime: 180, gases: [AIR], gfLow: 20, gfHigh: 40 }, // a stop over 5 hours
+        { depth: 30, bottomTime: 40, gases: [AIR, EAN50], gfLow: 30, gfHigh: 70, gasSwitchTime: 2, environment: ALTITUDE },
+        { depth: 30, bottomTime: 40, gases: [AIR], gfLow: 30, gfHigh: 70, environment: SEA },
+        { depth: 30, bottomTime: 40, gases: [AIR], gfLow: 30, gfHigh: 70, variant: 'B' },
+        { depth: 30, bottomTime: 25, gases: [EAN32], gfLow: 40, gfHigh: 85, ...seeded }
+    ];
+    const studies = [
+        { depth: 40, bottomTime: 25, gases: [AIR, EAN50], gfLow: 30, gfHigh: 70, gasSwitchTime: 2 },
+        { depth: 30, bottomTime: 25, gases: [AIR], gfLow: 50, gfHigh: 80 }
+    ].flatMap(dive => ['adaptive', 'continuous'].map(mode => ({ ...dive, mode })));
+    return cases('audit', [false, true].flatMap(wholeMinutes =>
+        [...standard, ...studies].map(dive => ({ ...dive, wholeMinutes }))
+    ));
+};
+
 const curves = () => cases('simulate', [
     { depth: 30, bottomTime: 15, gases: [AIR], gfLow: 85, gfHigh: 85, safetyStop: true, surfaceInterval: 15 },
     { depth: 40, bottomTime: 30, gases: [AIR, EAN50], gfLow: 30, gfHigh: 70, surfaceInterval: 30 },
@@ -122,4 +152,4 @@ const trips = () => {
     ];
 };
 
-export const GOLDEN_FILES = { formulas, ndl, plans, curves, trips };
+export const GOLDEN_FILES = { formulas, ndl, plans, audits, curves, trips };
