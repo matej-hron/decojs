@@ -1,0 +1,215 @@
+// Hlavní smyčka, ovládání, kamera, zvuk a přístroje.
+import * as THREE from 'three';
+import { U, SUN, Pipeline, makeWater } from './voda.js';
+import { makeWorld, collide, castRay, inside, overhead, overL, V3, SHIP, LINE } from './svet.js';
+import { Diver, Dive, narcosis } from './potapec.js';
+import { makeBase, kc, text } from './zakladna.js';
+import { Silt, Reel } from './kal.js';
+import { gfName, pAmb } from './deko.js';
+import { profil } from './graf.js';
+const $ = i => document.getElementById(i), { sin, cos, PI, max, min, exp, abs, hypot } = Math;
+const nb = '\u00a0', cz = (x, n = 1) => x.toFixed(n).replace('.', ',').replace('-', '−'), mmss = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function boot(saved) {
+  let r;
+  try { r = new THREE.WebGLRenderer({ canvas: $('c'), powerPreference: 'high-performance', antialias: false }); }
+  catch { $('load').textContent = 'Hra potřebuje WebGL 2 a tenhle prohlížeč ho nemá zapnutý. Zkus povolit hardwarovou akceleraci.'; return; }
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.info.autoReset = false;
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0, 1, 2);
+  const cam = new THREE.PerspectiveCamera(62, 1, .08, 600);
+  const sun = new THREE.DirectionalLight(0xfff0d4, 7); sun.position.copy(SUN).multiplyScalar(70).add(V3(0, -26, 0)); sun.target.position.set(0, -26, 0); sun.castShadow = true;
+  const touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
+  sun.shadow.mapSize.setScalar(touch ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 24, bottom: -24, near: 20, far: 110 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06;
+  scene.add(sun, sun.target, new THREE.HemisphereLight(0x9fe6e6, 0x6a7a68, 4.2));
+  const water = makeWater(scene), world = makeWorld(scene), diver = new Diver(scene), pipe = new Pipeline(r, sun), base = makeBase(touch), reel = new Reel(scene); let silt = new Silt();
+
+  // ---------- rozlišení se přizpůsobuje výkonu ----------
+  let q = min(devicePixelRatio || 1, touch ? 1.25 : 1.6), slow = 0, good = 0; const qMax = q, qMin = touch ? .7 : .55;
+  const size = () => { const w = innerWidth, h = innerHeight; r.setPixelRatio(q); r.setSize(w, h, false); pipe.size(w * q | 0, h * q | 0); cam.aspect = w / h; cam.fov = w < h ? 74 : 62; cam.updateProjectionMatrix(); diver.scale.value = h * q / (2 * Math.tan(cam.fov * PI / 360)); };
+  addEventListener('resize', size); size();
+
+  // ---------- stav ----------
+  let O = base.opt(), mode = 'menu', dv = new Dive(O), pl = base.plan(), B = base.body(pl), trest = 0, floorT = 0, floor = 9, t = 0, fade = 0, msgT = 0, br = 0, said = {}, hurt = 0, beep = 0, hudT = 0, tick = 0;
+  const S = { pos: V3(), yaw: 0, pitch: 0, dir: V3(0, 0, -1), eff: 0, torch: false }, cp = V3(), cl = V3(), keys = {}, joy = { x: 0, y: 0, id: null }, C = { move: V3(), ud: 0, fast: false, eff: 0, collide: p => collide(p, .42) };
+  const items = world.items, got = () => items.filter(i => i.got), smi = i => !i.uvnitr || base.has('vrak'), left = () => items.filter(i => !i.got && !i.gone && smi(i));
+  const say = (m, bad = false, s = 3.5) => { const e = $('msg'); text(e, m); e.className = bad ? 'bad' : ''; e.style.opacity = m ? 1 : 0; msgT = s; };
+  const once = (k, m, b, s) => { if (!said[k]) { said[k] = 1; say(m, b, s); return true; } };
+  const inv = () => { const g = got(); $('inv').innerHTML = `<li><b>${g.length ? kc(g.reduce((a, i) => a + i.cena, 0)) : 'Síťka je prázdná'}</b></li>` + g.filter(i => !i.drobnost).map(i => `<li class="got">${i.name}</li>`).join('') + (g.some(i => i.drobnost) ? `<li class="got">Drobnosti: ${g.filter(i => i.drobnost).length}</li>` : ''); };
+  const dress = () => { O = base.opt(); diver.dress(O.use); }; base.changed = dress; dress();
+  function start() {
+    dress(); $('bu').textContent = O.auto ? 'Nahoru' : 'Nafouknout'; $('bd').textContent = O.auto ? 'Dolů' : 'Upustit'; $('br').hidden = !base.has('reel');
+    pl = base.plan(); B = base.body(pl); dv = new Dive(O); said = {}; world.deal(base.P.found); silt = new Silt(); reel.clear(); trest = 0; hurt = 0; br = 0; mapa();
+    S.pos.copy(LINE.top).add(V3(.8, -1.1, .9)); const a = LINE.bot.clone().sub(S.pos); S.yaw = Math.atan2(-a.x, -a.z); S.pitch = -.42; S.torch = false; $('bt').classList.remove('on'); cam0(); inv(); play();
+    say(O.auto ? 'Sleduj lano dolů na příď' : 'Upusť kompenzátor a klesej podél lana', false, 6);
+  }
+  function play() { $('menu').hidden = $('end').hidden = $('pause').hidden = true; $('hud').hidden = false; mode = 'play'; fade = 0; Snd.on(); lock(); $('go').blur(); $('again').blur(); }
+  function menu() { mode = 'menu'; $('end').hidden = $('pause').hidden = $('hud').hidden = true; $('menu').hidden = false; base.draw(); dress(); reel.clear(); silt = new Silt(); $('go').focus({ preventScroll: true }); }
+  // destička s plánem (gauge)
+  function mapa() { const g = O.gauge; $('hud').classList.toggle('gauge', g); $('slate').hidden = !g; if (g) $('slate').innerHTML = `<b>Plán ${gfName(O)}, ${O.gas}</b>` + B.rows.map(x => `<p><span>${x.d}${nb}m</span><span>${x.t}${nb}min</span><span>do ${Math.ceil(x.do)}.</span></p>`).join(''); $('nb').hidden = $('tb2').hidden = g; $('mb').hidden = !g; }
+  function cam0() { dirs(); cp.copy(S.pos).addScaledVector(S.dir, -3.2).add(V3(0, .7, 0)); cl.copy(S.pos); cam.position.copy(cp); }
+  const dirs = () => S.dir.set(-sin(S.yaw) * cos(S.pitch), sin(S.pitch), -cos(S.yaw) * cos(S.pitch));
+  function pause() { if (mode !== 'play') return; mode = 'pause'; $('pause').hidden = false; for (const k in keys) keys[k] = false; $('bf').classList.remove('on'); document.exitPointerLock?.(); Snd.vol(0); $('res').focus(); }
+  function resume() { mode = 'play'; $('pause').hidden = true; Snd.vol(1); lock(); }
+  function end(title, text, ok) {
+    mode = 'end'; document.exitPointerLock?.(); $('hud').hidden = true; Snd.vol(.4); dv.log.push([dv.t, dv.d, dv.strop ?? 0]);
+    const v = ok ? base.settle({ dv, pl, bag: got(), trest: trest > 6 }) : null, li = (a, b, c = '') => `<li class="${c}"><span>${a}</span><b>${b}</b></li>`;
+    $('et').textContent = title; $('ep').textContent = text;
+    $('er').innerHTML = (v ? v.rows.map(([a, b, k]) => li(a, b, k ? '' : 'no')).join('') : li('Výdělek', 'nic, nálezy zůstaly dole', 'no')) + li('Na účtu', kc(base.P.kc), 'sum');
+    $('ev').innerHTML = v?.check ? '<h3>Kontrola plánu</h3>' + v.check.map(([a, b, k]) => li(a, (k ? 'ano: ' : 'ne: ') + b, k ? '' : 'no')).join('') : ''; $('ev').hidden = !v?.check;
+    $('em').textContent = `Hodnotí Bühlmann ZH-L16C, GF ${gfName(O)}, ${O.gas}. GF při vynoření ${Math.round(max(0, dv.gfs) * 100)}${nb}%, doba ${mmss(dv.t * 60)}, největší hloubka ${cz(dv.max)}${nb}m.`;
+    $('end').hidden = false; profil($('eg'), dv.log, O.gauge ? B.b : null); $('end').scrollTop = 0; $('again').focus({ preventScroll: true });
+  }
+
+  // ---------- ovládání ----------
+  const lock = () => { if (!touch) try { $('c').requestPointerLock?.()?.catch?.(() => { }); } catch { } };
+  const look = (x, y) => { S.yaw -= x; S.pitch = max(-1.35, min(1.35, S.pitch - y)); };
+  document.addEventListener('mousemove', e => { if (mode === 'play' && document.pointerLockElement) look(max(-150, min(150, e.movementX)) * .0023, max(-150, min(150, e.movementY)) * .0023); });
+  let wasL = false; document.addEventListener('pointerlockchange', () => { const l = !!document.pointerLockElement; if (wasL && !l && mode === 'play') pause(); wasL = l; });
+  let dr = null; $('c').addEventListener('pointerdown', e => { if (mode !== 'play') return; if (e.pointerType === 'mouse' && !document.pointerLockElement) lock(); dr = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { $('c').setPointerCapture(e.pointerId); } catch { } });
+  $('c').addEventListener('pointermove', e => { if (dr?.id === e.pointerId && !document.pointerLockElement && mode === 'play') { look((e.clientX - dr.x) * .0052, (e.clientY - dr.y) * .0052); dr.x = e.clientX; dr.y = e.clientY; } });
+  for (const n of ['pointerup', 'pointercancel']) $('c').addEventListener(n, e => { if (dr?.id === e.pointerId) dr = null; });
+  addEventListener('keydown', e => { if (mode === 'play') { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return; keys[e.code] = true; if (e.code === 'KeyF') torch(); if (e.code === 'KeyR') cord(); if (e.code === 'KeyP' || e.code === 'Escape') pause(); } else if (mode === 'pause' && e.code === 'KeyP' && !e.repeat) resume(); });
+  addEventListener('keyup', e => { keys[e.code] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  const cord = () => { if (mode !== 'play' || !base.has('reel')) return; if (!reel.on) { reel.start(S.pos); say('Šňůra je uvázaná, plav a odvíjí se sama', false, 3); } else if (reel.pts[0].distanceTo(S.pos) < 2.5) { reel.clear(); say('Šňůra je zpátky na reelu', false, 2.5); } else { reel.on = false; say('Reel odložený, šňůra zůstává natažená', false, 3); } $('br').classList.toggle('on', reel.on); Snd.click(); };
+  const torch = () => { if (!S.torch && dv.svit <= 0) return say('Baterka je prázdná', true, 2); S.torch = !S.torch; $('bt').classList.toggle('on', S.torch); Snd.click(); };
+  const J = $('joy'), jm = e => { const b = J.getBoundingClientRect(); let x = (e.clientX - b.left - 62) / 46, y = (e.clientY - b.top - 62) / 46; const l = hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; J.firstElementChild.style.transform = `translate(${x * 38}px,${y * 38}px)`; };
+  J.addEventListener('pointerdown', e => { joy.id = e.pointerId; J.setPointerCapture(e.pointerId); jm(e); }); J.addEventListener('pointermove', e => { if (joy.id === e.pointerId) jm(e); });
+  for (const n of ['pointerup', 'pointercancel']) J.addEventListener(n, () => { joy.id = null; joy.x = joy.y = 0; J.firstElementChild.style.transform = ''; });
+  const hold = (id, k) => { const b = $(id); b.addEventListener('pointerdown', e => { keys[k] = true; b.classList.add('on'); b.setPointerCapture(e.pointerId); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { keys[k] = false; b.classList.remove('on'); }); };
+  $('br').onclick = cord; hold('bu', 'Space'); hold('bd', 'KeyC'); $('bt').onclick = torch; $('bf').onclick = () => { keys.ShiftLeft = !keys.ShiftLeft; $('bf').classList.toggle('on', keys.ShiftLeft); };
+  $('go').onclick = start; $('again').onclick = menu; $('pb').onclick = pause; $('res').onclick = resume; $('quit').onclick = () => { $('pause').hidden = true; end('Ponor ukončen', 'Vrak tu na tebe počká.', false); };
+
+  // ---------- zvuk ----------
+  const Snd = (() => { let a, m, nz, ga, fa; const env = (g, t0, pts) => { g.gain.cancelScheduledValues(t0); g.gain.setValueAtTime(.0001, t0); pts.forEach(([dt, v]) => g.gain.linearRampToValueAtTime(v, t0 + dt)); };
+    const noise = (f, qq, type) => { const s = a.createBufferSource(); s.buffer = nz; s.loop = true; const b = a.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = qq; const g = a.createGain(); g.gain.value = 0; s.connect(b).connect(g).connect(m); s.start(0, Math.random()); return [g, b]; };
+    const tone = (f, t0, d, v, type = 'sine', f2) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .008); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g).connect(m); o.start(t0); o.stop(t0 + d + .02); };
+    let inh, exh, N = 0, lp, dl, fb, wet, lfo, next = 6; const smp = {}, loops = {};
+    // „narkotická“ cesta: dolní propust + rozkolísaná ozvěna; obojí zesiluje s parciálním tlakem dusíku
+    const chain = () => { lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 16000; lp.connect(m); dl = a.createDelay(1); dl.delayTime.value = .31; fb = a.createGain(); fb.gain.value = 0; wet = a.createGain(); wet.gain.value = 0; lp.connect(wet); wet.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(m); const o = a.createOscillator(); o.frequency.value = .23; lfo = a.createGain(); lfo.gain.value = 0; o.connect(lfo); lfo.connect(dl.delayTime); o.start(); };
+    const loop = (n, v) => { const q = smp[n]; if (!q) return; let L = loops[n]; if (!L) { const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 9000; g.gain.value = 0; s.buffer = q.b; s.loop = true; s.connect(f); f.connect(g); g.connect(m); s.start(); L = loops[n] = { s, g, f }; } L.g.gain.setTargetAtTime(v * q.g, a.currentTime, .4); };
+    // nahrávka: ořízne ticho na začátku a srovná hlasitost; když se nenačte, hraje syntetický zvuk
+    const seam = b => { const R = b.sampleRate, c = R * .06 | 0, x = R * .5 | 0, L = b.length - 2 * c - x, o = a.createBuffer(b.numberOfChannels, L, R); for (let k = 0; k < b.numberOfChannels; k++) { const i = b.getChannelData(k), d = o.getChannelData(k); for (let j = 0; j < L; j++) { const t = j / x; d[j] = t < 1 ? i[c + j] * Math.sqrt(t) + i[c + L + j] * Math.sqrt(1 - t) : i[c + j]; } } return o; }; // šev smyčky: konec se prolne do začátku
+    const load = n => fetch(`zvuk/${n}.mp3`).then(x => { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(b => a.decodeAudioData(b)).then(b => { if (['more', 'motor', 'narkoza'].includes(n)) b = seam(b); const d = b.getChannelData(0); let pk = 0, i = 0, e = 0; for (const v of d) { pk = max(pk, abs(v)); e += v * v; } while (i < d.length && abs(d[i]) < pk * .06) i++; smp[n] = { b, off: max(0, i / b.sampleRate - .02), g: min(.9 / pk, .11 / Math.sqrt(e / d.length)) }; }).catch(() => { });
+    const play = (n, l, v, rate, at = 0) => { const q = smp[n]; if (!q) return false; const s = a.createBufferSource(), g = a.createGain(), t0 = a.currentTime + at, k = rate * (.95 + Math.random() * .1), L = min(l, (q.b.duration - q.off) / k); s.buffer = q.b; s.playbackRate.value = k; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v * q.g, t0 + .04); g.gain.setValueAtTime(v * q.g, t0 + L * .65); g.gain.linearRampToValueAtTime(0, t0 + L); s.connect(g).connect(lp); s.start(t0, q.off); s.stop(t0 + L + .02); return true; };
+    const ok = () => a && a.state === 'running';
+    return { on() { try { if (!a) { a = new (window.AudioContext || webkitAudioContext)(); m = a.createGain(); m.connect(a.destination); nz = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = nz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; [ga, fa] = noise(130, .4, 'lowpass'); ga.gain.value = .22; inh = noise(1700, 1.6, 'bandpass'); exh = noise(480, .7, 'bandpass'); chain(); ['nadech', 'vydech', 'bubliny', 'more', 'skripot', 'motor', 'narkoza'].forEach(load); } a.resume(); m.gain.value = .8; } catch { a = null; } },
+      vol(v) { if (a) m.gain.setTargetAtTime(v * .8, a.currentTime, .1); },
+      get N() { return N; },
+      // prostředí: volá se každý snímek; d hloubka, boat a wreck vzdálenosti, inn uvnitř vraku
+      world(dt, d, boat, wreck, inn) { if (!ok()) return; N += (narcosis(d, O.n2) - N) * min(1, dt * .8); const T = a.currentTime, set = (p, v) => p.setTargetAtTime(v, T, .3);
+        set(lp.frequency, 16000 * Math.pow(.055, N)); set(wet.gain, .75 * N); set(fb.gain, .62 * N); set(lfo.gain, .045 * N);
+        loop('more', (inn ? .28 : .5) * (1 - .35 * N)); if (loops.more) { set(loops.more.f.frequency, max(500, 6500 * exp(-d * .05)) * (inn ? .5 : 1)); set(loops.more.s.playbackRate, 1 - .25 * N); }
+        loop('motor', .8 * exp(-boat / 7)); if (loops.motor) set(loops.motor.f.frequency, 400 + 5000 * exp(-boat / 6)); loop('narkoza', .55 * N * N);
+        if ((next -= dt) < 0) { next = 9 + Math.random() * 14; if (wreck < 24) play('skripot', 9, (inn ? 1.1 : .75) * exp(-max(0, wreck - 6) / 12), .7 + Math.random() * .35); } },
+      inhale(l, e = 0) { if (ok() && !play('nadech', l * 1.15, .9 + .4 * e, (1 + .28 * e) * (1 - .16 * N))) env(inh[0], a.currentTime, [[.15, .11], [l * .8, .09], [l, 0]]); },
+      exhale(l, e = 0) { if (!ok()) return; const t0 = a.currentTime, k = (1 + .2 * e) * (1 - .42 * N), rec = play('vydech', l * 1.5 / k, 1, k); // opojení: bubliny pomalejší, hlubší a roztahané
+        if (rec || smp.bubliny) { const c = 5; for (let i = rec ? 2 : 0; i < c; i++) play('bubliny', 3, .6 - .08 * i, (.6 + Math.random() * .6) * (1 - .45 * N), l * (1 + 1.3 * N) * (i + .5 * Math.random()) / c); if (rec) return; }
+        env(exh[0], t0, [[.1, .13], [l * .7, .08], [l, 0]]); if (!smp.bubliny) for (let i = 0; i < 11; i++) { const f = 220 + Math.random() * 420; tone(f, t0 + Math.random() * l, .09, .05, 'sine', f * 1.9); } },
+      get() { if (ok()) [523, 659, 784, 1047].forEach((f, i) => { tone(f, a.currentTime + i * .09, .9, .13); tone(f * 2.76, a.currentTime + i * .09, .4, .03); }); },
+      beep() { if (ok()) for (const i of [0, .16]) tone(2350, a.currentTime + i, .09, .09, 'square'); }, smp, click() { if (ok()) tone(900, a.currentTime, .03, .12, 'square'); } }; })();
+
+  // ---------- přístroje a hlášení ----------
+  function hud() {
+    const g = O.gauge; $('d').textContent = cz(dv.d); $('mx').textContent = cz(dv.max); $('t').textContent = mmss(dv.t * 60);
+    const deco = dv.sd > 0, stop = !deco && dv.need && dv.stop > 0 && dv.d < 6.5 && dv.d > 2.5;
+    if (!g) { $('nl').textContent = deco ? `Zast. ${dv.sd}${nb}m` : stop ? 'Bezp. zast.' : 'NDL'; $('n').textContent = deco ? dv.st : stop ? mmss(dv.stop) : Math.floor(dv.ndl); $('nb').classList.toggle('warn', deco || dv.ndl < 4 && !stop); $('ts').textContent = Math.ceil(dv.tts); }
+    else { let k = 0; const past = dv.t > pl.time || dv.d < pl.depth - 4 && dv.t > pl.time * .5; if (past) B.rows.forEach((x, i) => { if (i && dv.d < x.d + 2) k = i; }); [...$('slate').querySelectorAll('p')].forEach((p, i) => p.classList.toggle('on', i === k)); }
+    const v = max(0, dv.rate); $('ri').style.height = min(100, v / 18 * 100) + '%'; $('rb').classList.toggle('warn', v > 11); $('rb').setAttribute('aria-label', `Výstup ${Math.round(v)} m/min`);
+    $('g').textContent = Math.round(dv.bar); $('gi').style.width = dv.bar / 2 + '%'; $('gb').classList.toggle('warn', dv.bar < 60);
+    $('sv').textContent = `Světlo ${Math.ceil(dv.svit)}${nb}min`; $('sv').className = dv.svit < 6 ? 'low' : S.torch ? 'on' : ''; $('sn').textContent = reel.pts.length ? `Šňůra ${Math.round(reel.len)}${nb}m` : '';
+  }
+  const mp = V3(), mw = V3();
+  function marker() {
+    let b = null, bd = 1e9; for (const i of left()) { const d = i.g.position.distanceTo(S.pos) + (i.drobnost ? 6 : 0); if (d < bd) { bd = d; b = i; } }
+    const inn = overhead(S.pos), home = !b || dv.bar < 70 || !O.gauge && !base.has('deko') && dv.ndl < 3 || dv.sd > 0; let nm = b?.name;
+    const L = inn && (home || silt.at(S.pos) > .35) && reel.out(S.pos); // uvnitř vede ven jen šňůra
+    if (L) { mw.copy(L); nm = 'Šňůra ven'; } else if (inn && (home || silt.at(S.pos) > .35)) { $('mark').style.opacity = 0; return; }
+    else if (home) { mw.copy(LINE.top); if (S.pos.y < -7 || dv.stop > 0) { const k = min(1, max(5, -S.pos.y - 6) / -LINE.bot.y); mw.lerp(LINE.bot, k); } nm = 'Lano k lodi'; } else mw.copy(b.g.position); bd = mw.distanceTo(S.pos);
+    mp.copy(mw).project(cam); const beh = mw.clone().sub(cam.position).dot(cam.getWorldDirection(V3())) < 0; let x = mp.x, y = mp.y; if (beh) { x = -x; y = -y; } const k = max(abs(x) / .84, abs(y) / .72); if (beh || k > 1) { x /= k || 1; y /= k || 1; }
+    let X = (x * .5 + .5) * innerWidth, Y = (-y * .5 + .5) * innerHeight; const cb = $('comp').getBoundingClientRect();
+    if (X < cb.right + 75 && Y > cb.top - 70 && Y < cb.bottom + 20) cb.top > 100 ? Y = cb.top - 70 : X = cb.right + 75; X = max(72, min(innerWidth - 72, X));
+    if (msgT > 0) { const m = $('msg').getBoundingClientRect(); if (X > m.left - 60 && X < m.right + 60 && Y > m.top - 62 && Y < m.bottom + 14) Y = m.bottom + 26; }
+    $('mark').style.transform = `translate(${X}px,${Y}px)`; $('mark').lastElementChild.textContent = `${nm} ${Math.round(bd)}${nb}m`; $('mark').style.opacity = bd < 2.5 && !L ? 0 : .92;
+  }
+  function rules(dt) {
+    const inn = overhead(S.pos), g = O.gauge;
+    for (const i of items) if (!i.got && !i.gone && i.g.position.distanceTo(S.pos) < 1.45) { if (!smi(i)) { once('nk' + i.id, `${i.name} zůstane tady, bez vrakového kurzu to neber`, true, 4); continue; } i.got = true; i.g.visible = false; Snd.get(); inv(); say(`${i.name}, ${kc(i.cena)}`, false, 4); }
+    let al = false;
+    if (inn && !base.has('vrak')) { trest += dt; al = true; say(trest > 6 ? 'Bez kurzu ve vraku: bonusy jsou pryč. Ven!' : 'Do vraku bez kurzu ne! Otoč se', true, .8); }
+    else if (dv.over && !g) { al = true; say(`Pod strop! Klesni na ${dv.sd}${nb}m`, true, .6); }
+    else if (dv.rate > 12.5 && dv.d > 1) { al = true; say('Stoupáš moc rychle, zpomal', true, .8); }
+    else if (dv.bar < 50) { if (once('g50', `Rezerva 50${nb}bar. Nahoru!`, true, 4)) Snd.beep(); al = dv.bar < 25; }
+    else if (dv.bar < 100 && once('g100', `Půlka plynu pryč, zbývá 100${nb}bar`, false, 4)) Snd.beep();
+    if (!g) { if (dv.sd > 0) { if (once('deco', base.has('deko') ? `Dekomprese: první zastávka v${nb}${dv.sd}${nb}m, na hladinu ${Math.ceil(dv.tts)}${nb}min` : `NDL vypršel. Čeká tě zastávka v${nb}${dv.sd}${nb}m`, true, 5)) Snd.beep(); } else if (dv.ndl < 4) once('ndl', 'Blíží se konec NDL, začni stoupat', true, 4); }
+    else { if (dv.t > pl.time - 1 && dv.t < pl.time + 2) once('pl1', 'Za minutu podle plánu opouštíš dno', false, 5); if (dv.gf > .97) once('gfx', 'Brní tě ramena. Něco v profilu nesedí', true, 5); }
+    if ((1 - O.n2) * pAmb(dv.d) > 1.42) once('mod', `Jsi pod MOD, pO₂ je přes 1,4${nb}bar`, true, 4);
+    if (narcosis(dv.d, O.n2) > .7) once('narc', 'Dusík omamuje: bubliny zpomalily a hučí ti v hlavě', false, 5);
+    if (S.torch && dv.svit <= 0) { S.torch = false; $('bt').classList.remove('on'); say('Světlo zhaslo, baterka je prázdná', true, 4); Snd.beep(); } else if (S.torch && dv.bat <= 0 && O.zaloha) once('zal', 'Hlavní světlo dosvítilo, svítíš záložním', true, 4); else if (S.torch && dv.svit < 5) once('sv5', `Světlu zbývá 5${nb}min`, true, 4);
+    if (inn && base.has('vrak')) { if (!reel.pts.length) once('rl', touch ? 'Uvaž šňůru: tlačítko Reel' : 'Uvaž šňůru, reel je na R', false, 4); else if (!S.torch && dv.svit > 0) once('light', touch ? 'Uvnitř je tma, zapni světlo' : 'Uvnitř je tma, svítilna je na F', false, 4); if (silt.at(S.pos) > .9) once('kal', reel.pts.length ? 'Není vidět na krok. Drž se šňůry' : 'Není vidět na krok. Zastav se, kal si pomalu sedá', true, 5); }
+    if (!g && dv.need && !dv.sd && dv.stop > 0 && dv.d < 6.5 && dv.d > 2.5) once('ss', `Bezpečnostní zastávka: 3${nb}min mezi 3 a${nb}6${nb}m`, false, 5);
+    if (!g && dv.need && !dv.sd && dv.stop <= 0) once('ssok', 'Zastávka hotová, můžeš se vynořit', false, 4);
+    beep -= dt; if (al && beep < 0) { Snd.beep(); beep = .9; }
+    if (dv.bar <= 0) return end('Došel ti plyn', 'Příště otoč ponor dřív. Hodí se pravidlo třetin.', false);
+    if (dv.dcs >= 1 || dv.d < .5 && dv.gfs > 1) return end('Dekompresní nehoda', dv.fast > 3 ? 'Stoupáš moc rychle. Loď tě veze do komory.' : 'Chyběly zastávky. Loď tě veze do komory.', false);
+    if (dv.d < .5 && dv.max > 8) { const n = base.P.found.length + got().filter(i => !i.drobnost).length; end(n === 8 && base.P.found.length < 8 ? 'Karolina je kompletní' : 'Zpátky na palubě', n === 8 ? 'Všech osm předmětů je v muzeu.' : got().length ? 'Muzeum nálezy vykoupilo.' : 'Síťka zůstala prázdná, ale bezpečný ponor se počítá.', true); }
+  }
+  // víření: podle výstroje, kopu a vzdálenosti ode dna; u stropu padá rez i od bublin
+  const dn = V3(0, -1, 0), low = V3(), sc = [new THREE.Color(.013, .014, .011), new THREE.Color(.05, .11, .10)];
+  function kalime(dt) {
+    const inn = overhead(S.pos); if ((floorT -= dt) < 0) { floorT = .15; floor = castRay(S.pos, dn, 4); }
+    const near = max(0, 1 - floor / (inn ? 3.2 : 1.7)), k = O.kop * (C.fast ? (O.frog ? 4 : 2) : 1); low.copy(S.pos).addScaledVector(S.dir, -.9); low.y -= min(floor, 1.2) * .5;
+    if (inn) silt.add(low, dt * k * S.eff * (.35 + 1.0 * near) + dt * .012); else if (near > 0) silt.add(low, dt * k * S.eff * near * .5);
+    silt.step(dt, overL);
+    const v = U.uSilt; v.value += (max(silt.at(S.pos), silt.at(cam.position)) - v.value) * min(1, dt * 2.2); U.uSiltC.value.copy(sc[0]).multiplyScalar(1 + 3.4 * diver.tu.tOn.value * (S.sila ?? 1)).lerp(sc[1], 1 - U.uIn.value);
+  }
+
+  // ---------- smyčka ----------
+  const wl = V3(), wreckD = p => { wl.copy(p).applyMatrix4(SHIP.inv); return hypot(max(0, abs(wl.x) - 23), max(0, wl.y - 9, -wl.y), max(0, abs(wl.z) - 4.4)); }; // vzdálenost k vraku
+  const o = V3(), want = V3(), fwd = V3(), right = V3(), mouth = V3(); let last = performance.now(), n = 0;
+  function sim(dt) {
+    t += dt; U.uT.value = t;
+    if (mode === 'play') {
+      dirs(); let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y, s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x; if (f < 0) f *= .55;
+      right.set(cos(S.yaw), 0, -sin(S.yaw)); C.move.copy(S.dir).multiplyScalar(f).addScaledVector(right, s * .65); if (C.move.lengthSq() > 1) C.move.normalize();
+      const R = hypot(S.pos.x, S.pos.z); if (R > 52) { C.move.x -= S.pos.x / R * (R - 52) * .2; C.move.z -= S.pos.z / R * (R - 52) * .2; once('cur', 'Proud tě žene zpátky k vraku', false, 3); }
+      C.ud = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0); C.fast = !!(keys.ShiftLeft || keys.ShiftRight); C.eff = min(1, C.move.length()); C.torch = S.torch; S.eff += ((C.fast ? 1.25 : .75) * C.eff - S.eff) * min(1, dt * 4);
+      for (let k = 0, m = Math.ceil(dt / .02); k < m; k++) dv.step(dt / m, C, S.pos);
+      const per = 4.6 - 1.7 * min(1, S.eff), b0 = br; br = (br + dt / per) % 1; if (br < b0) Snd.inhale(per * .36, min(1, S.eff)); if (b0 < .42 && br >= .42) Snd.exhale(per * .45, min(1, S.eff));
+      if (br > .42 && br < .82 && (tick += dt) > .09) { tick = 0; diver.head.localToWorld(mouth.set(0, -.08, -.22)); diver.exhale(mouth); }
+      kalime(dt); reel.update(S.pos); S.frog = O.frog && !C.fast; S.sila = dv.bat > 0 ? O.sila * min(1, .35 + dv.bat / 4) : .5;
+      Snd.world(dt, dv.d, S.pos.distanceTo(world.boat.position), wreckD(S.pos), inside(S.pos)); rules(dt); if (msgT > 0 && (msgT -= dt) <= 0) $('msg').style.opacity = 0;
+    } else if (mode === 'menu') { // potápěč krouží kolem přídě, kamera ho sleduje
+      const a = t * .05 + 1.1; S.pos.set(20 + 2.4 * cos(a * 2), -21.5 + sin(a * 3) * .5, 4 + 2.4 * sin(a * 2)); S.yaw = -a * 2 - PI; S.pitch = -.1; S.eff = .5; S.torch = true; S.frog = O.frog; S.sila = 1; U.uSilt.value = 0; dirs(); if ((tick += dt) % 3.4 < 1.3 && tick % .1 < dt) { diver.head.localToWorld(mouth.set(0, -.08, -.22)); diver.exhale(mouth); }
+    }
+    if (mode === 'end') Snd.world(dt, 0, 99, 99, 0);
+    diver.update(dt, t, S); world.fish.update(t, dt, S.pos);
+    items.forEach(i => { i.g.rotation.y = t * .7 + i.k; i.g.position.y = i.y + .06 * sin(t * 1.6 + i.k); i.m.emissiveIntensity = .5 + .4 * sin(t * 2.5 + i.k); });
+    world.boat.position.y = .15 + .12 * sin(t * .9); world.boat.rotation.set(.04 * sin(t * .7), 0, .05 * sin(t * .8 + 1));
+    // kamera
+    if (mode === 'menu') { const a = .55 + .22 * sin(t * .06); cp.set(27 * cos(a) + 2, -21.5 + 1.2 * sin(t * .1), 22 * sin(a) + 8); cl.set(innerWidth > 700 ? 3 : 9, innerWidth > 700 ? -24 : -27, -1); cam.position.copy(cp); }
+    else { o.copy(S.pos).add(V3(0, .42, 0)); fwd.copy(S.dir); const inn = U.uIn.value; want.copy(fwd).multiplyScalar(-(3.3 - 1.2 * inn)).add(V3(0, .45 - .2 * inn, 0)); const L = want.length(); want.divideScalar(L); const far = max(.25, castRay(o, want, L + .35) - .3);
+      const D = min(L, far); cam.userData.D = D < (cam.userData.D ?? L) ? D : (cam.userData.D ?? L) + (D - (cam.userData.D ?? L)) * min(1, dt * 3); cp.copy(o).addScaledVector(want, cam.userData.D); cp.y = min(cp.y, -.22);
+      cam.position.lerp(cp, 1 - exp(-dt * 16)); cl.copy(S.pos).addScaledVector(fwd, 5).add(V3(0, .35, 0)); }
+    cam.lookAt(cl); if (!calm && mode === 'play') cam.rotateZ(.012 * sin(t * .7)); cam.updateMatrixWorld();
+    diver.root.visible = mode === 'menu' || cam.position.distanceTo(S.pos) > .85;
+    U.uIn.value += (inside(cam.position) - U.uIn.value) * min(1, dt * 2.5); water.back.position.copy(cam.position); water.back.position.y = cam.position.y;
+    const u = pipe.u; u.tP.value.copy(diver.tu.tP.value); u.tDir.value.copy(diver.tu.tDir.value); u.tOn.value = diver.tu.tOn.value;
+    const al = mode === 'play' && (dv.over && !O.gauge || dv.rate > 12.5 && dv.d > 1); hurt += ((al ? .55 : 0) + (mode === 'play' ? dv.dcs * .7 + (dv.bar < 25 ? .35 : 0) : 0) - hurt) * min(1, dt * 3); u.hurt.value = min(1, hurt); u.narc.value += ((mode === 'play' && !calm ? max(0, min(1, (narcosis(dv.d, O.n2) - .55) / .8)) : 0) - u.narc.value) * min(1, dt); fade += ((mode === 'end' ? .5 : mode === 'pause' ? .6 : mode === 'menu' ? .5 : 1) - fade) * min(1, dt * 2.5); u.fade.value = fade;
+  }
+  function draw() { if (n++ % (touch ? 3 : 2) === 0) r.shadowMap.needsUpdate = true; r.info.reset(); pipe.render(scene, cam); }
+  function frame(now) {
+    requestAnimationFrame(frame); const ms = now - last; last = now; if (hra.stop) return; const dt = min(.05, ms / 1000);
+    if (mode !== 'pause') sim(dt); draw(); if (mode === 'play') { marker(); if ((hudT -= dt) < 0) { hudT = .12; hud(); } }
+    if (n > 30 && ms < 400) { if (ms > 24) { slow++; good = 0; } else { slow = max(0, slow - .5); good++; } if (slow > 45 && q > qMin) { q = max(qMin, q * .82); slow = 0; size(); } else if (good > 900 && ms < 12 && q < qMax) { q = min(qMax, q * 1.12); good = 0; size(); } }
+  }
+  const hra = window.hra = { S, keys, items, base, reel, get silt() { return silt; }, get dv() { return dv; }, get mode() { return mode; }, get O() { return O; }, start, menu, cord, sim, draw, Snd, hud, marker, cam, r, SHIP, U, overhead, diver, stop: false };
+  const F = ['bar', 't', 'max', 'bcd', 'dcs', 'fast', 'stop', 'need', 'p', 'anchor', 'bat', 'bat2', 'viol', 'deko', 'log'];
+  window.claude?.hot?.snapshot?.(() => mode === 'play' || mode === 'pause' ? { v: 2, pos: S.pos.toArray(), yaw: S.yaw, pitch: S.pitch, trest, got: items.map(i => [i.got, i.gone, ...i.g.position.toArray()]), d: Object.fromEntries(F.map(k => [k, dv[k]])) } : {});
+  sim(.016); $('load').textContent = ''; $('go').disabled = false;
+  if (saved?.v === 2) { start(); S.pos.fromArray(saved.pos); S.yaw = saved.yaw; S.pitch = saved.pitch; trest = saved.trest; Object.assign(dv, saved.d); saved.got.forEach(([g, z, x, y, w], i) => { const e = items[i]; e.got = g; e.gone = z; e.g.visible = !g && !z; e.g.position.set(x, y, w); e.y = y; }); inv(); cam0(); hud(); pause(); }
+  requestAnimationFrame(frame);
+}
+const go = d => setTimeout(() => { try { boot(d); } catch (e) { console.error(e); $('load').textContent = 'Hru se nepodařilo spustit. Zkus stránku načíst znovu.'; } }, 30);
+window.claude?.hot?.ready ? window.claude.hot.ready(go) : go(window.claude?.hot?.data);

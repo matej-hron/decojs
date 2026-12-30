@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<title>Vrak Karolina, zvuky elevenlabs.io</title>
+<meta name="description" content="Potápěčská 3D hra: ponory na potopený parník s plánovačem podle ZH-L16C. Zvuky: elevenlabs.io">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="styl.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head><body>
+<canvas id="c" aria-label="Trojrozměrný pohled pod vodu"></canvas>
+
+<div id="hud" hidden>
+  <div id="comp" aria-label="Potápěčský počítač">
+    <div id="rb" role="img" aria-label="Rychlost výstupu"><i id="ri"></i></div>
+    <div><span>Hloubka m</span><b id="d">0,0</b></div>
+    <div id="nb"><span id="nl">NDL</span><b id="n">99</b></div>
+    <div id="mb" hidden><span>Max. m</span><b id="mx">0,0</b></div>
+    <div id="tb2"><span>TTS min</span><b id="ts">0</b></div>
+    <div class="sm" id="cb"><span>Čas</span><b id="t">0:00</b></div>
+    <div class="sm" id="gb"><span>Láhev bar</span><b id="g">200</b><div class="bar"><i id="gi"></i></div></div>
+  </div>
+  <p id="gear"><span id="sv"></span><span id="sn"></span></p>
+  <div id="slate" hidden></div>
+  <ul id="inv" aria-label="Síťka s nálezy"></ul>
+  <div id="mark"><i></i><b></b></div>
+  <p id="msg" role="status"></p>
+  <button id="pb" aria-label="Pozastavit">II</button>
+  <div id="touch"><div id="joy"><i></i></div><div id="tb"><button id="bu">Nahoru</button><button id="bd">Dolů</button><button id="bt">Světlo</button><button id="bf">Rychle</button><button id="br" hidden>Reel</button></div></div>
+</div>
+
+<main id="menu">
+  <div>
+    <h1>Vrak Karolina</h1>
+    <p class="uvod">Parník leží ve 30&nbsp;metrech. Vynes, co najdeš kolem něj, a&nbsp;muzeum ti zaplatí. Dovnitř plav, až na to budeš mít kurz a&nbsp;výstroj.</p>
+    <p id="ucet"><b id="kc"></b><span id="nal"></span></p>
+    <p id="load" role="status">Napouštím moře…</p>
+    <button id="go" disabled>Skočit do vody</button>
+    <nav id="tabs" aria-label="Základna"><button data-t="t1" aria-pressed="true">Plán</button><button data-t="t2" aria-pressed="false">Výstroj</button><button data-t="t3" aria-pressed="false">Kurzy</button><button data-t="t4" aria-pressed="false">Nálezy</button><button data-t="t5" aria-pressed="false">Ovládání</button></nav>
+    <section id="t1">
+      <div class="r"><span>Přístroj</span><div class="seg" id="smod"></div></div>
+      <div class="r"><span>Plyn</span><div class="seg" id="sgas"></div></div>
+      <div class="r"><span>GF</span><div class="seg" id="sgf"></div></div>
+      <div class="r"><span>Hloubka</span><div class="st"><button id="dm" aria-label="Mělčeji">−</button><b id="pD"></b><button id="dp" aria-label="Hlouběji">+</button></div></div>
+      <div class="r"><span>Čas na dně</span><div class="st"><button id="tm" aria-label="Kratší čas">−</button><b id="pT"></b><button id="tp" aria-label="Delší čas">+</button></div></div>
+      <div id="pout"></div>
+      <p class="note">S&nbsp;počítačem je plán jen orientační. V&nbsp;režimu gauge vidíš pod vodou jen hloubku, čas a&nbsp;destičku s&nbsp;plánem. Za dodržení je 2&nbsp;500&nbsp;Kč navíc.</p>
+      <h3>Tabulka</h3><div class="sc"><table id="tab"></table></div>
+      <h3>Podle čeho se ponor hodnotí</h3><p class="note" id="mdl"></p>
+    </section>
+    <section id="t2" hidden><ul class="shop" id="obchod"></ul></section>
+    <section id="t3" hidden><ul class="shop" id="skola"></ul></section>
+    <section id="t4" hidden><ul id="nalezy"></ul><p class="note">Drobnosti kolem vraku se při každém ponoru objeví jinde a&nbsp;platí se pokaždé.</p></section>
+    <section id="t5" hidden>
+      <label><input type="checkbox" id="auto"> Kompenzátor vyrovnává vztlak sám</label>
+      <dl id="keys"><dt>Myš</dt><dd>směr plavání</dd><dt>W A S D</dt><dd>ploutve</dd><dt>Mezerník / C</dt><dd>nahoru / dolů, ručně nafouknout / upustit kompenzátor</dd><dt>Shift</dt><dd>rychle, ale za plyn</dd><dt>F</dt><dd>svítilna</dd><dt>R</dt><dd>uvázat a&nbsp;odložit reel</dd><dt>P</dt><dd>pauza</dd></dl>
+      <p id="dotyk">Levým palcem plaveš, tahem kdekoli jinde se rozhlížíš. Na šířku je víc vidět.</p>
+      <p class="note">Jedna sekunda hry je šest sekund ponoru. Je to hra, skutečný ponor podle ní neplánuj.</p>
+      <p class="note">Zvuky: ElevenLabs, <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>. Výpočet dekomprese: <a href="../index.html">decotheory.eu</a>.</p>
+    </section>
+  </div>
+</main>
+
+<section id="pause" class="card" hidden><h2>Pauza</h2><button id="res">Pokračovat</button><button id="quit" class="alt">Ukončit ponor</button></section>
+<section id="end" class="card" hidden><h2 id="et"></h2><p id="ep"></p><div id="eg"></div><ul id="er"></ul><ul id="ev"></ul><p id="em" class="note"></p><button id="again">Zpátky na základnu</button></section>
+<script type="module" src="hra.js"></script>
+</body></html>

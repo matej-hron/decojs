@@ -210,7 +210,7 @@ If you add new files, add them to this array.
 
 ### What gets published
 Only an allow-list of site files is deployed (`scripts/build-pages.mjs`: top-level `*.html`, `sw.js`,
-`manifest.json`, `CNAME`, `.nojekyll`, and `css/ data/ fonts/ icons/ images/ js/ lab/ locales/ sandbox/ videos/`).
+`manifest.json`, `CNAME`, `.nojekyll`, and `css/ data/ fonts/ icons/ images/ js/ lab/ locales/ sandbox/ videos/ vrak/`).
 `tests/`, `docs/`, `supabase/`, `wiki/`, `scripts/`, `resources/` are never served. A new top-level folder
 the site needs must be added to `SITE_DIRS`. The build (also run in CI) fails if a `STATIC_ASSETS` entry or a
 local `href`/`src` in a published page is missing from the output.
