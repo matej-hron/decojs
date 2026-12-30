@@ -234,6 +234,7 @@ export function collide(p, r) { // vytlačí kouli z vraku a ze dna; vrací, zda
     if (hit) p.copy(lp).applyMatrix4(SHIP.m);
   }
   for (const [x, y, z, R] of loc.rocks) { const d = hypot(p.x - x, p.y - y, p.z - z); if (d < R + r) { const k = (R + r) / d; p.set(x + (p.x - x) * k, y + (p.y - y) * k, z + (p.z - z) * k); hit = true; } }
+  if (loc.meze) { const [a, b, c, d] = loc.meze; p.x = max(a + r, min(b - r, p.x)); p.z = max(c + r, min(d - r, p.z)); }
   // dno: na mírném svahu vytlačí nahoru, u stěny do strany
   for (let i = 0; i < 4; i++) { const h = ground(p.x, p.z), pen = h + r - p.y; if (pen <= 0) break; hit = true; const e = .3, gx = (ground(p.x + e, p.z) - h) / e, gz = (ground(p.x, p.z + e) - h) / e, q = min(pen, 1.2) / (1 + gx * gx + gz * gz); p.x -= gx * q; p.z -= gz * q; p.y += q; }
   const h = ground(p.x, p.z) + r * .3; if (p.y < h) p.y += min(h - p.y, .25);

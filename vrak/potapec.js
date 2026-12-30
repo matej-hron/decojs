@@ -11,10 +11,11 @@ export const narcosis = (d, n2 = AIR_N2) => max(0, min(1, (n2 * pAmb(d) - 2.4) /
 
 // ---------- model ----------
 export class Diver {
-  constructor(scene) {
-    const R = this.root = new THREE.Group(); Object.assign(this, makeBody(R));
-    scene.add(R);
-    this.spot = new THREE.SpotLight(0xfff0d0, 0, 34, .42, .55, 1.25); scene.add(this.spot, this.spot.target); this.ph = 0; this.q = new THREE.Quaternion(); this.e = new THREE.Euler(0, 0, 0, 'YXZ'); this.roll = 0;
+  // host: další potápěč ve scéně, bez vlastního světla a částic
+  constructor(scene, host = false) {
+    this.host = host; const R = this.root = new THREE.Group(); Object.assign(this, makeBody(R));
+    scene.add(R); this.mat0 = this.leg[0].h.children[0].material;
+    if (!host) { this.spot = new THREE.SpotLight(0xfff0d0, 0, 34, .42, .55, 1.25); scene.add(this.spot, this.spot.target); } this.ph = 0; this.q = new THREE.Quaternion(); this.e = new THREE.Euler(0, 0, 0, 'YXZ'); this.roll = 0;
     // bubliny – poloměr roste podle Boylea
     this.N = 420; this.bi = 0; this.bub = Array.from({ length: this.N }, () => ({ p: V3(0, 9, 0), r: 0, y0: 0, a: 0 }));
     const g = new THREE.BufferGeometry(); this.bp = new Float32Array(this.N * 4); g.setAttribute('b', new THREE.BufferAttribute(this.bp, 4)); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.N * 3), 3));
@@ -22,6 +23,7 @@ export class Diver {
     this.pts = new THREE.Points(g, shader(`attribute vec4 b; uniform float sc; varying vec3 vP; varying float r; void main(){ vP=b.xyz; r=b.w; vec4 m=viewMatrix*vec4(b.xyz,1.); gl_Position=projectionMatrix*m; gl_PointSize=b.w>0.?clamp(sc*b.w*2./max(-m.z,.3),1.5,90.):0.; }`,
       `varying vec3 vP; varying float r; void main(){ vec2 q=gl_PointCoord*2.-1.; q.y*=1.25; float d=dot(q,q); if(r<=0.||d>1.) discard; float rim=smoothstep(.35,1.,d); vec3 L=sunAtt(-vP.y)*vec3(1.,1.1,1.1);
        vec3 c=L*(.12+.75*rim*smoothstep(.9,-.6,q.y)+1.8*smoothstep(.16,.0,length(q-vec2(-.35,-.45)))+.35*rim); float a=.22+.75*rim; gl_FragColor=vec4(inWater(c,vP,cameraPosition),a); }`, { transparent: true, depthWrite: false }, { sc: this.scale })); this.pts.frustumCulled = false; scene.add(this.pts);
+    if (host) return;
     // vznášející se částice
     const n = 1400, sp = new Float32Array(n * 3).map(() => Math.random()); const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
     this.snow = new THREE.Points(sg, shader(`uniform float sc,uT; varying vec3 vP; varying float o; void main(){ vec3 p=position*18.+vec3(uT*.12,-uT*.05,uT*.07)+.25*sin(uT*.4+position.zxy*40.); p=mod(p-cameraPosition,18.)-9.+cameraPosition; vP=p; vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; float z=-m.z; o=smoothstep(9.,4.,z)*smoothstep(.3,1.2,z)*step(p.y,-.2); gl_PointSize=clamp(sc*.007*(.5+position.x)/max(z,.3),1.,5.); }`.replace('uniform float sc,uT;', 'uniform float sc; uniform float uT;'),
@@ -38,8 +40,8 @@ export class Diver {
         const c = ((this.ph * .16) % 1 + 1) % 1, sq = c < .35 ? c / .35 : c < .55 ? 1 - (c - .35) / .2 : 0, op = c < .2 ? 0 : c < .4 ? (c - .2) / .2 : c < .62 ? 1 - (c - .4) / .22 : 0, e = min(1, .25 + s.eff);
         h.rotation.x = .08 + .34 * sq * e; k.rotation.x = -.85 - .6 * sq * e; h.rotation.y = q * (.08 + .42 * op * e); f.rotation.x = .72 + .28 * sq * e; f.rotation.y = q * .6 * op * e; b1.rotation.x = -.10 * op * e; b2.rotation.x = -.22 * op * e; } });
     this.head.rotation.x = .22 + s.pitch * .1; this.al[0].rotation.x = -.62 + .05 * sin(t * 1.1); this.ar[0].rotation.x = -.42 + .04 * sin(t * .8 + 1);
-    R.updateMatrixWorld(); const lp = this.tu.tP.value, ld = this.tu.tDir.value; this.lamp.getWorldPosition(lp); ld.copy(s.dir); lp.addScaledVector(ld, .15);
-    this.spot.position.copy(lp); this.spot.target.position.copy(lp).add(ld); this.tu.tOn.value += ((s.torch ? 1 : 0) - this.tu.tOn.value) * min(1, dt * 12); this.spot.intensity = 70 * this.tu.tOn.value * (s.sila ?? 1); this.glass.material.color.setScalar(.1 + 7 * this.tu.tOn.value);
+    R.updateMatrixWorld(); if (!this.host) { const lp = this.tu.tP.value, ld = this.tu.tDir.value; this.lamp.getWorldPosition(lp); ld.copy(s.dir); lp.addScaledVector(ld, .15);
+    this.spot.position.copy(lp); this.spot.target.position.copy(lp).add(ld); this.tu.tOn.value += ((s.torch ? 1 : 0) - this.tu.tOn.value) * min(1, dt * 12); this.spot.intensity = 70 * this.tu.tOn.value * (s.sila ?? 1); this.glass.material.color.setScalar(.1 + 7 * this.tu.tOn.value); }
     this.bub.forEach((b, i) => { const o = i * 4; if (b.r) { const k = pow(pAmb(b.y0) / pAmb(-b.p.y), 1 / 3), r = b.r * k; b.p.y += dt * (.75 + r * 14); b.p.x += dt * .35 * sin(t * 5 + b.a); b.p.z += dt * .35 * cos(t * 4.3 + b.a * 2); if (b.p.y > -.05) b.r = 0; this.bp[o + 3] = b.r ? r : 0; } else this.bp[o + 3] = 0; this.bp[o] = b.p.x; this.bp[o + 1] = b.p.y; this.bp[o + 2] = b.p.z; });
     this.pts.geometry.attributes.b.needsUpdate = true;
   }

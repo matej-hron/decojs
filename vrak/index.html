@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <title>Vrak Karolina, zvuky elevenlabs.io</title>
-<meta name="description" content="Potápěčská 3D hra: zatopený lom, parník Karolina a vrak Baron Gautsch s plánovačem podle ZH-L16C. Zvuky: elevenlabs.io">
+<meta name="description" content="Potápěčská 3D hra: výcvik v bazénu, zatopený lom, parník Karolina a vrak Baron Gautsch s plánovačem podle ZH-L16C. Zvuky: elevenlabs.io">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -20,24 +20,31 @@
     <div class="sm" id="cb"><span>Čas</span><b id="t">0:00</b></div>
     <div class="sm" id="gb"><span>Láhev bar</span><b id="g">200</b><div class="bar"><i id="gi"></i></div></div>
   </div>
-  <p id="gear"><span id="sv"></span><span id="vz"></span><span id="sn"></span></p>
+  <p id="gear"><span id="pl"></span><span id="sv"></span><span id="vz"></span><span id="vk"></span><span id="sn"></span></p>
   <div id="slate" hidden></div>
   <ul id="inv" aria-label="Síťka s nálezy"></ul>
   <div id="blesk"></div>
   <div id="mark"><i></i><b></b></div>
+  <div id="pokyn" hidden><p id="ptx" role="status"></p><i><i id="pbar"></i></i></div>
   <p id="msg" role="status"></p>
   <button id="pb" aria-label="Pozastavit">II</button>
-  <div id="touch"><div id="joy"><i></i></div><div id="tb"><button id="bu">Nahoru</button><button id="bd">Dolů</button><button id="bt">Světlo</button><button id="bf">Rychle</button><button id="br" hidden>Reel</button><button id="fo" hidden>Foto</button></div></div>
+  <div id="touch"><div id="joy"><i></i></div><div id="tb"><button id="bu">Nahoru</button><button id="bd">Dolů</button><button id="bt">Světlo</button><button id="bf">Rychle</button><button id="br" hidden>Reel</button><button id="fo">Vak</button></div></div>
 </div>
 
 <main id="menu">
   <div>
     <h1 id="nazev">Vrak Karolina</h1>
     <p class="uvod" id="uvod"></p>
+    <div class="seg" id="rezim" role="group" aria-label="Režim"></div>
+    <div id="lekce" role="group" aria-label="Lekce" hidden></div>
     <div id="lok" role="group" aria-label="Lokalita"></div>
     <p id="ucet"><b id="kc"></b><span id="nal"></span></p>
     <p id="load" role="status">Napouštím vodu…</p>
+    <h3 id="zakh">Zakázka na tenhle ponor</h3>
+    <div id="zak" role="group" aria-label="Zakázka"></div>
     <button id="go" disabled>Skočit do vody</button>
+    <div id="volne" hidden><p class="note">Všechna místa, výstroj i&nbsp;kurzy jsou otevřené. Nic se nepočítá do kariéry.</p><label><input type="checkbox" id="nekon"> Plyn a&nbsp;světlo nedojdou</label><label><input type="checkbox" id="bezneh"> Nehody ponor neukončí</label></div>
+    <div id="plany">
     <nav id="tabs" aria-label="Základna"><button data-t="t1" aria-pressed="true">Plán</button><button data-t="t2" aria-pressed="false">Výstroj</button><button data-t="t3" aria-pressed="false">Kurzy</button><button data-t="t4" aria-pressed="false">Nálezy</button><button data-t="t5" aria-pressed="false">Ovládání</button></nav>
     <section id="t1">
       <div class="r"><span>Přístroj</span><div class="seg" id="smod"></div></div>
@@ -55,15 +62,16 @@
     <section id="t4" hidden><div class="mapa" id="mapa"></div><p class="note leg" id="leg"><i class="c"></i>venku <i class="c zam"></i>uvnitř (vrakový kurz) <i class="c got"></i>hotové</p><ul id="nalezy"></ul><p class="note" id="drobne"></p></section>
     <section id="t5" hidden>
       <label><input type="checkbox" id="auto"> Snadný režim: žaket vyrovnává vztlak sám</label>
-      <dl id="keys"><dt>Myš</dt><dd>směr plavání</dd><dt>W A S D</dt><dd>ploutve, dozadu jen s&nbsp;tech ploutvemi</dd><dt>Mezerník / C</dt><dd>přifouknout / upustit žaket</dd><dt>Shift</dt><dd>rychle, ale za plyn</dd><dt>F</dt><dd>svítilna</dd><dt>R</dt><dd>uvázat a&nbsp;odložit reel</dd><dt>E</dt><dd>vyfotit (na Baronu Gautschovi)</dd><dt>P</dt><dd>pauza</dd></dl>
+      <dl id="keys"><dt>Myš</dt><dd>směr plavání</dd><dt>W A S D</dt><dd>ploutve, dozadu jen s&nbsp;tech ploutvemi</dd><dt>Mezerník / C</dt><dd>přifouknout / upustit žaket</dd><dt>Shift</dt><dd>rychle, ale za plyn</dd><dt>F</dt><dd>svítilna</dd><dt>R</dt><dd>uvázat a&nbsp;odložit reel</dd><dt>E</dt><dd>vak: přivázat, držením plnit, ťuknutím pustit; na Gautschovi vyfotit</dd><dt>P</dt><dd>pauza</dd></dl>
       <p id="dotyk">Levým palcem plaveš, tahem kdekoli jinde se rozhlížíš. Na šířku je víc vidět.</p>
       <p class="note">Jedna sekunda hry je šest sekund ponoru. Je to hra, skutečný ponor podle ní neplánuj.</p>
       <p class="note">Zvuky: ElevenLabs, <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>. Výpočet dekomprese: <a href="../index.html">decotheory.eu</a>.</p>
     </section>
+    </div>
   </div>
 </main>
 
-<section id="pause" class="card" hidden><h2>Pauza</h2><div class="mapa" id="pmapa"></div><p class="note" id="pm"></p><button id="res">Pokračovat</button><button id="quit" class="alt">Ukončit ponor</button></section>
-<section id="end" class="card" hidden><h2 id="et"></h2><p id="ep"></p><div id="eg"></div><ul id="er"></ul><ul id="ev"></ul><p id="em" class="note"></p><button id="again">Zpátky na základnu</button></section>
+<section id="pause" class="card" hidden><h2>Pauza</h2><div class="mapa" id="pmapa"></div><p class="note" id="pz"></p><p class="note" id="pm"></p><button id="res">Pokračovat</button><button id="quit" class="alt">Ukončit ponor</button></section>
+<section id="end" class="card" hidden><h2 id="et"></h2><p id="ep"></p><div id="eg"></div><ul id="er"></ul><ul id="ev"></ul><p id="em" class="note"></p><button id="dalsi" hidden></button><button id="again">Zpátky na základnu</button></section>
 <script type="module" src="hra.js"></script>
 </body></html>

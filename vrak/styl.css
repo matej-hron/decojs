@@ -104,3 +104,12 @@ a{color:#ffcf6b}var{font-style:italic}sub{font-size:.75em;line-height:0}
 .mapa .bu{fill:#c4553f;stroke:none}.mapa .pl{fill:#d8cfa0;stroke:none}
 .mapa .he path{stroke:#e6e2d4;stroke-width:1.6;fill:none}.mapa .he ellipse{fill:#e6e2d4}
 #br:has(+#fo:not([hidden])){grid-column:auto!important}
+#zak{display:grid;gap:6px;max-width:440px;margin:0 0 14px}#zak button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:8px 13px;min-height:52px;background:#ffffff1f;color:var(--foam);line-height:1.2}#zak span b{display:block}#zak span span{font-size:15px;font-weight:500}#zak .kc{color:#ffcf6b;white-space:nowrap}#zak button.on{background:var(--foam);color:#062a33}#zak .on .kc{color:#7a4a00}
+#inv .zk{font-weight:500}.touch #gear{flex-wrap:wrap;gap:0 12px;max-width:210px}
+#rezim{max-width:440px;margin:0 0 14px;gap:6px}#rezim button{min-height:48px;font-size:18px}
+#lekce{display:grid;gap:6px;max-width:440px;margin:0 0 14px}#lekce button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:8px 13px;min-height:52px;background:#ffffff1f;color:var(--foam);line-height:1.2}#lekce span b{display:block}#lekce span span{font-size:15px;font-weight:500}#lekce button.on{background:var(--foam);color:#062a33}.hv{color:#ffcf6b;letter-spacing:1px;white-space:nowrap}#lekce .on .hv{color:#7a4a00}
+#volne{max-width:440px;margin-top:10px}
+#pokyn{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);width:min(520px,calc(100vw - 180px));padding:12px 16px 14px;border-radius:10px;background:#04252ee0;pointer-events:none}#pokyn p{margin:0;font-size:21px;font-weight:700;line-height:1.2;text-align:center;text-wrap:balance}#pokyn>i{display:block;height:6px;margin-top:10px;border-radius:3px;background:#ffffff2e;overflow:hidden}#pbar{display:block;height:100%;width:0;background:#ffcf6b;transition:width .15s linear}
+.skola #msg{top:26%}
+@media(max-width:560px){#pokyn{top:calc(max(10px,env(safe-area-inset-top)) + 128px);width:calc(100vw - 24px);padding:10px 14px 12px}#pokyn p{font-size:19px}}
+@media(max-height:500px){#pokyn{width:min(360px,40vw);padding:8px 12px 10px}#pokyn p{font-size:17px}.touch .skola #msg{top:42%}}
