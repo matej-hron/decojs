@@ -97,6 +97,12 @@ export function makeBase(touch) {
     for (const i of ['lok', 'plany']) $(i).hidden = v; for (const i of ['ucet', 'zakh', 'zak']) $(i).hidden = !k; $('volne').hidden = st.rez !== 'vol'; $('lekce').hidden = !v; $('auto').closest('label').hidden = v;
     $('go').textContent = v ? lekce().id === 'uvod' ? 'Začít tutoriál' : 'Proplavat obruče' : 'Skočit do vody';
     $('lekce').replaceChildren(...LEKCE.map((l, n) => { const h = P.vyc[l.id], on = l === lekce(), b = el('button', on ? 'on' : ''), t = el('span'), s = el('b', 'hv', h ? 'Hotovo' : l.navic ? '' : '2 minuty'); b.type = 'button'; b.setAttribute('aria-pressed', on); t.append(el('b', '', l.name), el('span', '', l.txt)); b.append(t, s); b.onclick = () => { st.lek = l.id; save(); drawRez(); $('lekce').children[n].focus({ preventScroll: true }); }; return b; })); }
+  // smazání uloženého postupu; objekt nastavení zůstává tentýž, drží si ho celá základna
+  function smaz() { const n = NEW(); for (const k in st) delete st[k]; Object.assign(st, n.set, { zak: 1, rez: 'vyc' }); for (const k in P) delete P[k]; Object.assign(P, n, { set: st }); dej(LOKALITY[0]); try { localStorage.removeItem('karolina'); localStorage.removeItem(KEY); } catch { } draw(); base.changed?.(); }
+  const ptej = x => { $('rza').hidden = !x; $('rz').hidden = x; };
+  $('rz').onclick = () => { $('rzs').textContent = ''; ptej(true); $('rzn').focus({ preventScroll: true }); $('rza').scrollIntoView({ block: 'nearest' }); };
+  $('rzn').onclick = () => { ptej(false); $('rz').focus({ preventScroll: true }); };
+  $('rzo').onclick = () => { smaz(); ptej(false); $('rzs').textContent = 'Smazáno. Začínáš od nuly.'; $('rz').focus({ preventScroll: true }); };
   // konec tutoriálu; vrací jednorázovou odměnu do začátku a nejlepší čas
   function splnena(id, cas) { P.vyc[id] = 1; let odmena = 0, C = P.casy ??= {}; C[id] = Math.min(C[id] ?? Infinity, cas); if (id === 'uvod' && !P.vycOK) { P.vycOK = 1; P.kc += odmena = 1500; } save(); draw(); return { odmena, best: C[id] }; }
   function doLomu() { st.rez = 'kar'; if (!smiLok(L())) dej(LOKALITY[0]); if (st.gas === 'nx' && !has('nitrox')) st.gas = 'air'; save(); draw(); base.changed?.(); }
