@@ -32,7 +32,7 @@ export class Diver {
   exhale(pos, n = 9, vel = 1) { for (let i = 0; i < n; i++) { const b = this.bub[this.bi++ % this.N]; b.p.copy(pos).add(V3((Math.random() - .5) * .16, (Math.random() - .5) * .1, (Math.random() - .5) * .16)); b.r = (.010 + .024 * pow(Math.random(), 2)) * vel; b.y0 = -pos.y; b.a = Math.random() * 6; } }
   update(dt, t, s) { // s: poloha, směr, úsilí, svítilna
     const R = this.root; R.position.copy(s.pos); const dy = Math.atan2(sin(s.yaw - (this.py ?? s.yaw)), cos(s.yaw - (this.py ?? s.yaw))); this.py = s.yaw;
-    this.roll += (max(-.6, min(.6, dy / max(dt, .001) * .28)) - this.roll) * min(1, dt * 3);
+    this.roll += (max(-.6, min(.6, dy / max(dt, .001) * .28)) + (s.naklon ?? 0) - this.roll) * min(1, dt * 3);
     this.e.set(s.pitch * .85 + .04 + .03 * sin(t * .9), s.yaw, this.roll); this.q.setFromEuler(this.e); R.quaternion.slerp(this.q, 1 - exp(-dt * 7));
     this.ph += dt * (1.6 + s.eff * 6.5) * (s.zpet ? -1 : 1); const am = .10 + .30 * s.eff;
     this.leg.forEach(({ h, k, f, b1, b2, s: q }) => { const p = this.ph + (q > 0 ? 0 : PI), w = o => sin(p - o); h.rotation.x = -.06 + w(0) * am; k.rotation.x = -.16 - max(0, cos(p - .4)) * am * 1.0; /* pata jen nahoru, nejvíc při kopu dolů */ f.rotation.x = .12 + w(1.4) * am * .6; b1.rotation.x = w(1.9) * am * 1.1; b2.rotation.x = w(2.6) * am * 1.5; h.rotation.y = q * .06; h.rotation.z = 0; f.rotation.y = 0;

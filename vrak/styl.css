@@ -113,3 +113,8 @@ a{color:#ffcf6b}var{font-style:italic}sub{font-size:.75em;line-height:0}
 .skola #msg{top:26%}
 @media(max-width:560px){#pokyn{top:calc(max(10px,env(safe-area-inset-top)) + 128px);width:calc(100vw - 24px);padding:10px 14px 12px}#pokyn p{font-size:19px}}
 @media(max-height:500px){#pokyn{width:min(360px,40vw);padding:8px 12px 10px}#pokyn p{font-size:17px}.touch .skola #msg{top:42%}}
+#maska{position:fixed;left:0;right:0;bottom:0;height:0;pointer-events:none;background:linear-gradient(0deg,#0d5560b0,#1f8a92a0);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);border-top:2px solid #d8f6f4a0}
+#volby{display:grid;gap:6px;margin-top:10px;pointer-events:auto}#volby[hidden]{display:none}#volby button{min-height:44px;padding:7px 12px;font-size:17px;line-height:1.2;text-align:left;background:#ffffff24;color:var(--foam)}#volby button b{display:inline-block;min-width:1.4em;color:#ffb21c}
+@media(max-height:500px){#volby{grid-template-columns:1fr 1fr;gap:5px}#volby button{font-size:15px;padding:5px 9px;line-height:1.1}#pokyn:has(#volby:not([hidden])){left:calc(50% + 62px);width:min(560px,calc(100vw - 300px))}}
+#volby button.zle{background:#8f1a08}#volby button span{display:block;margin-top:2px;font-size:15px;font-weight:500}
+.skola:has(#volby:not([hidden])) #msg{top:auto;bottom:40%}

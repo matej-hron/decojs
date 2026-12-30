@@ -53,7 +53,7 @@ function boot(saved) {
   function start() {
     dress(); misto(); const V = base.rez === 'vyc'; if (V) O = { ...O, auto: false, gauge: false }; $('pokyn').hidden = !V; $('hud').classList.toggle('skola', V); $('bu').textContent = O.auto ? 'Nahoru' : 'Nafouknout'; $('bd').textContent = O.auto ? 'Dolů' : 'Upustit'; $('br').hidden = !base.has('reel'); $('fo').textContent = loc.foto ? 'Foto' : 'Vak';
     pl = base.plan(); B = base.body(pl); dv = new Dive(O); said = {}; uk = base.ukol(); ukOk = false; vaky.reset(2, O.nos); world.deal(base.found.filter(f => !(uk?.c === 'foto' && uk.id === f))); silt = new Silt(); reel.clear(); trest = 0; hurt = 0; br = 0; nahore = 0; if (!O.auto) dv.bcd = 3.6; mapa();
-    S.pos.copy(LINE.top).add(V3(.8, -1.1, .9)); const a = LINE.bot.clone().sub(S.pos); S.yaw = Math.atan2(-a.x, -a.z); S.pitch = -.42; S.torch = false; $('bt').classList.remove('on'); if (V) { $('fo').textContent = ''; vyc.start(base.lekce().id, { S, dv, touch, say, snd: Snd }); } cam0(); inv(); play(); if (V) { $('msg').style.opacity = 0; $('inv').textContent = ''; return; }
+    S.pos.copy(LINE.top).add(V3(.8, -1.1, .9)); const a = LINE.bot.clone().sub(S.pos); S.yaw = Math.atan2(-a.x, -a.z); S.pitch = -.42; S.torch = false; $('bt').classList.remove('on'); if (V) { $('fo').textContent = ''; vyc.start(base.lekce().id, { S, dv, touch, say, snd: Snd, keys, volby, spatne, bublej: k => { diver.head.localToWorld(mouth.set(0, -.08, -.22)); diver.exhale(mouth, k, .8); } }); } cam0(); inv(); play(); if (V) { $('msg').style.opacity = 0; $('inv').textContent = ''; return; }
     say(O.auto ? loc.dolu : touch ? 'Drž Upustit a klesej podél lana. Cestou přifukuj' : 'Drž C, upusť žaket a klesej podél lana. Cestou přifukuj mezerníkem', false, 7);
     if (uk) said.uk = 0;
   }
@@ -76,6 +76,10 @@ function boot(saved) {
     $('end').hidden = false; profil($('eg'), dv.log, O.gauge ? B.b : null); $('end').scrollTop = 0; $('again').focus({ preventScroll: true });
   }
 
+  // odpovědi na instruktorovu otázku: klávesy 1 až 4 nebo ťuknutí
+  function volby(v) { $('volby').hidden = !v; $('volby').replaceChildren(...(v ?? []).map((x, i) => { const b = document.createElement('button'), n = document.createElement('b'); n.textContent = i + 1; b.type = 'button'; if (!touch) b.append(n); b.append(x); b.onclick = () => { if (mode === 'play') vyc.vyber(i); }; return b; })); }
+  function spatne(i, x) { const b = $('volby').children[i], e = document.createElement('span'); e.textContent = x; b.className = 'zle'; b.append(e); }
+
   // konec lekce v bazénu
   function konecL(v) {
     const id = vyc.id; vyc.stop(); mode = 'end'; document.exitPointerLock?.(); $('hud').hidden = true; Snd.vol(.4); const { kurz, dalsi } = base.splnena(id, v.hv), li = (a, b, c = '') => `<li class="${c}"><span>${a}</span><b>${b}</b></li>`;
@@ -93,7 +97,7 @@ function boot(saved) {
   let dr = null; $('c').addEventListener('pointerdown', e => { if (mode !== 'play') return; if (e.pointerType === 'mouse' && !document.pointerLockElement) lock(); dr = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { $('c').setPointerCapture(e.pointerId); } catch { } });
   $('c').addEventListener('pointermove', e => { if (dr?.id === e.pointerId && !document.pointerLockElement && mode === 'play') { look((e.clientX - dr.x) * .0052, (e.clientY - dr.y) * .0052); dr.x = e.clientX; dr.y = e.clientY; } });
   for (const n of ['pointerup', 'pointercancel']) $('c').addEventListener(n, e => { if (dr?.id === e.pointerId) dr = null; });
-  addEventListener('keydown', e => { if (mode === 'play') { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return; keys[e.code] = true; if (e.code === 'KeyF') torch(); if (e.code === 'KeyR') cord(); if (e.code === 'KeyE') akce(); if (e.code === 'KeyP' || e.code === 'Escape') pause(); } else if (mode === 'pause' && e.code === 'KeyP' && !e.repeat) resume(); });
+  addEventListener('keydown', e => { if (mode === 'play') { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return; keys[e.code] = true; if (e.code === 'KeyF') torch(); if (e.code === 'KeyR') cord(); if (e.code === 'KeyE') akce(); const vb = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (vb && vyc.on) vyc.vyber(vb[1] - 1); if (e.code === 'KeyP' || e.code === 'Escape') pause(); } else if (mode === 'pause' && e.code === 'KeyP' && !e.repeat) resume(); });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyE') povol(); }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   const cord = () => { if (mode !== 'play' || !base.has('reel')) return; if (!reel.on) { reel.start(S.pos); say('Šňůra je uvázaná, plav a odvíjí se sama', false, 3); } else if (reel.pts[0].distanceTo(S.pos) < 2.5) { reel.clear(); say('Šňůra je zpátky na reelu', false, 2.5); } else { reel.on = false; say('Reel odložený, šňůra zůstává natažená', false, 3); } $('br').classList.toggle('on', reel.on); Snd.click(); };
@@ -246,7 +250,7 @@ function boot(saved) {
       S.zpet = f < -.2 && O.frog; if (f < 0) { if (!O.frog && f < -.6) once('zpet', 'Couvat jde jen s tech ploutvemi. Otoč se', false, 3); f = O.frog ? f * .36 : 0; }
       right.set(cos(S.yaw), 0, -sin(S.yaw)); C.move.copy(S.dir).multiplyScalar(f).addScaledVector(right, s * .65); if (f < 0) C.move.y = 0; if (C.move.lengthSq() > 1) C.move.normalize();
       const R = hypot(S.pos.x, S.pos.z); if (R > loc.R) { C.move.x -= S.pos.x / R * (R - loc.R) * .2; C.move.z -= S.pos.z / R * (R - loc.R) * .2; once('cur', `Proud tě žene zpátky ${loc.stred}`, false, 3); }
-      C.ud = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0); C.fast = !S.zpet && !!(keys.ShiftLeft || keys.ShiftRight); C.dech = .22 * sin((br - .12) * 2 * PI); if (vaky.vlek) C.move.multiplyScalar(.6); C.eff = min(1, C.move.length()); C.torch = S.torch; S.eff += ((C.fast ? 1.25 : .75) * C.eff - S.eff) * min(1, dt * 4);
+      C.ud = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0); if (vyc.on && vyc.prazdna && C.ud > 0) { vyc.chyba('Láhev je prázdná, inflátor nefouká'); C.ud = 0; } C.fast = !S.zpet && !!(keys.ShiftLeft || keys.ShiftRight); C.dech = .22 * sin((br - .12) * 2 * PI); if (vaky.vlek) C.move.multiplyScalar(.6); C.eff = min(1, C.move.length()); C.torch = S.torch; S.eff += ((C.fast ? 1.25 : .75) * C.eff - S.eff) * min(1, dt * 4);
       for (let k = 0, m = Math.ceil(dt / .02); k < m; k++) dv.step(dt / m, C, S.pos);
       const per = 4.6 - 1.7 * min(1, S.eff), b0 = br; br = (br + dt / per) % 1; if (vyc.on && vyc.bez) br = .9; if (br < b0) Snd.inhale(per * .36, min(1, S.eff)); if (b0 < .42 && br >= .42) Snd.exhale(per * .45, min(1, S.eff));
       if (br > .42 && br < .82 && (tick += dt) > .09) { tick = 0; diver.head.localToWorld(mouth.set(0, -.08, -.22)); diver.exhale(mouth); }
@@ -271,7 +275,7 @@ function boot(saved) {
     diver.root.visible = mode === 'menu' || cam.position.distanceTo(S.pos) > .85;
     U.uIn.value += (inside(cam.position) - U.uIn.value) * min(1, dt * 2.5); water.back.position.copy(cam.position); water.back.position.y = cam.position.y;
     const u = pipe.u; u.tP.value.copy(diver.tu.tP.value); u.tDir.value.copy(diver.tu.tDir.value); u.tOn.value = diver.tu.tOn.value;
-    const al = mode === 'play' && (dv.over && !O.gauge || dv.rate > 12.5 && dv.d > 1); hurt += ((al ? .55 : 0) + (mode === 'play' ? dv.dcs * .7 + (dv.bar < 25 ? .35 : 0) : 0) - hurt) * min(1, dt * 3); u.hurt.value = min(1, hurt); u.narc.value += ((mode === 'play' && !calm ? max(0, min(1, (narcosis(dv.d, O.n2) - .55) / .8)) : 0) - u.narc.value) * min(1, dt); fade += ((mode === 'end' ? .5 : mode === 'pause' ? .6 : mode === 'menu' ? .5 : 1) - fade) * min(1, dt * 2.5); u.fade.value = fade;
+    $('maska').style.height = vyc.on && vyc.voda > .02 ? vyc.voda * 100 + '%' : '0'; const al = mode === 'play' && !vyc.nouze && (dv.over && !O.gauge || dv.rate > 12.5 && dv.d > 1); hurt += ((al ? .55 : 0) + (mode === 'play' ? dv.dcs * .7 + (dv.bar < 25 && !vyc.nouze ? .35 : 0) : 0) - hurt) * min(1, dt * 3); u.hurt.value = min(1, hurt); u.narc.value += ((mode === 'play' && !calm ? max(0, min(1, (narcosis(dv.d, O.n2) - .55) / .8)) : 0) - u.narc.value) * min(1, dt); fade += ((mode === 'end' ? .5 : mode === 'pause' ? .6 : mode === 'menu' ? .5 : 1) - fade) * min(1, dt * 2.5); u.fade.value = fade;
   }
   function draw() { if (n++ % (touch ? 3 : 2) === 0) r.shadowMap.needsUpdate = true; r.info.reset(); pipe.render(scene, cam); }
   function frame(now) {
