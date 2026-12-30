@@ -148,7 +148,7 @@ const DROB = [
 
 export const lom = {
   id: 'lom', name: 'Zatopený lom', hloubka: 18, D: [6, 18, 18, 20], tab: [9, 12, 15, 18], uvod: 'Studená zelená voda, dno v\u00a018\u00a0metrech a\u00a0na něm autobus, auta a\u00a0vrtulník, kterým se dá proplavat. Na první ponory je to správné místo: je mělčí a\u00a0NDL je delší.',
-  dolu: 'Sleduj lano dolů k autobusu', lano: 'Lano k molu', zpet: 'Zpátky na molu', hotovo: ['Lom je vybraný', 'Všech sedm předmětů je v\u00a0muzeu.'], drobne: 'Drobnosti po potápěčích leží při každém ponoru jinde a\u00a0platí se pokaždé.', odvoz: 'Sanitka tě veze do komory.', stred: 'k autobusu',
+  vtip: 'Kapr není poklad. Neber ho.',  dolu: 'Sleduj lano dolů k autobusu', lano: 'Lano k molu', zpet: 'Zpátky na molu', hotovo: ['Lom je vybraný', 'Všech sedm předmětů je v\u00a0muzeu.'], drobne: 'Drobnosti po potápěčích leží při každém ponoru jinde a\u00a0platí se pokaždé.', odvoz: 'Sanitka tě veze do komory.', stred: 'k autobusu',
   ITEMS, ground: groundL, dosah: [75, 30, 75], R: 70, minD: 4, bonus: [500, 1000], kal: 1.5, sed: 32, slunce: [-1, -11, -3, 32, 22], boxes: [[-5.1, .55, -1.25], [5.1, 3, 1.25], [0, -90, 0], [0, -90, 0]],
   inside: p => { const l = p.clone().applyMatrix4(SHIP.inv); return abs(l.x) < 5 && l.y > .5 && l.y < 3 && abs(l.z) < 1.2 ? 1 : 0; }, overL: () => false, stoji: (x, y, z) => abs(x) < 5 && y > .4 && y < 3 && abs(z) < 1.3, blizko: () => 99,
   voda: { uExt: [.27, .135, .215], uSunK: [.10, .042, .078], uDeep: [.012, .034, .021], uShal: [.17, .37, .20], uGlow: [.12, .17, .04], uDk: .055 }, kalC: [.075, .085, .035],

@@ -395,7 +395,7 @@ export function makeItems(scene, ITEMS, DROB, kde, where, w) { // kde(n): náhod
 
 export { HL, hx, sheer, half, deckY };
 export const karolina = { id: 'karolina', name: 'Vrak Karolina', hloubka: 30, D: [12, 33, 30, 14], uvod: 'Parník leží ve 30\u00a0metrech. Vynes, co najdeš kolem něj, a\u00a0muzeum ti zaplatí. Dovnitř plav, až na to budeš mít kurz a\u00a0výstroj.',
-  dolu: 'Sleduj lano dolů na příď', lano: 'Lano k lodi', zpet: 'Zpátky na palubě', hotovo: ['Karolina je kompletní', 'Všech osm předmětů je v\u00a0muzeu.'], drobne: 'Drobnosti kolem vraku se při každém ponoru objeví jinde a\u00a0platí se pokaždé.',
+  vtip: 'Kotva zůstane tam. Do auta se nevejde.',  dolu: 'Sleduj lano dolů na příď', lano: 'Lano k lodi', zpet: 'Zpátky na palubě', hotovo: ['Karolina je kompletní', 'Všech osm předmětů je v\u00a0muzeu.'], drobne: 'Drobnosti kolem vraku se při každém ponoru objeví jinde a\u00a0platí se pokaždé.',
   ITEMS, ground: groundK, inside: insideK, overL: overK, dosah: [27, 18, 8], R: 52, kal: .5, sed: 8, motor: true, minD: 8, tab: [18, 21, 24, 27, 30, 33], bonus: [1000, 2500], odvoz: 'Loď tě veze do komory.', stred: 'k\u00a0vraku', slunce: [0, -26, 0, 30, 24], boxes: [[-20.5, .1, -4], [17.5, 5.55, 4], [-18, 5.4, -3.1], [-9.6, 8.7, 3.1]],
   voda: { uExt: [.115, .043, .036], uSunK: [.052, .019, .014], uDeep: [.003, .028, .052], uShal: [.05, .44, .52], uGlow: [.05, .17, .16], uDk: .04 }, kalC: [.05, .11, .10],
   blizko: p => { lp.copy(p).applyMatrix4(SHIP.inv); return hypot(max(0, abs(lp.x) - 23), max(0, lp.y - 9, -lp.y), max(0, abs(lp.z) - 4.4)); }, // vzdálenost k vraku kvůli skřípání
