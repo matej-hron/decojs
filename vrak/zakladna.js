@@ -4,6 +4,7 @@ import { LOKALITY, lok } from './lokality.js';
 import { mapka } from './mapka.js';
 import { kg, tezky } from './vaky.js';
 import { LEKCE } from './vycvik.js';
+import { signal, jmeno, PREHLED } from './signaly.js';
 import { cil, popis, nabidka, mamCil, mamPod } from './zakazky.js';
 const $ = i => document.getElementById(i), nb = '\u00a0', { max, min, round, ceil } = Math;
 export const kc = x => String(round(x)).replace(/\B(?=(\d{3})+$)/g, nb) + nb + 'Kč', cz = (x, n = 1) => x.toFixed(n).replace('.', ',').replace('-', '−');
@@ -94,7 +95,7 @@ export function makeBase(touch) {
   const lekce = () => LEKCE.find(l => l.id === st.lek) ?? LEKCE.find(l => !P.vyc[l.id]) ?? LEKCE[0];
   function drawRez() { const v = st.rez === 'vyc', k = st.rez === 'kar';
     seg('rezim', [['vyc', 'Výcvik'], ['kar', 'Kariéra'], ['vol', 'Volně']], () => st.rez, r => { st.rez = r; if (r !== 'vyc' && !smiLok(L())) dej(LOKALITY[0]); if (r === 'kar' && st.gas === 'nx' && !has('nitrox')) st.gas = 'air'; queueMicrotask(() => base.changed?.()); });
-    for (const i of ['lok', 'plany']) $(i).hidden = v; for (const i of ['ucet', 'zakh', 'zak']) $(i).hidden = !k; $('volne').hidden = st.rez !== 'vol'; $('lekce').hidden = !v; $('auto').closest('label').hidden = v;
+    for (const i of ['lok', 'plany']) $(i).hidden = v; for (const i of ['ucet', 'zakh', 'zak']) $(i).hidden = !k; $('volne').hidden = st.rez !== 'vol'; $('lekce').hidden = $('sigy').hidden = !v; if (v && !$('sigl').firstChild) $('sigl').innerHTML = PREHLED.map(k => `<p>${signal(k, false)}<span>${jmeno(k)}</span></p>`).join(''); $('auto').closest('label').hidden = v;
     $('go').textContent = v ? `Začít lekci ${LEKCE.indexOf(lekce()) + 1}` : 'Skočit do vody';
     $('lekce').replaceChildren(...LEKCE.map((l, n) => { const h = P.vyc[l.id] ?? 0, on = l === lekce(), b = el('button', on ? 'on' : ''), t = el('span'), s = el('b', 'hv', '★'.repeat(h) + '☆'.repeat(3 - h)); s.setAttribute('aria-label', h ? `${h} ze 3 hvězd` : 'zatím nesplněno'); b.type = 'button'; b.setAttribute('aria-pressed', on); t.append(el('b', '', `${n + 1}. ${l.name}`), el('span', '', l.txt)); b.append(t, s); b.onclick = () => { st.lek = l.id; save(); drawRez(); $('lekce').children[n].focus({ preventScroll: true }); }; return b; })); }
   // výsledek lekce; vrací odměnu za dokončený kurz

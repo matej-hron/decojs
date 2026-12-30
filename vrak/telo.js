@@ -5,13 +5,13 @@ import { mat, LOW } from './voda.js';
 import { mg, M4, box, cyl, tube, lathe, V3 } from './svet.js';
 const { sin, cos, PI, max, min, abs, hypot, floor, pow } = Math;
 const mix = (a, b, t) => a + (b - a) * t, sat = x => min(1, max(0, x)), ss = (a, b, x) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const smin = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * .25; }, smax = (a, b, k) => -smin(-a, -b, k);
-const ell = (x, y, z, c, r) => { x -= c[0]; y -= c[1]; z -= c[2]; const a = hypot(x / r[0], y / r[1], z / r[2]), b = hypot(x / r[0] ** 2, y / r[1] ** 2, z / r[2] ** 2); return b ? a * (a - 1) / b : -min(...r); };
-const cap = (x, y, z, a, b, r, q = r) => { const X = b[0] - a[0], Y = b[1] - a[1], Z = b[2] - a[2], u = x - a[0], v = y - a[1], w = z - a[2], h = sat((u * X + v * Y + w * Z) / (X * X + Y * Y + Z * Z)); return hypot(u - X * h, v - Y * h, w - Z * h) - mix(r, q, h); };
+export const smin = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * .25; }, smax = (a, b, k) => -smin(-a, -b, k);
+export const ell = (x, y, z, c, r) => { x -= c[0]; y -= c[1]; z -= c[2]; const a = hypot(x / r[0], y / r[1], z / r[2]), b = hypot(x / r[0] ** 2, y / r[1] ** 2, z / r[2] ** 2); return b ? a * (a - 1) / b : -min(...r); };
+export const cap = (x, y, z, a, b, r, q = r) => { const X = b[0] - a[0], Y = b[1] - a[1], Z = b[2] - a[2], u = x - a[0], v = y - a[1], w = z - a[2], h = sat((u * X + v * Y + w * Z) / (X * X + Y * Y + Z * Z)); return hypot(u - X * h, v - Y * h, w - Z * h) - mix(r, q, h); };
 const rbox = (x, y, z, c, s, r) => { const a = abs(x - c[0]) - s[0] + r, b = abs(y - c[1]) - s[1] + r, d = abs(z - c[2]) - s[2] + r; return hypot(max(a, 0), max(b, 0), max(d, 0)) + min(max(a, b, d), 0) - r; };
 
 // SDF → hladká síť; col(x,y,z) vrací barvu
-function net(f, lo, hi, h, col) {
+export function net(f, lo, hi, h, col) {
   if (LOW) h *= 1.5; const n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h) + 1), [A, B, C] = n, F = new Float32Array(A * B * C), I = new Int32Array(A * B * C).fill(-1), id = (i, j, k) => i + A * (j + B * k), P = [], N = [], K = [], X = [], c = new THREE.Color();
   for (let k = 0; k < C; k++) for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) F[id(i, j, k)] = f(lo[0] + i * h, lo[1] + j * h, lo[2] + k * h);
   const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
@@ -38,7 +38,7 @@ const vest = (x, y, z) => { const a = abs(x); let d = torso(x, y, z) - .026; d =
   d = smax(d, abs(z + .035) - .245, .03); d = smax(d, .1 - hypot(a - .245, (z + .27) * .95, y * .55), .03); // průramky
   d = smax(d, .062 - hypot(a * .8, max(y + .02, 0) * 1.2, (z + .33) * .62), .03); return y < 0 ? smax(d, .034 - a - ss(-.08, .2, z) * .01 + ss(.05, .16, z) * .03, .012) : d; };
 
-export function makeBody(R) {
+export function makeBody(R, ruce = true) {
   const suit = mat({ vertexColors: true, roughness: .72 }), gloss = mat({ vertexColors: true, roughness: .22, metalness: .35 }), O = {};
   const add = (it, par, m = suit) => { const o = new THREE.Mesh(mg(it, 2), m); o.castShadow = o.receiveShadow = true; par.add(o); return o; };
   const S = (r, n = 16) => new THREE.SphereGeometry(r, n, n * .7 | 0), Zc = (a, b, h, n = 20) => cyl(a, b, h, n).rotateX(PI / 2), Tz = (r, t, a = 6, b = 28) => new THREE.TorusGeometry(r, t, a, b);
@@ -86,7 +86,7 @@ export function makeBody(R) {
     const arm2 = (x, y, z) => smin(cap(x, y, z, [0, 0, .01], [0, 0, -.225], .047, .031), ell(x, y, z, [0, 0, -.07], [.049, .047, .08]), .03) + .0016 * sin(z * 140 + y * 50) * ss(-.05, 0, z);
     const fing = right ? [0, 1, 2, 3].map(i => { const z = -.262 - i * .019; return [[.03, .012, z], [.036, -.028, z], [.012, -.05, z], [-.018, -.047, z]]; }).concat([[[-.02, .012, -.26], [-.036, -.012, -.285], [-.03, -.03, -.315]]])
       : [0, 1, 2, 3].map(i => { const x = (i - 1.5) * .0185, l = [.9, 1, .96, .78][i]; return [[x, 0, -.29], [x * 1.12, -.006, -.29 - .04 * l], [x * 1.15, -.022, -.29 - .072 * l], [x * 1.1, -.038, -.29 - .09 * l]]; }).concat([[[-s * .024, -.004, -.262], [-s * .046, -.014, -.29], [-s * .046, -.026, -.318]]]);
-    add([[net(arm2, [-.07, -.07, -.27], [.07, .07, .08], .0085, () => SUIT)], [net((x, y, z) => { let d = smin(cap(x, y, z, [0, 0, -.205], [0, 0, -.25], .036, .03), ell(x, y, z, right ? [.004, .012, -.285] : [0, 0, -.272], right ? [.036, .019, .05] : [.041, .02, .045]), .025); for (const p of fing) for (let i = 0; i < p.length - 1; i++) d = smin(d, cap(x, y, z, p[i], p[i + 1], .0105, .0095), .007); return d; }, [-.07, -.075, -.41], [.07, .055, -.15], .0055, (x, y, z) => z > -.222 ? RED : BLK)]], f); return [a, f]; };
+    add([[net(arm2, [-.07, -.07, -.27], [.07, .07, .08], .0085, () => SUIT)], ...(ruce ? [[net((x, y, z) => { let d = smin(cap(x, y, z, [0, 0, -.205], [0, 0, -.25], .036, .03), ell(x, y, z, right ? [.004, .012, -.285] : [0, 0, -.272], right ? [.036, .019, .05] : [.041, .02, .045]), .025); for (const p of fing) for (let i = 0; i < p.length - 1; i++) d = smin(d, cap(x, y, z, p[i], p[i + 1], .0105, .0095), .007); return d; }, [-.07, -.075, -.41], [.07, .055, -.15], .0055, (x, y, z) => z > -.222 ? RED : BLK)]] : [])], f); return [a, f]; };
   O.al = arm(-1, [-.62, .16, 0], [.5, -.42, 0], false); O.ar = arm(1, [-.42, .05, 0], [.42, .12, 0], true);
   add([[box(.056, .02, .062), M4([0, .044, -.165]), BLK], [box(.046, .004, .05), M4([0, .0555, -.165]), 0xc4ead9], [Tz(.041, .007, 6, 24), M4([0, .002, -.15]), BLK], [Tz(.041, .007, 6, 24), M4([0, .002, -.18]), BLK]], O.al[1], gloss);
   O.lamp = new THREE.Group(); O.lamp.position.set(0, -.018, -.33); O.ar[1].add(O.lamp);

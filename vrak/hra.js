@@ -12,6 +12,7 @@ import { mapka } from './mapka.js';
 import { Vaky, kg, tezky, SIT } from './vaky.js';
 import { bazen } from './bazen.js';
 import { Vycvik } from './vycvik.js';
+import { signal, jmeno } from './signaly.js';
 import { cil, popis, mamCil } from './zakazky.js';
 const $ = i => document.getElementById(i), { sin, cos, PI, max, min, exp, abs, hypot } = Math;
 const nb = '\u00a0', cz = (x, n = 1) => x.toFixed(n).replace('.', ',').replace('-', '−'), mmss = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
@@ -53,7 +54,7 @@ function boot(saved) {
   function start() {
     dress(); misto(); const V = base.rez === 'vyc'; if (V) O = { ...O, auto: false, gauge: false }; $('pokyn').hidden = !V; $('hud').classList.toggle('skola', V); $('bu').textContent = O.auto ? 'Nahoru' : 'Nafouknout'; $('bd').textContent = O.auto ? 'Dolů' : 'Upustit'; $('br').hidden = !base.has('reel'); $('fo').textContent = loc.foto ? 'Foto' : 'Vak';
     pl = base.plan(); B = base.body(pl); dv = new Dive(O); said = {}; uk = base.ukol(); ukOk = false; vaky.reset(2, O.nos); world.deal(base.found.filter(f => !(uk?.c === 'foto' && uk.id === f))); silt = new Silt(); reel.clear(); trest = 0; hurt = 0; br = 0; nahore = 0; if (!O.auto) dv.bcd = 3.6; mapa();
-    S.pos.copy(LINE.top).add(V3(.8, -1.1, .9)); const a = LINE.bot.clone().sub(S.pos); S.yaw = Math.atan2(-a.x, -a.z); S.pitch = -.42; S.torch = false; $('bt').classList.remove('on'); if (V) { $('fo').textContent = ''; vyc.start(base.lekce().id, { S, dv, touch, say, snd: Snd, keys, volby, spatne, bublej: k => { diver.head.localToWorld(mouth.set(0, -.08, -.22)); diver.exhale(mouth, k, .8); } }); } cam0(); inv(); play(); if (V) { $('msg').style.opacity = 0; $('inv').textContent = ''; return; }
+    S.pos.copy(LINE.top).add(V3(.8, -1.1, .9)); const a = LINE.bot.clone().sub(S.pos); S.yaw = Math.atan2(-a.x, -a.z); S.pitch = -.42; S.torch = false; $('bt').classList.remove('on'); if (V) { $('fo').textContent = ''; vyc.start(base.lekce().id, { S, dv, cam, touch, say, snd: Snd, keys, volby, spatne, bublej: k => { diver.head.localToWorld(mouth.set(0, -.08, -.22)); diver.exhale(mouth, k, .8); } }); } cam0(); inv(); play(); if (V) { $('msg').style.opacity = 0; $('inv').textContent = ''; return; }
     const dolu = () => say(O.auto ? loc.dolu : touch ? 'Drž Upustit a klesej podél lana. Cestou přifukuj' : 'Drž C, upusť žaket a klesej podél lana. Cestou přifukuj mezerníkem', false, 7);
     if (O.gauge) { say(`Plán: ${pl.depth}${nb}m, ${pl.time}${nb}min. Hlouběji ani déle neplatí`, false, 6); said.dolu = dolu; } else dolu();
     if (uk) said.uk = 0;
@@ -78,8 +79,8 @@ function boot(saved) {
   }
 
   // odpovědi na instruktorovu otázku: klávesy 1 až 4 nebo ťuknutí
-  function volby(v) { $('volby').hidden = !v; $('volby').replaceChildren(...(v ?? []).map((x, i) => { const b = document.createElement('button'), n = document.createElement('b'); n.textContent = i + 1; b.type = 'button'; if (!touch) b.append(n); b.append(x); b.onclick = () => { if (mode === 'play') vyc.vyber(i); }; return b; })); }
-  function spatne(i, x) { const b = $('volby').children[i], e = document.createElement('span'); e.textContent = x; b.className = 'zle'; b.append(e); }
+  function volby(v) { $('volby').hidden = !v; $('volby').className = v?.every(x => !x[0]) ? 'obr' : ''; $('volby').replaceChildren(...(v ?? []).map((x, i) => { const b = document.createElement('button'), n = document.createElement('b'); n.textContent = i + 1; b.type = 'button'; if (!touch) b.append(n); if (x[2]) { const s = document.createElement('i'); s.innerHTML = x[2].split(' ').map(k => signal(k)).join(''); b.append(s); } const v0 = document.createElement('em'); v0.textContent = x[0]; if (x[0].startsWith('a ') || !x[2]) b.append(v0); else b.insertBefore(v0, b.lastChild); b.onclick = () => { if (mode === 'play') vyc.vyber(i); }; return b; })); }
+  function spatne(i, x) { const b = $('volby').children[i], e = document.createElement('span'); const o = vyc.vb[i][0] ? '' : vyc.vb[i][2]; e.textContent = (o ? o.split(' ').map(jmeno).join(', ') + ': ' : '') + x; b.className = 'zle'; b.append(e); }
 
   // konec lekce v bazénu
   function konecL(v) {
@@ -172,7 +173,7 @@ function boot(saved) {
     else { let k = 0; const past = dv.t > pl.time || dv.d < pl.depth - 4 && dv.t > pl.time * .5; if (past) B.rows.forEach((x, i) => { if (i && dv.d < x.d + 2) k = i; }); [...$('slate').querySelectorAll('p')].forEach((p, i) => p.classList.toggle('on', i === k)); }
     const v = max(0, dv.rate); $('ri').style.height = min(100, v / 18 * 100) + '%'; $('rb').classList.toggle('warn', v > 11); $('rb').setAttribute('aria-label', `Výstup ${Math.round(v)} m/min`);
     $('g').textContent = Math.round(dv.bar); $('gi').style.width = dv.bar / 2 + '%'; $('gb').classList.toggle('warn', dv.bar < 60);
-    $('sv').textContent = `Světlo ${Math.ceil(dv.svit)}${nb}min`; $('pl').textContent = O.n2 < .75 ? `${O.gas}, MOD ${modM()}${nb}m` : ''; $('pl').className = (1 - O.n2) * pAmb(dv.d) > 1.42 ? 'low' : ''; $('sv').className = dv.svit < 6 ? 'low' : S.torch ? 'on' : ''; $('vz').textContent = O.auto ? '' : `Žaket ${cz(dv.bcd)}${nb}l`; if (vyc.on) { $('ptx').textContent = vyc.s.tx; $('pbar').style.width = vyc.p * 100 + '%'; const k = vyc.s.kE; $('fo').style.visibility = k ? '' : 'hidden'; if (k) $('fo').textContent = k; $('vk').textContent = ''; } else { $('fo').style.visibility = ''; const w = loc.foto ? null : vaky.blizko(S.pos, 4); $('vk').textContent = loc.foto ? '' : w ? `Vak ${Math.round(w.l)} z${nb}${cz(w.kg, w.kg % 1 ? 1 : 0)}${nb}l` : `Vaky ${vaky.n}`; $('vk').className = w ? 'on' : ''; } if (uk && !ukOk && uk.c === 'vis') zakText(); $('sn').textContent = reel.pts.length ? `Šňůra ${Math.round(reel.len)}${nb}m` : '';
+    $('sv').textContent = `Světlo ${Math.ceil(dv.svit)}${nb}min`; $('pl').textContent = O.n2 < .75 ? `${O.gas}, MOD ${modM()}${nb}m` : ''; $('pl').className = (1 - O.n2) * pAmb(dv.d) > 1.42 ? 'low' : ''; $('sv').className = dv.svit < 6 ? 'low' : S.torch ? 'on' : ''; $('vz').textContent = O.auto ? '' : `Žaket ${cz(dv.bcd)}${nb}l`; if (vyc.on) { $('ptx').textContent = vyc.s.tx; if ($('psig').dataset.s !== vyc.znak) { $('psig').dataset.s = vyc.znak; $('psig').innerHTML = signal(vyc.znak); } $('pbar').style.width = vyc.p * 100 + '%'; const k = vyc.s.kE; $('fo').style.visibility = k ? '' : 'hidden'; if (k) $('fo').textContent = k; $('vk').textContent = ''; } else { $('fo').style.visibility = ''; const w = loc.foto ? null : vaky.blizko(S.pos, 4); $('vk').textContent = loc.foto ? '' : w ? `Vak ${Math.round(w.l)} z${nb}${cz(w.kg, w.kg % 1 ? 1 : 0)}${nb}l` : `Vaky ${vaky.n}`; $('vk').className = w ? 'on' : ''; } if (uk && !ukOk && uk.c === 'vis') zakText(); $('sn').textContent = reel.pts.length ? `Šňůra ${Math.round(reel.len)}${nb}m` : '';
   }
   const mp = V3(), mw = V3();
   function marker() {

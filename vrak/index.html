@@ -26,7 +26,7 @@
   <ul id="inv" aria-label="Síťka s nálezy"></ul>
   <div id="blesk"></div>
   <div id="mark"><i></i><b></b></div>
-  <div id="pokyn" hidden><p id="ptx" role="status"></p><div id="volby" aria-live="polite" hidden></div><i><i id="pbar"></i></i></div>
+  <div id="pokyn" hidden><div id="ph"><i id="psig"></i><p id="ptx" role="status"></p></div><div id="volby" aria-live="polite" hidden></div><i><i id="pbar"></i></i></div>
   <p id="msg" role="status"></p>
   <button id="pb" aria-label="Pozastavit">II</button>
   <div id="touch"><div id="joy"><i></i></div><div id="tb"><button id="bu">Nahoru</button><button id="bd">Dolů</button><button id="bt">Světlo</button><button id="bf">Rychle</button><button id="br" hidden>Reel</button><button id="fo">Vak</button></div></div>
@@ -45,6 +45,7 @@
     <div id="zak" role="group" aria-label="Zakázka"></div>
     <button id="go" disabled>Skočit do vody</button>
     <p id="plr" role="status" hidden></p>
+    <details id="sigy" hidden><summary>Signály</summary><div id="sigl"></div></details>
     <div id="volne" hidden><p class="note">Všechna místa, výstroj i&nbsp;kurzy jsou otevřené. Nic se nepočítá do kariéry.</p><label><input type="checkbox" id="nekon"> Plyn a&nbsp;světlo nedojdou</label><label><input type="checkbox" id="bezneh"> Nehody ponor neukončí</label></div>
     <div id="plany">
     <nav id="tabs" aria-label="Základna"><button data-t="t1" aria-pressed="true">Plán</button><button data-t="t2" aria-pressed="false">Výstroj</button><button data-t="t3" aria-pressed="false">Kurzy</button><button data-t="t4" aria-pressed="false">Nálezy</button><button data-t="t5" aria-pressed="false">Ovládání</button></nav>

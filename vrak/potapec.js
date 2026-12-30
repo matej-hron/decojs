@@ -13,7 +13,7 @@ export const narcosis = (d, n2 = AIR_N2) => max(0, min(1, (n2 * pAmb(d) - 2.4) /
 export class Diver {
   // host: další potápěč ve scéně, bez vlastního světla a částic
   constructor(scene, host = false) {
-    this.host = host; const R = this.root = new THREE.Group(); Object.assign(this, makeBody(R));
+    this.host = host; const R = this.root = new THREE.Group(); Object.assign(this, makeBody(R, !host));
     scene.add(R); this.mat0 = this.leg[0].h.children[0].material;
     if (!host) { this.spot = new THREE.SpotLight(0xfff0d0, 0, 34, .42, .55, 1.25); scene.add(this.spot, this.spot.target); } this.ph = 0; this.q = new THREE.Quaternion(); this.e = new THREE.Euler(0, 0, 0, 'YXZ'); this.roll = 0;
     // bubliny – poloměr roste podle Boylea
