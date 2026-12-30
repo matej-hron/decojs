@@ -27,7 +27,7 @@ function stavba(scene) {
 }
 
 export const bazen = {
-  id: 'bazen', name: 'Základní výcvik', hloubka: 8, D: [6, 8, 8, 10], tab: [], uvod: 'Bazén, osm metrů vody a\u00a0instruktor, který ukazuje, co dělat. Každá lekce trvá minutu nebo dvě.', dolu: '', lano: '', zpet: '', hotovo: ['', ''], drobne: '', odvoz: '', stred: 'do bazénu',
+  id: 'bazen', name: 'Tutoriál', hloubka: 8, D: [6, 8, 8, 10], tab: [], uvod: 'Za dvě minuty se v\u00a0bazénu naučíš hru ovládat. Potápět se učí v\u00a0kurzu, ne tady.', dolu: '', lano: '', zpet: '', hotovo: ['', ''], drobne: '', odvoz: '', stred: 'do bazénu',
   ITEMS: [], ground: groundB, dosah: [1, 1, 1], meze: [X0, X1, Z0, Z1], R: 40, minD: 99, bonus: [0, 0], kal: 0, sed: 30, slunce: [0, -5, 0, 15, 12], boxes: [[0, -90, 0], [0, -90, 0], [0, -90, 0], [0, -90, 0]],
   inside: () => 0, overL: () => false, blizko: () => 99,
   voda: { uExt: [.075, .024, .017], uSunK: [.05, .016, .011], uDeep: [.02, .16, .24], uShal: [.10, .50, .62], uGlow: [.05, .14, .16], uDk: .02 }, kalC: [.1, .2, .22],

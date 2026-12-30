@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <title>Vrak Karolina, zvuky elevenlabs.io</title>
-<meta name="description" content="Potápěčská 3D hra: výcvik v bazénu, zatopený lom, parník Karolina a vrak Baron Gautsch s plánovačem podle ZH-L16C. Zvuky: elevenlabs.io">
+<meta name="description" content="Potápěčská 3D hra: tutoriál v bazénu, zatopený lom, parník Karolina a vrak Baron Gautsch s plánovačem podle ZH-L16C. Zvuky: elevenlabs.io">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,7 +11,6 @@
 <canvas id="c" aria-label="Trojrozměrný pohled pod vodu"></canvas>
 
 <div id="hud" hidden>
-  <div id="maska" aria-hidden="true"></div>
   <div id="comp" aria-label="Potápěčský počítač">
     <div id="rb" role="img" aria-label="Rychlost výstupu"><i id="ri"></i></div>
     <div><span>Hloubka m</span><b id="d">0,0</b></div>
@@ -45,7 +44,6 @@
     <div id="zak" role="group" aria-label="Zakázka"></div>
     <button id="go" disabled>Skočit do vody</button>
     <p id="plr" role="status" hidden></p>
-    <details id="sigy" hidden><summary>Signály</summary><div id="sigl"></div></details>
     <div id="volne" hidden><p class="note">Všechna místa, výstroj i&nbsp;kurzy jsou otevřené. Nic se nepočítá do kariéry.</p><label><input type="checkbox" id="nekon"> Plyn a&nbsp;světlo nedojdou</label><label><input type="checkbox" id="bezneh"> Nehody ponor neukončí</label></div>
     <div id="plany">
     <nav id="tabs" aria-label="Základna"><button data-t="t1" aria-pressed="true">Plán</button><button data-t="t2" aria-pressed="false">Výstroj</button><button data-t="t3" aria-pressed="false">Kurzy</button><button data-t="t4" aria-pressed="false">Nálezy</button><button data-t="t5" aria-pressed="false">Ovládání</button></nav>

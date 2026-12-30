@@ -113,14 +113,12 @@ a{color:#ffcf6b}var{font-style:italic}sub{font-size:.75em;line-height:0}
 .skola #msg{top:26%}
 @media(max-width:560px){#pokyn{top:calc(max(10px,env(safe-area-inset-top)) + 128px);width:calc(100vw - 24px);padding:10px 14px 12px}#pokyn p{font-size:19px}}
 @media(max-height:500px){#pokyn{width:min(360px,40vw);padding:8px 12px 10px}#pokyn p{font-size:17px}.touch .skola #msg{top:42%}}
-#maska{position:fixed;left:0;right:0;bottom:0;height:0;pointer-events:none;background:linear-gradient(0deg,#0d5560b0,#1f8a92a0);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);border-top:2px solid #d8f6f4a0}
 #volby{display:grid;gap:6px;margin-top:10px;pointer-events:auto}#volby[hidden]{display:none}#volby button{min-height:44px;padding:7px 12px;font-size:17px;line-height:1.2;text-align:left;background:#ffffff24;color:var(--foam)}#volby button b{display:inline-block;min-width:1.4em;color:#ffb21c}
-@media(max-height:500px){#volby{grid-template-columns:1fr 1fr;gap:5px}#volby.obr{grid-template-columns:repeat(3,1fr)}#volby button{font-size:15px;padding:5px 9px;line-height:1.1}#pokyn:has(#volby:not([hidden])){left:calc(50% + 62px);width:min(560px,calc(100vw - 300px))}}
-#volby button.zle{background:#8f1a08}#volby button span{display:block;margin-top:2px;font-size:15px;font-weight:500}
+@media(max-height:500px){#volby button{font-size:15px;padding:5px 9px;line-height:1.1}}
 .skola:has(#volby:not([hidden])) #msg{top:auto;bottom:40%}
 #slate b,#slate small{display:block}#slate small{font-size:14px;margin-bottom:3px}#plr{margin:-4px 0 14px;font-weight:700}
 @media(max-width:560px){.touch .gauge #msg{top:44%}}
 #ph{display:flex;align-items:center;gap:12px}#ph p{flex:1}.sg{display:block;background:#e9f4f4 url(signaly.webp) 0 0/500% 300%;border-radius:8px;aspect-ratio:1}#psig:empty{display:none}#psig .sg{width:84px;height:84px}#psig:not(:empty)+p{text-align:left!important}
-#volby i{display:inline-flex;gap:5px;vertical-align:middle}#volby i .sg{width:60px;height:60px;border-radius:6px}#volby em{font-style:normal}#volby i+em{margin-left:9px}#volby em:not(:empty)+i{margin-left:9px}
-#sigy{max-width:440px;margin:0 0 14px}#sigy summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}#sigy summary::before{content:"▸";margin-right:8px}#sigy[open] summary::before{content:"▾"}#sigl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#sigl p{margin:0;font-size:14px;line-height:1.15}#sigl .sg{width:100%;margin-bottom:4px}#sigl span:last-child{display:block}
-@media(max-height:500px){#psig .sg{width:60px;height:60px}#volby i .sg{width:46px;height:46px}}
+
+@media(max-height:500px){#psig .sg{width:60px;height:60px}}
+#comp.zvyr{outline:4px solid #ffcf6b;outline-offset:3px}#volby button{text-align:center;font-weight:700}

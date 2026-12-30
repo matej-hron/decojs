@@ -4,7 +4,6 @@ import { LOKALITY, lok } from './lokality.js';
 import { mapka } from './mapka.js';
 import { kg, tezky } from './vaky.js';
 import { LEKCE } from './vycvik.js';
-import { signal, jmeno, PREHLED } from './signaly.js';
 import { cil, popis, nabidka, mamCil, mamPod } from './zakazky.js';
 const $ = i => document.getElementById(i), nb = '\u00a0', { max, min, round, ceil } = Math;
 export const kc = x => String(round(x)).replace(/\B(?=(\d{3})+$)/g, nb) + nb + 'Kč', cz = (x, n = 1) => x.toFixed(n).replace('.', ',').replace('-', '−');
@@ -44,7 +43,7 @@ export function makeBase(touch) {
   if (!P.have.includes('vak10')) P.have.push('vak10');
   if (!P.set.zak) { P.set.zak = 1; P.set.auto = false; } // žaket se teď ovládá ručně, starší uložené volby se jednou přepnou
   // první návštěva začíná v lomu; Karolina se otevře po prvním dokončeném ponoru (kdo už tam byl, ten smí dál)
-  // režimy: vyc = výcvik v bazénu, kar = kariéra za peníze, vol = volné potápění se vším
+  // režimy: vyc = tutoriál v bazénu, kar = kariéra za peníze, vol = volné potápění se vším
   if (!P.set.rez) P.set.rez = P.ponory || P.found.length ? 'kar' : 'vyc';
   const vol = () => P.set.rez === 'vol', use = () => vol() ? P.vuse ??= { ...P.use } : P.use, found = () => vol() ? [] : P.found;
   const smiLok = l => vol() || l.id === 'lom' || (l.kurz ? P.kurzy.includes(l.kurz) : P.ponory > 0 || P.found.length > 0), dej = l => { P.set.lok = l.id; [, , P.set.D, P.set.T] = l.D; };
@@ -94,12 +93,13 @@ export function makeBase(touch) {
   // režim a lekce
   const lekce = () => LEKCE.find(l => l.id === st.lek) ?? LEKCE.find(l => !P.vyc[l.id]) ?? LEKCE[0];
   function drawRez() { const v = st.rez === 'vyc', k = st.rez === 'kar';
-    seg('rezim', [['vyc', 'Výcvik'], ['kar', 'Kariéra'], ['vol', 'Volně']], () => st.rez, r => { st.rez = r; if (r !== 'vyc' && !smiLok(L())) dej(LOKALITY[0]); if (r === 'kar' && st.gas === 'nx' && !has('nitrox')) st.gas = 'air'; queueMicrotask(() => base.changed?.()); });
-    for (const i of ['lok', 'plany']) $(i).hidden = v; for (const i of ['ucet', 'zakh', 'zak']) $(i).hidden = !k; $('volne').hidden = st.rez !== 'vol'; $('lekce').hidden = $('sigy').hidden = !v; if (v && !$('sigl').firstChild) $('sigl').innerHTML = PREHLED.map(k => `<p>${signal(k, false)}<span>${jmeno(k)}</span></p>`).join(''); $('auto').closest('label').hidden = v;
-    $('go').textContent = v ? `Začít lekci ${LEKCE.indexOf(lekce()) + 1}` : 'Skočit do vody';
-    $('lekce').replaceChildren(...LEKCE.map((l, n) => { const h = P.vyc[l.id] ?? 0, on = l === lekce(), b = el('button', on ? 'on' : ''), t = el('span'), s = el('b', 'hv', '★'.repeat(h) + '☆'.repeat(3 - h)); s.setAttribute('aria-label', h ? `${h} ze 3 hvězd` : 'zatím nesplněno'); b.type = 'button'; b.setAttribute('aria-pressed', on); t.append(el('b', '', `${n + 1}. ${l.name}`), el('span', '', l.txt)); b.append(t, s); b.onclick = () => { st.lek = l.id; save(); drawRez(); $('lekce').children[n].focus({ preventScroll: true }); }; return b; })); }
-  // výsledek lekce; vrací odměnu za dokončený kurz
-  function splnena(id, hv) { P.vyc[id] = max(P.vyc[id] ?? 0, hv); const n = LEKCE[LEKCE.findIndex(l => l.id === id) + 1]; if (hv && n) st.lek = n.id; let kurz = 0; if (!P.vycOK && LEKCE.every(l => l.navic || P.vyc[l.id])) { P.vycOK = 1; P.kc += kurz = 1500; } save(); draw(); return { kurz, dalsi: n ?? null }; }
+    seg('rezim', [['vyc', 'Tutoriál'], ['kar', 'Kariéra'], ['vol', 'Volně']], () => st.rez, r => { st.rez = r; if (r !== 'vyc' && !smiLok(L())) dej(LOKALITY[0]); if (r === 'kar' && st.gas === 'nx' && !has('nitrox')) st.gas = 'air'; queueMicrotask(() => base.changed?.()); });
+    for (const i of ['lok', 'plany']) $(i).hidden = v; for (const i of ['ucet', 'zakh', 'zak']) $(i).hidden = !k; $('volne').hidden = st.rez !== 'vol'; $('lekce').hidden = !v; $('auto').closest('label').hidden = v;
+    $('go').textContent = v ? lekce().id === 'uvod' ? 'Začít tutoriál' : 'Proplavat obruče' : 'Skočit do vody';
+    $('lekce').replaceChildren(...LEKCE.map((l, n) => { const h = P.vyc[l.id], on = l === lekce(), b = el('button', on ? 'on' : ''), t = el('span'), s = el('b', 'hv', h ? 'Hotovo' : l.navic ? '' : '2 minuty'); b.type = 'button'; b.setAttribute('aria-pressed', on); t.append(el('b', '', l.name), el('span', '', l.txt)); b.append(t, s); b.onclick = () => { st.lek = l.id; save(); drawRez(); $('lekce').children[n].focus({ preventScroll: true }); }; return b; })); }
+  // konec tutoriálu; vrací jednorázovou odměnu do začátku a nejlepší čas
+  function splnena(id, cas) { P.vyc[id] = 1; let odmena = 0, C = P.casy ??= {}; C[id] = Math.min(C[id] ?? Infinity, cas); if (id === 'uvod' && !P.vycOK) { P.vycOK = 1; P.kc += odmena = 1500; } save(); draw(); return { odmena, best: C[id] }; }
+  function doLomu() { st.rez = 'kar'; if (!smiLok(L())) dej(LOKALITY[0]); if (st.gas === 'nx' && !has('nitrox')) st.gas = 'air'; save(); draw(); base.changed?.(); }
   function draw() { drawRez(); const { ITEMS, bonus } = L(), uv = ITEMS.some(i => i.uvnitr); $('kc').textContent = kc(P.kc); $('nal').textContent = `Ponorů: ${P.ponory}`; drawLok(); drawZak(); drawPlan(); $('leg').hidden = !uv; $('drobne').textContent = L().drobne; $('gb2').textContent = kc(bonus[1]); $('obchod').replaceChildren(...VYSTROJ.map(v => card(v))); $('skola').replaceChildren(...KURZY.map(v => card(v, true))); mapka($('mapa'), L(), { found: found(), vrak: has('vrak') }); $('nalezy').replaceChildren(...ITEMS.map((i, k) => { const f = found().includes(i.id), li = el('li', f ? 'got' : ''); li.append(el('i', f ? 'c' : i.uvnitr && !has('vrak') ? 'c zam' : 'c', k + 1), el('b', '', i.name), el('span', '', f ? L().foto ? 'vyfoceno' : 'v muzeu' : i.where + (tezky(i) ? `, ${kg(i)}${nb}kg`.replace('.', ',') : ''))); return li; })); }
   const tabs = [...document.querySelectorAll('#tabs button')]; tabs.forEach(b => { b.onclick = () => { tabs.forEach(x => { const s = x === b; x.setAttribute('aria-pressed', s); $(x.dataset.t).hidden = !s; }); }; });
 
@@ -122,6 +122,6 @@ export function makeBase(touch) {
     for (const s of B.rows.slice(1)) { let m = 0; for (let i = 1; i < L.length; i++) if (L[i][0] > min(left, pl.time) && abs(L[i][1] - s.d) < 1.6) m += L[i][0] - L[i - 1][0]; ok(`Zastávka ${s.d}${nb}m`, `${cz(m)} z${nb}${s.t}${nb}min`, m >= s.t - .6); }
     ok('Strop podle modelu', dv.viol < .3 ? 'dodržen' : `porušen na ${cz(dv.viol)}${nb}min`, dv.viol < .3); return R;
   }
-  const abs = Math.abs, base = { get P() { return P; }, has, opt, plan: thePlan, body, settle, draw, save, ukol, lekce, splnena, get found() { return found(); }, get rez() { return st.rez; }, changed: null };
+  const abs = Math.abs, base = { get P() { return P; }, has, opt, plan: thePlan, body, settle, draw, save, ukol, lekce, splnena, doLomu, get found() { return found(); }, get rez() { return st.rez; }, changed: null };
   draw(); return base;
 }
