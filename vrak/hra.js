@@ -29,7 +29,8 @@ function boot(saved) {
   const touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
   sun.shadow.mapSize.setScalar(touch ? 1024 : 2048); Object.assign(sun.shadow.camera, { near: 20, far: 110 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06;
   scene.add(sun, sun.target, new THREE.HemisphereLight(0x9fe6e6, 0x6a7a68, 4.2));
-  const base = makeBase(touch), water = makeWater(scene); let world; const diver = new Diver(scene), pipe = new Pipeline(r, sun), reel = new Reel(scene), vaky = new Vaky(scene), vyc = new Vycvik(scene); let silt = new Silt();
+  const base = makeBase(touch), water = makeWater(scene); let world; const diver = new Diver(scene), pipe = new Pipeline(r, sun), reel = new Reel(scene), civka = V3(), vaky = new Vaky(scene), vyc = new Vycvik(scene); let silt = new Silt();
+  reel.civka.position.set(0, -.045, -.3); diver.al[1].add(reel.civka);
 
   // ---------- rozlišení se přizpůsobuje výkonu ----------
   let q = min(devicePixelRatio || 1, touch ? 1.25 : 1.6), slow = 0, good = 0; const qMax = q, qMin = touch ? .7 : .55;
@@ -100,7 +101,7 @@ function boot(saved) {
   addEventListener('keydown', e => { if (mode === 'play') { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return; keys[e.code] = true; if (e.code === 'KeyF') torch(); if (e.code === 'KeyR') cord(); if (e.code === 'KeyE') akce(); if (vyc.on && (e.code === 'Digit1' || e.code === 'Numpad1')) vyc.potvrd(); if (e.code === 'KeyP' || e.code === 'Escape') pause(); } else if (mode === 'pause' && e.code === 'KeyP' && !e.repeat) resume(); });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyE') povol(); }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-  const cord = () => { if (mode !== 'play' || !base.has('reel')) return; if (!reel.on) { reel.start(S.pos); say('Šňůra je uvázaná, plav a odvíjí se sama', false, 3); } else if (reel.pts[0].distanceTo(S.pos) < 2.5) { reel.clear(); say('Šňůra je zpátky na reelu', false, 2.5); } else { reel.on = false; say('Reel odložený, šňůra zůstává natažená', false, 3); } $('br').classList.toggle('on', reel.on); Snd.click(); };
+  const cord = () => { if (mode !== 'play' || !base.has('reel')) return; const kam = 'Není ji kam uvázat, připlav blíž k vraku nebo ke dnu'; if (!reel.on) { if (!reel.start(S.pos)) return say(kam, false, 3); say('Šňůra je uvázaná, plav a odvíjí se sama', false, 3); } else if (reel.pts[0].distanceTo(S.pos) < 2.5) { reel.clear(); say('Šňůra je zpátky na reelu', false, 2.5); } else { if (!reel.konec(S.pos)) return say(kam, false, 3); say('Druhý konec je uvázaný, šňůra zůstává natažená', false, 3); } $('br').classList.toggle('on', reel.on); Snd.click(); };
   // zvedací vak: E přiváže, držením se plní vzduchem z láhve, ťuknutí vyvážený náklad pustí nebo vezme
   const E = touch ? 'Vak' : 'E', tiha = i => `${i.name}, ${cz(kg(i), kg(i) % 1 ? 1 : 0)}${nb}kg`, poblizku = () => left().filter(i => tezky(i) && !i.vak && i.g.position.distanceTo(S.pos) < 2.3)[0];
   function akce() {
@@ -264,7 +265,7 @@ function boot(saved) {
       loc.menu(t, S, cp, cl); S.pitch = -.1; S.eff = .5; S.torch = true; S.frog = O.frog; S.sila = 1; U.uSilt.value = 0; dirs(); if ((tick += dt) % 3.4 < 1.3 && tick % .1 < dt) { diver.head.localToWorld(mouth.set(0, -.08, -.22)); diver.exhale(mouth); }
     }
     if (mode === 'end') { Snd.world(dt, 0, 99, 99, 0); Snd.zaket(0); }
-    diver.update(dt, t, S); world.fish.update(t, dt, S.pos);
+    diver.update(dt, t, S); if (reel.pts.length) reel.draw(reel.civka.getWorldPosition(civka), cam.position); world.fish.update(t, dt, S.pos);
     items.forEach(i => { if (i.foto || i.vak) return; i.g.rotation.y = t * .7 + i.k; i.g.position.y = i.y + .06 * sin(t * 1.6 + i.k); i.m.emissiveIntensity = .5 + .4 * sin(t * 2.5 + i.k); });
     world.boat.position.y = .15 + .12 * sin(t * .9); const kl = loc.motor ? 1 : .3; world.boat.position.y *= kl; world.boat.rotation.set(kl * .04 * sin(t * .7), 0, kl * .05 * sin(t * .8 + 1));
     // kamera
