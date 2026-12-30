@@ -89,13 +89,13 @@ export function makeBase(touch) {
   // zakázky na lokalitě a ta, která je vybraná
   const smi = i => !i.uvnitr || has('vrak'), ukol = () => st.rez !== 'kar' ? null : (P.nab[L().id] ?? []).find(z => z.id === P.uk[L().id]) ?? null;
   function drawZak() { if (st.rez !== 'kar') return; const l = L(), Z = P.nab[l.id] = nabidka(l, P.nab[l.id], { smi, nos: V('vak').nos, vol: V('lahev').vol, found: P.found }); if (P.uk[l.id] === undefined || P.uk[l.id] && !ukol()) P.uk[l.id] = Z[0]?.id ?? null; save();
-    $('zak').replaceChildren(...Z.map(z => { const on = P.uk[l.id] === z.id, b = el('button', on ? 'on' : ''), L1 = el('span'); b.type = 'button'; b.setAttribute('aria-pressed', on); L1.append(el('b', '', cil(z)), el('span', '', popis(z))); b.append(L1, el('b', 'kc', kc(z.kc))); b.onclick = () => { P.uk[l.id] = on ? null : z.id; drawZak(); $('zak').children[Z.indexOf(z)]?.focus({ preventScroll: true }); }; return b; })); }
+    $('zak').replaceChildren(...Z.map(z => { const on = P.uk[l.id] === z.id, b = el('button', on ? 'on' : ''), L1 = el('span'); b.type = 'button'; b.setAttribute('aria-pressed', on); L1.append(el('b', '', cil(z)), el('span', '', popis(z))); b.append(L1, el('b', 'kc', kc(z.kc))); b.onclick = () => { P.uk[l.id] = on ? null : z.id; drawZak(); drawRez(); $('zak').children[Z.indexOf(z)]?.focus({ preventScroll: true }); }; return b; })); }
   // režim a lekce
   const lekce = () => LEKCE.find(l => l.id === st.lek) ?? LEKCE.find(l => !P.vyc[l.id]) ?? LEKCE[0];
   function drawRez() { const v = st.rez === 'vyc', k = st.rez === 'kar';
     seg('rezim', [['vyc', 'Tutoriál'], ['kar', 'Úkoly'], ['vol', 'Volně']], () => st.rez, r => { st.rez = r; if (r !== 'vyc' && !smiLok(L())) dej(LOKALITY[0]); if (r === 'kar' && st.gas === 'nx' && !has('nitrox')) st.gas = 'air'; queueMicrotask(() => base.changed?.()); });
     for (const i of ['lok', 'plany']) $(i).hidden = v; for (const i of ['ucet', 'zakh', 'zak']) $(i).hidden = !k; $('volne').hidden = st.rez !== 'vol'; $('lekce').hidden = !v; $('auto').closest('label').hidden = v;
-    $('go').textContent = v ? lekce().id === 'uvod' ? 'Začít tutoriál' : 'Proplavat obruče' : 'Skočit do vody';
+    $('go').textContent = v ? lekce().id === 'uvod' ? 'Začít tutoriál' : 'Proplavat obruče' : ukol() ? 'Na brífing' : 'Skočit do vody';
     $('lekce').replaceChildren(...LEKCE.map((l, n) => { const h = P.vyc[l.id], on = l === lekce(), b = el('button', on ? 'on' : ''), t = el('span'), s = el('b', 'hv', h ? 'Hotovo' : l.navic ? '' : '2 minuty'); b.type = 'button'; b.setAttribute('aria-pressed', on); t.append(el('b', '', l.name), el('span', '', l.txt)); b.append(t, s); b.onclick = () => { st.lek = l.id; save(); drawRez(); $('lekce').children[n].focus({ preventScroll: true }); }; return b; })); }
   // smazání uloženého postupu; objekt nastavení zůstává tentýž, drží si ho celá základna
   function smaz() { const n = NEW(); for (const k in st) delete st[k]; Object.assign(st, n.set, { zak: 1, rez: 'vyc' }); for (const k in P) delete P[k]; Object.assign(P, n, { set: st }); dej(LOKALITY[0]); try { localStorage.removeItem('karolina'); localStorage.removeItem(KEY); } catch { } draw(); base.changed?.(); }
@@ -131,6 +131,6 @@ export function makeBase(touch) {
     for (const s of B.rows.slice(1)) { let m = 0; for (let i = 1; i < L.length; i++) if (L[i][0] > min(left, pl.time) && abs(L[i][1] - s.d) < 1.6) m += L[i][0] - L[i - 1][0]; ok(`Zastávka ${s.d}${nb}m`, `${cz(m)} z${nb}${s.t}${nb}min`, m >= s.t - .6); }
     ok('Strop podle modelu', dv.viol < .3 ? 'dodržen' : `porušen na ${cz(dv.viol)}${nb}min`, dv.viol < .3); return R;
   }
-  const abs = Math.abs, base = { get P() { return P; }, has, opt, plan: thePlan, body, settle, draw, save, ukol, lekce, splnena, doLomu, get found() { return found(); }, get rez() { return st.rez; }, changed: null };
+  const abs = Math.abs, base = { get P() { return P; }, has, opt, plan: thePlan, body, settle, draw, save, ukol, lekce, naDesticku(D, T) { st.D = D; st.T = T; save(); drawPlan(); }, splnena, doLomu, get found() { return found(); }, get rez() { return st.rez; }, changed: null };
   draw(); return base;
 }

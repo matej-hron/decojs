@@ -5,7 +5,8 @@ export const mk = (n, a, p, t) => { const e = document.createElementNS(N, n); fo
 export const D = (P, z) => P.map((p, i) => (i ? 'L' : 'M') + p.map(v => v.toFixed(1)).join(' ')).join('') + (z ? 'Z' : ''), U = Array.from({ length: 41 }, (_, i) => i / 20 - 1);
 const hl = (x, y) => Math.round(-V3(x, y, 0).applyMatrix4(karolina.F?.m ?? SHIP.m).y) + nb + 'm'; // skutečná hloubka místa na lodi
 // found: vylovené dřív, bag: v síťce, vrak: má vrakový kurz; polohu potápěče mapka schválně neukazuje, od toho je kompas
-export const mapka = (box, l, o) => l.mapa ? l.mapa(box, o) : (l.id === 'lom' ? mapaLom : mapaVrak)(box, l, o);
+export const mapka = (box, l, o) => { l.mapa ? l.mapa(box, o) : (l.id === 'lom' ? mapaLom : mapaVrak)(box, l, o);
+  const k = l.ITEMS.findIndex(i => i.id === o.cil); if (k >= 0) box.querySelectorAll('.n').forEach(g => { if (g.textContent === String(k + 1)) { g.classList.add('cil'); g.querySelector('circle').setAttribute('r', 11); g.parentNode.append(g); } }); }; // cíl úkolu navrch a výrazně
 // pohled shora je natočený podle lodi: šipka ukáže, kde je sever, a žlutě je místo, kde se u lana vynořit
 export function sever(s, X, Z, id, y) {
   let a = 0; if (id) { if (loc?.id !== id || !loc.F) return; const n = V3(0, 0, -1).transformDirection(SHIP.inv), [p, q] = [LINE.top, LINE.bot].map(v => v.clone().applyMatrix4(SHIP.inv)); a = Math.atan2(n.x, -n.z) * 180 / Math.PI;

@@ -20,7 +20,7 @@
     <div class="sm" id="cb"><span>Čas</span><b id="t">0:00</b></div>
     <div class="sm" id="gb"><span>Láhev bar</span><b id="g">200</b><div class="bar"><i id="gi"></i></div></div>
   </div>
-  <div id="list" hidden><div class="mapa" id="lmapa"></div><ul id="nam" aria-label="Náměry od paty lana"></ul><p>Náměry jsou od paty lana. Zpátky plav o&nbsp;180° jinak</p></div>
+  <div id="list" hidden><div class="mapa" id="lmapa"></div><ul id="nam" aria-label="Náměry od lana"></ul><p>Náměry jsou od lana. Zpátky plav o&nbsp;180° jinak</p></div>
   <div id="komp" role="img" aria-label="Kompas"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g id="ruz"><path d="M0-45V-36M0 45V36M45 0H36M-45 0H-36" stroke="#0a1e20" stroke-width="3"/><path d="M31.8-31.8 27-27M31.8 31.8 27 27M-31.8 31.8-27 27M-31.8-31.8-27-27" stroke="#0a1e20" stroke-width="2"/><path d="M0-47 6-36H-6Z" fill="#c2200a"/><text y="-19">S</text><text x="26" y="7">V</text><text y="33">J</text><text x="-26" y="7">Z</text></g></svg><b id="kur">0°</b></div>
   <p id="gear"><span id="pl"></span><span id="sv"></span><span id="vz"></span><span id="vk"></span><span id="sn"></span></p>
   <div id="slate" hidden></div>
@@ -77,6 +77,7 @@
 </main>
 
 <section id="pause" class="card" hidden><h2>Pauza</h2><div class="mapa" id="pmapa"></div><p class="note" id="pz"></p><p class="note" id="pm"></p><button id="res">Pokračovat</button><button id="quit" class="alt">Ukončit ponor</button></section>
+<section id="brif" class="card" hidden><div><h2 id="bt1"></h2><p id="bp"></p></div><div class="mapa" id="bmapa"></div><div id="bc"></div><ol id="bk"></ol><p id="bw" class="warn" hidden></p><p id="bg" class="note" hidden></p><button id="bgp" type="button" class="alt" hidden>Dát na destičku</button><div id="bb"><button id="bgo" type="button">Skočit do vody</button><button id="bz" type="button" class="alt">Zpátky</button></div></section>
 <section id="end" class="card" hidden><h2 id="et"></h2><p id="ep"></p><div id="eg"></div><ul id="er"></ul><ul id="ev"></ul><p id="em" class="note"></p><button id="dalsi" hidden></button><button id="again">Zpátky na základnu</button></section>
 <script type="module" src="hra.js"></script>
 </body></html>

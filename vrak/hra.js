@@ -13,6 +13,7 @@ import { Vaky, kg, tezky, SIT } from './vaky.js';
 import { bazen } from './bazen.js';
 import { Vycvik } from './vycvik.js';
 import { signal } from './signaly.js';
+import { brifing } from './brifing.js';
 import { cil, popis, mamCil } from './zakazky.js';
 const $ = i => document.getElementById(i), { sin, cos, PI, max, min, exp, abs, hypot } = Math;
 const nb = '\u00a0', cz = (x, n = 1) => x.toFixed(n).replace('.', ',').replace('-', '−'), mmss = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
@@ -60,16 +61,16 @@ function boot(saved) {
     if (O.gauge) { say(`Plán: ${pl.depth}${nb}m, ${pl.time}${nb}min. Hlouběji ani déle neplatí`, false, 6); said.dolu = dolu; } else dolu();
     if (uk) said.uk = 0;
   }
-  function play() { $('menu').hidden = $('end').hidden = $('pause').hidden = true; $('hud').hidden = false; mode = 'play'; fade = 0; Snd.on(); lock(); $('go').blur(); $('again').blur(); }
+  function play() { $('menu').hidden = $('end').hidden = $('pause').hidden = $('brif').hidden = true; $('hud').hidden = false; mode = 'play'; fade = 0; Snd.on(); lock(); $('go').blur(); $('again').blur(); }
   function menu() { mode = 'menu'; plan2(false); vyc.stop(); $('end').hidden = $('pause').hidden = $('hud').hidden = true; $('menu').hidden = false; base.draw(); dress(); reel.clear(); vaky.reset(0, 10); silt = new Silt(); $('go').focus({ preventScroll: true }); }
   // destička s plánem (gauge)
   function mapa() { const g = O.gauge; $('hud').classList.toggle('gauge', g); $('slate').hidden = !g; if (g) $('slate').innerHTML = `<b>Plán do ${pl.depth}${nb}m a ${pl.time}${nb}min</b><small>GF ${gfName(O)}, ${O.gas}</small>` + B.rows.map(x => `<p><span>${x.d}${nb}m</span><span>${x.t}${nb}min</span><span>do ${Math.ceil(x.do)}.</span></p>`).join(''); $('nb').hidden = $('tb2').hidden = g; $('mb').hidden = !g; }
   function cam0() { dirs(); cp.copy(S.pos).addScaledVector(S.dir, -3.2).add(V3(0, .7, 0)); cp.y = min(cp.y, -.22); cl.copy(S.pos); cam.position.copy(cp); }
   const dirs = () => S.dir.set(-sin(S.yaw) * cos(S.pitch), sin(S.pitch), -cos(S.yaw) * cos(S.pitch));
-  // náměry od paty lana k očíslovaným místům; měří se na začátku ponoru, než se s čímkoli pohne
-  let namery = []; const zamer = () => { namery = loc.ITEMS.map((x, k) => { const i = items.find(i => i.id === x.id); if (!i) return null; const e = i.g.position.x - LINE.bot.x, s = LINE.bot.z - i.g.position.z; return { id: x.id, n: k + 1, a: Math.round((Math.atan2(e, s) * 180 / PI + 360) % 360) % 360, m: Math.round(hypot(e, s)) }; }).filter(Boolean); };
+  // náměry k očíslovaným místům od lana v hloubce cíle, nejhlouběji od jeho paty; měří se na začátku ponoru, než se s čímkoli pohne
+  let namery = []; const zamer = () => { namery = loc.ITEMS.map((x, k) => { const i = items.find(i => i.id === x.id); if (!i) return null; const q = i.g.position, l = LINE.top.clone().lerp(LINE.bot, max(0, min(1, q.y / LINE.bot.y))), e = q.x - l.x, s = l.z - q.z; return { id: x.id, n: k + 1, a: Math.round((Math.atan2(e, s) * 180 / PI + 360) % 360) % 360, m: Math.round(hypot(e, s)) }; }).filter(Boolean); };
   // mapka při ponoru: klávesa M, tlačítko nebo kompas; hra běží dál a ťuknutí ji zavře
-  const kresli = i => mapka($(i), loc, { found: base.found, bag: got().map(i => i.id), vrak: base.has('vrak') });
+  const kresli = i => mapka($(i), loc, { found: base.found, bag: got().map(i => i.id), vrak: base.has('vrak'), cil: uk?.id });
   function plan2(x) { if (x && (mode !== 'play' || vyc.on)) return; $('list').hidden = !x; $('bm').classList.toggle('on', x); if (x) { kresli('lmapa'); const mam = got().map(i => i.id); $('nam').innerHTML = namery.filter(q => !base.found.includes(q.id) && !mam.includes(q.id)).map(q => `<li><b>${q.n}</b>${q.m < 4 ? 'u lana' : `${String(q.a).padStart(3, '0')}° ${q.m}${nb}m`}</li>`).join(''); Snd.click(); } }
   const mapkaKlik = () => plan2($('list').hidden); for (const i of ['bm', 'komp', 'list']) $(i).onclick = mapkaKlik;
   function pause() { if (mode !== 'play') return; mode = 'pause'; Snd.zaket(0); $('pause').hidden = false; plan2(false); if (vyc.on) { $('pmapa').replaceChildren(); $('pz').hidden = true; } else kresli('pmapa'); $('pm').textContent = vyc.on ? 'Tutoriál počká, až se vrátíš.' : ''; $('pz').hidden = !uk; if (uk) $('pz').textContent = `Úkol za ${kc(uk.kc)}: ${cil(uk)}, ${popis(uk)}`; for (const k in keys) keys[k] = false; $('bf').classList.remove('on'); document.exitPointerLock?.(); Snd.vol(0); $('res').focus(); }
@@ -138,7 +139,10 @@ function boot(saved) {
   for (const n of ['pointerup', 'pointercancel']) J.addEventListener(n, () => { joy.id = null; joy.x = joy.y = 0; J.firstElementChild.style.transform = ''; });
   const hold = (id, k) => { const b = $(id); b.addEventListener('pointerdown', e => { keys[k] = true; b.classList.add('on'); b.setPointerCapture(e.pointerId); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { keys[k] = false; b.classList.remove('on'); }); };
   $('br').onclick = cord; hold('fo', 'KeyE'); $('fo').addEventListener('pointerdown', () => akce()); for (const n of ['pointerup', 'pointercancel']) $('fo').addEventListener(n, povol); hold('bu', 'Space'); hold('bd', 'KeyC'); $('bt').onclick = torch; $('bf').onclick = () => { keys.ShiftLeft = !keys.ShiftLeft; $('bf').classList.toggle('on', keys.ShiftLeft); };
-  $('go').onclick = start; $('again').onclick = menu; $('pb').onclick = pause; $('res').onclick = resume; $('quit').onclick = () => { $('pause').hidden = true; if (vyc.on) return menu(); end('Ponor ukončen', 'Vrak tu na tebe počká.', false); };
+  // s úkolem vede tlačítko nejdřív na brífing
+  const brif = x => { $('brif').hidden = !x; $('menu').hidden = x; if (!x) { $('go').focus({ preventScroll: true }); return; } zamer(); const b = brifing({ uk: base.ukol(), loc, items, namery, lano: -LINE.bot.y, O, body: base.body, found: base.found, vrak: base.has('vrak'), touch, kc }), jiny = O.gauge && (base.P.set.D !== b.D || base.P.set.T !== b.T);
+    $('bg').hidden = $('bgp').hidden = !jiny; $('bg').textContent = `Na destičce máš ${base.P.set.D}${nb}m a ${base.P.set.T}${nb}min a hodnotí se ona.`; $('bgp').onclick = () => { base.naDesticku(b.D, b.T); $('bg').textContent = `Na destičce je teď ${b.D}${nb}m a ${b.T}${nb}min.`; $('bgp').hidden = true; $('bgo').focus({ preventScroll: true }); }; $('brif').scrollTop = 0; $('bgo').focus({ preventScroll: true }); };
+  $('go').onclick = () => base.ukol() ? brif(true) : start(); $('bgo').onclick = () => { $('brif').hidden = true; start(); }; $('bz').onclick = () => brif(false); $('again').onclick = menu; $('pb').onclick = pause; $('res').onclick = resume; $('quit').onclick = () => { $('pause').hidden = true; if (vyc.on) return menu(); end('Ponor ukončen', 'Vrak tu na tebe počká.', false); };
 
   // ---------- zvuk ----------
   const Snd = (() => { let a, m, nz, ga, fa; const env = (g, t0, pts) => { g.gain.cancelScheduledValues(t0); g.gain.setValueAtTime(.0001, t0); pts.forEach(([dt, v]) => g.gain.linearRampToValueAtTime(v, t0 + dt)); };
