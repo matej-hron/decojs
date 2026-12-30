@@ -1,11 +1,11 @@
 // Mapky: řez a pohled shora. U vraku se obrys počítá ze stejných křivek jako 3D model; čísla odpovídají seznamu nálezů.
 import { V3, SHIP, karolina, HL, hx, sheer, half, deckY } from './svet.js';
 const N = 'http://www.w3.org/2000/svg', nb = '\u00a0', K = 6.35, X = x => 190 + x * K, Y = y => 118 - y * K, Z = z => 214 + z * K;
-const mk = (n, a, p, t) => { const e = document.createElementNS(N, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; p.append(e); return e; };
-const D = (P, z) => P.map((p, i) => (i ? 'L' : 'M') + p.map(v => v.toFixed(1)).join(' ')).join('') + (z ? 'Z' : ''), U = Array.from({ length: 41 }, (_, i) => i / 20 - 1);
+export const mk = (n, a, p, t) => { const e = document.createElementNS(N, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; p.append(e); return e; };
+export const D = (P, z) => P.map((p, i) => (i ? 'L' : 'M') + p.map(v => v.toFixed(1)).join(' ')).join('') + (z ? 'Z' : ''), U = Array.from({ length: 41 }, (_, i) => i / 20 - 1);
 const hl = (x, y) => Math.round(-V3(x, y, 0).applyMatrix4(karolina.F?.m ?? SHIP.m).y) + nb + 'm'; // skutečná hloubka místa na lodi
 // found: vylovené dřív, bag: v síťce, vrak: má vrakový kurz, me: { p, yaw } poloha potápěče nebo null
-export const mapka = (box, l, o) => (l.id === 'lom' ? mapaLom : mapaVrak)(box, l, o);
+export const mapka = (box, l, o) => l.mapa ? l.mapa(box, o) : (l.id === 'lom' ? mapaLom : mapaVrak)(box, l, o);
 function mapaVrak(box, { ITEMS }, { found, bag = [], vrak, me = null }) {
   box.replaceChildren(); const s = mk('svg', { viewBox: '0 0 380 288', role: 'img', 'aria-label': 'Mapka vraku z boku a shora s očíslovanými nálezy' }, box), P = (x, y) => [X(x), Y(y)], R = (x0, y0, x1, y1, c) => mk('path', { d: D([P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)], 1), class: c }, s);
   // z boku

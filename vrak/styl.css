@@ -99,6 +99,8 @@ a{color:#ffcf6b}var{font-style:italic}sub{font-size:.75em;line-height:0}
 #nalezy li{justify-content:flex-start;align-items:center}#nalezy li span{margin-left:auto}
 #pause .note{font-size:16px;color:#c3dcd8}#pause{gap:10px}
 @media(max-height:500px){#pause:not([hidden]){width:min(700px,calc(100vw - 32px));grid-template-columns:1.5fr 1fr;align-items:center}#pmapa{grid-row:1/5}}
-#lok{display:flex;gap:6px;margin:0 0 14px;max-width:440px}#lok button{flex:1;text-align:left;padding:8px 13px;min-height:56px;background:#ffffff1f;color:var(--foam);line-height:1.2}#lok button b{display:block;font-size:18px}#lok button span{font-size:14px;font-weight:500}#lok button.on{background:var(--foam);color:#062a33;opacity:1}
+#blesk{position:absolute;inset:0;background:#eafcff;opacity:0;pointer-events:none}
+#lok{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;max-width:440px}#lok button{flex:1 1 150px;text-align:left;padding:8px 13px;min-height:56px;background:#ffffff1f;color:var(--foam);line-height:1.2}#lok button b{display:block;font-size:18px}#lok button span{font-size:14px;font-weight:500}#lok button.on{background:var(--foam);color:#062a33;opacity:1}
 .mapa .bu{fill:#c4553f;stroke:none}.mapa .pl{fill:#d8cfa0;stroke:none}
 .mapa .he path{stroke:#e6e2d4;stroke-width:1.6;fill:none}.mapa .he ellipse{fill:#e6e2d4}
+#br:has(+#fo:not([hidden])){grid-column:auto!important}

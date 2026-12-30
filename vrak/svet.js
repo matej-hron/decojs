@@ -77,7 +77,7 @@ function groundK(x, z) {
   h -= ss(30, 95, z) * 9;
   return h - 1.1 * Math.exp(-(d * d) / 330);
 }
-function makeGround(scene) {
+export function makeGround(scene) {
   const g = new THREE.PlaneGeometry(260, 260, LOW ? 170 : 240, LOW ? 170 : 240).rotateX(-PI / 2), p = g.attributes.position, col = [], c = new THREE.Color();
   for (let i = 0; i < p.count; i++) p.setY(i, ground(p.getX(i), p.getZ(i)));
   g.computeVertexNormals(); const n = g.attributes.normal;
@@ -103,7 +103,7 @@ function half(u, v) {
   return HB * f * (1 - pow(1 - v, 5.5 - 2.5 * bow)) * lerp(1, .55 + .45 * v, bow) * lerp(1, pow(v, .55), st);
 }
 const hx = (u, v) => u * HL + 1.9 * ss(.6, 1, u) * v * v - 1.2 * ss(-.7, -1, u) * v * v * -1;
-const quadMesh = (qs, sm) => { // čtyřúhelníky → geometrie; sm = sdílené vrcholy pro hladké normály
+export const quadMesh = (qs, sm) => { // čtyřúhelníky → geometrie; sm = sdílené vrcholy pro hladké normály
   const p = [], ix = [], key = new Map();
   const id = a => { const k = sm ? a.map(x => x.toFixed(3)).join() : p.length; if (!key.has(k)) { key.set(k, p.length / 3); p.push(...a); } return key.get(k); };
   for (const [a, b, c, d] of qs) { const i = id(a), j = id(b), k = id(c), l = id(d); ix.push(i, j, k, i, k, l); }
@@ -124,6 +124,22 @@ export function plate(s0, s1, t0, t1, holes, map, step = 2) {
 export const SHIP = { m: new THREE.Matrix4(), inv: new THREE.Matrix4(), tris: null, n: 0 };
 const deckY = u => sheer(u) * .87;
 
+let rezT;
+export function rez() { // textura rezavého plechu, společná pro oba parníky
+  if (rezT) return rezT;
+  // rez: pláty, švy, nýty, stékance, zelenavý nárůst
+  const N = 512, col = [], hgt = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = i / N, v = j / N;
+    const a = tile((x, y) => fbm(x * 7, y * 7, 5), u, v), b = tile((x, y) => fbm(x * 26 + 5, y * 9 + 3, 4), u, v), e = tile((x, y) => fbm(x * 3 + 9, y * 3 + 2, 3), u, v);
+    const px = (u * 2 + (floor(v * 3) % 2) * .5) % 1, py = (v * 3) % 1, seam = min(px, 1 - px) * 256 < 2 || min(py, 1 - py) * 170 < 2;
+    const near = min(px, 1 - px) < .045 || min(py, 1 - py) < .06, rv = near && hypot((u * 32) % 1 - .5, (v * 32) % 1 - .5) < .24;
+    const k = sat((a - .34) * 3.4), g = sat((e - .44) * 6);
+    let r = [lerp(.30, .64, k), lerp(.17, .33, k * b * 1.8), lerp(.11, .17, b)]; r = r.map((c, n) => lerp(c, [.36, .43, .30][n], g * .65 * b * 1.6)); const s = seam ? .5 : rv ? 1.2 : 1;
+    col.push(r.map(c => sat(c * s * (.75 + b * .6)))); hgt.push(sat(a * .55 + b * .35 + (rv ? .35 : 0) - (seam ? .4 : 0))); }
+  const at = (A, u, v) => A[Math.round(v * N) * N + Math.round(u * N)];
+  const map = tex(N, (u, v) => at(col, u, v), 1), bump = tex(N, (u, v) => { const h = at(hgt, u, v); return [h, h, h]; }, 1, false);
+  return rezT = { map, bumpMap: bump, bumpScale: 5, vertexColors: true, side: THREE.DoubleSide, roughness: .88 };
+}
 function makeWreck(scene) {
   const hull = [], solid = [], det = [];
   // plášť trupu
@@ -195,18 +211,7 @@ function makeWreck(scene) {
   for (let i = 0; i < 6; i++) det.push([tube([[-12 + i * .5, 3.2, -1.2], [-12 + i * .5, 4.4, -1 + i * .2], [-14 + i * .3, 5, 1.5]], .06, 12, 5), null, 0x9a7a4a]);
 
   SHIP.m.copy(M4([0, SEA - 1.15, 0], [.21, .32, -.035])); SHIP.inv.copy(SHIP.m).invert(); 
-  // rez: pláty, švy, nýty, stékance, zelenavý nárůst
-  const N = 512, col = [], hgt = [];
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = i / N, v = j / N;
-    const a = tile((x, y) => fbm(x * 7, y * 7, 5), u, v), b = tile((x, y) => fbm(x * 26 + 5, y * 9 + 3, 4), u, v), e = tile((x, y) => fbm(x * 3 + 9, y * 3 + 2, 3), u, v);
-    const px = (u * 2 + (floor(v * 3) % 2) * .5) % 1, py = (v * 3) % 1, seam = min(px, 1 - px) * 256 < 2 || min(py, 1 - py) * 170 < 2;
-    const near = min(px, 1 - px) < .045 || min(py, 1 - py) < .06, rv = near && hypot((u * 32) % 1 - .5, (v * 32) % 1 - .5) < .24;
-    const k = sat((a - .34) * 3.4), g = sat((e - .44) * 6);
-    let r = [lerp(.30, .64, k), lerp(.17, .33, k * b * 1.8), lerp(.11, .17, b)]; r = r.map((c, n) => lerp(c, [.36, .43, .30][n], g * .65 * b * 1.6)); const s = seam ? .5 : rv ? 1.2 : 1;
-    col.push(r.map(c => sat(c * s * (.75 + b * .6)))); hgt.push(sat(a * .55 + b * .35 + (rv ? .35 : 0) - (seam ? .4 : 0))); }
-  const at = (A, u, v) => A[Math.round(v * N) * N + Math.round(u * N)];
-  const map = tex(N, (u, v) => at(col, u, v), 1), bump = tex(N, (u, v) => { const h = at(hgt, u, v); return [h, h, h]; }, 1, false);
-  const o = { map, bumpMap: bump, bumpScale: 5, vertexColors: true, side: THREE.DoubleSide, roughness: .88 };
+  const o = rez();
   const g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(SHIP.m);
   const add = (it, m) => { const x = new THREE.Mesh(mg(it), m); x.castShadow = x.receiveShadow = true; g.add(x); return x.geometry; };
   const gh = add(hull, mat({ ...o, color: 0xe8ded6 }, { hull: 1 })), gs = add(solid, mat({ ...o, color: 0xffffff })); add(det, mat({ ...o, color: 0xf0e6da }));
@@ -339,8 +344,8 @@ class Fishes {
 
 // ---------- loď na hladině a spouštěcí lano ----------
 export const LINE = { top: V3(), bot: V3() };
-function makeBoat(scene) {
-  LINE.bot.set(16.2, deckY(.7) + 3.2, 0).applyMatrix4(SHIP.m); LINE.top.set(LINE.bot.x + 3, 0, LINE.bot.z + 5);
+export function makeBoat(scene, bot = [16.2, deckY(.7) + 3.2, 0]) {
+  LINE.bot.set(...bot).applyMatrix4(SHIP.m); LINE.top.set(LINE.bot.x + 3, 0, LINE.bot.z + 5);
   const b = new THREE.Group(), R = [[-4.6, .05, .1, .5], [-3.6, .9, .55, .2], [-2, 1.45, .8], [1, 1.6, .85], [4, 1.45, .75], [4.05, .01, .01]];
   b.add(new THREE.Mesh(mg([[loft(R, 18), null, 0xb83a2a], [box(.5, .9, .12), M4([0, -.9, 3.9]), 0x3a3a3a], [new THREE.TorusGeometry(.22, .05, 6, 12), M4([0, -1.15, 4.2]), 0xc8a050]]), mat({ vertexColors: true, roughness: .5 })));
   const la = []; for (const s of [-.24, .24]) la.push([rod([1.75 + 0, .4, 1 + s], [1.95, -1.9, 1 + s], .025), null, 0xe8e8e8]); for (let i = 0; i < 6; i++) la.push([rod([1.78 + i * .03, -.1 - i * .34, .76], [1.78 + i * .03, -.1 - i * .34, 1.24], .02), null, 0xe8e8e8]);

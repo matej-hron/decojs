@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <title>Vrak Karolina, zvuky elevenlabs.io</title>
-<meta name="description" content="Potápěčská 3D hra: zatopený lom a potopený parník s plánovačem podle ZH-L16C. Zvuky: elevenlabs.io">
+<meta name="description" content="Potápěčská 3D hra: zatopený lom, parník Karolina a vrak Baron Gautsch s plánovačem podle ZH-L16C. Zvuky: elevenlabs.io">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -23,10 +23,11 @@
   <p id="gear"><span id="sv"></span><span id="sn"></span></p>
   <div id="slate" hidden></div>
   <ul id="inv" aria-label="Síťka s nálezy"></ul>
+  <div id="blesk"></div>
   <div id="mark"><i></i><b></b></div>
   <p id="msg" role="status"></p>
   <button id="pb" aria-label="Pozastavit">II</button>
-  <div id="touch"><div id="joy"><i></i></div><div id="tb"><button id="bu">Nahoru</button><button id="bd">Dolů</button><button id="bt">Světlo</button><button id="bf">Rychle</button><button id="br" hidden>Reel</button></div></div>
+  <div id="touch"><div id="joy"><i></i></div><div id="tb"><button id="bu">Nahoru</button><button id="bd">Dolů</button><button id="bt">Světlo</button><button id="bf">Rychle</button><button id="br" hidden>Reel</button><button id="fo" hidden>Foto</button></div></div>
 </div>
 
 <main id="menu">
@@ -51,10 +52,10 @@
     </section>
     <section id="t2" hidden><ul class="shop" id="obchod"></ul></section>
     <section id="t3" hidden><ul class="shop" id="skola"></ul></section>
-    <section id="t4" hidden><div class="mapa" id="mapa"></div><p class="note leg" id="leg"><i class="c"></i>venku <i class="c zam"></i>uvnitř (vrakový kurz) <i class="c got"></i>vylovené</p><ul id="nalezy"></ul><p class="note" id="drobne"></p></section>
+    <section id="t4" hidden><div class="mapa" id="mapa"></div><p class="note leg" id="leg"><i class="c"></i>venku <i class="c zam"></i>uvnitř (vrakový kurz) <i class="c got"></i>hotové</p><ul id="nalezy"></ul><p class="note" id="drobne"></p></section>
     <section id="t5" hidden>
       <label><input type="checkbox" id="auto"> Kompenzátor vyrovnává vztlak sám</label>
-      <dl id="keys"><dt>Myš</dt><dd>směr plavání</dd><dt>W A S D</dt><dd>ploutve</dd><dt>Mezerník / C</dt><dd>nahoru / dolů, ručně nafouknout / upustit kompenzátor</dd><dt>Shift</dt><dd>rychle, ale za plyn</dd><dt>F</dt><dd>svítilna</dd><dt>R</dt><dd>uvázat a&nbsp;odložit reel</dd><dt>P</dt><dd>pauza</dd></dl>
+      <dl id="keys"><dt>Myš</dt><dd>směr plavání</dd><dt>W A S D</dt><dd>ploutve</dd><dt>Mezerník / C</dt><dd>nahoru / dolů, ručně nafouknout / upustit kompenzátor</dd><dt>Shift</dt><dd>rychle, ale za plyn</dd><dt>F</dt><dd>svítilna</dd><dt>R</dt><dd>uvázat a&nbsp;odložit reel</dd><dt>E</dt><dd>vyfotit (na Baronu Gautschovi)</dd><dt>P</dt><dd>pauza</dd></dl>
       <p id="dotyk">Levým palcem plaveš, tahem kdekoli jinde se rozhlížíš. Na šířku je víc vidět.</p>
       <p class="note">Jedna sekunda hry je šest sekund ponoru. Je to hra, skutečný ponor podle ní neplánuj.</p>
       <p class="note">Zvuky: ElevenLabs, <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>. Výpočet dekomprese: <a href="../index.html">decotheory.eu</a>.</p>

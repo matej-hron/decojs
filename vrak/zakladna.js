@@ -24,6 +24,7 @@ export const VYSTROJ = [
 ];
 export const KURZY = [
   { id: 'nitrox', name: 'Nitrox', cena: 3700, txt: 'EAN32 místo vzduchu: delší NDL a jasnější hlava. MOD 33' + nb + 'm při ' + 'pO₂ 1,4' + nb + 'bar.' },
+  { id: 'hloubka', name: 'Hloubkové potápění', cena: 5500, txt: 'Do 40' + nb + 'm. Otevře ti vrak Baron Gautsch u' + nb + 'Rovinje.' },
   { id: 'vrak', name: 'Potápění na vracích', cena: 8000, need: 'reel', txt: 'Smíš dovnitř a vynést odtud předměty.' },
   { id: 'deko', name: 'Dekompresní ponory', cena: 14000, need: 'dvojce', txt: 'Smíš překročit NDL a udělat povinné zastávky.' },
 ];
@@ -34,7 +35,7 @@ export const nice = ['Bezpečnostní zastávka', 'Klidný výstup', 'Rezerva 50'
 export function makeBase(touch) {
   let P = NEW(); try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.v === 1) P = { ...P, ...o, kc: o.ceny ? o.kc : round(o.kc * 3.5), ceny: 2, use: { ...P.use, ...o.use }, set: { ...P.set, ...o.set } }; else P.kc = 3 * min(800, +localStorage.getItem('karolina') || 0); if (!P.set.lok && (P.ponory || P.found.length)) P.set.lok = 'karolina'; } catch { }
   // první návštěva začíná v lomu; Karolina se otevře po prvním dokončeném ponoru (kdo už tam byl, ten smí dál)
-  const smiLok = l => l.id === 'lom' || P.ponory > 0 || P.found.length > 0, dej = l => { P.set.lok = l.id; [, , P.set.D, P.set.T] = l.D; };
+  const smiLok = l => l.id === 'lom' || (l.kurz ? P.kurzy.includes(l.kurz) : P.ponory > 0 || P.found.length > 0), dej = l => { P.set.lok = l.id; [, , P.set.D, P.set.T] = l.D; };
   if (!P.set.lok || !smiLok(lok(P.set.lok))) dej(LOKALITY[0]); const L = () => lok(P.set.lok);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { } };
   const has = id => P.have.includes(id) || P.kurzy.includes(id), V = s => by(P.use[s]);
@@ -73,15 +74,15 @@ export function makeBase(touch) {
     return li;
   }
   // výběr lokality
-  function drawLok() { $('lok').replaceChildren(...LOKALITY.map(l => { const b = el('button', l === L() ? 'on' : ''), ok = smiLok(l), n = l.ITEMS.filter(i => P.found.includes(i.id)).length; b.type = 'button'; b.setAttribute('aria-pressed', l === L()); b.disabled = !ok; b.append(el('b', '', l.name), el('span', '', ok ? `${l.hloubka}${nb}m, nálezy ${n} z${nb}${l.ITEMS.length}` : `${l.hloubka}${nb}m, po prvním ponoru v${nb}lomu`)); b.onclick = () => { if (l === L()) return; dej(l); save(); draw(); base.changed?.(); $('lok').querySelector('.on')?.focus({ preventScroll: true }); }; return b; })); }
-  function draw() { const { ITEMS, bonus } = L(), uv = ITEMS.some(i => i.uvnitr); $('kc').textContent = kc(P.kc); $('nal').textContent = `Ponorů: ${P.ponory}`; drawLok(); drawPlan(); $('leg').hidden = !uv; $('drobne').textContent = L().drobne; $('gb2').textContent = kc(bonus[1]); $('obchod').replaceChildren(...VYSTROJ.map(v => card(v))); $('skola').replaceChildren(...KURZY.map(v => card(v, true))); mapka($('mapa'), L(), { found: P.found, vrak: has('vrak') }); $('nalezy').replaceChildren(...ITEMS.map((i, k) => { const f = P.found.includes(i.id), li = el('li', f ? 'got' : ''); li.append(el('i', f ? 'c' : i.uvnitr && !has('vrak') ? 'c zam' : 'c', k + 1), el('b', '', i.name), el('span', '', f ? 'v muzeu' : i.where)); return li; })); }
+  function drawLok() { $('lok').replaceChildren(...LOKALITY.map(l => { const b = el('button', l === L() ? 'on' : ''), ok = smiLok(l), n = l.ITEMS.filter(i => P.found.includes(i.id)).length; b.type = 'button'; b.setAttribute('aria-pressed', l === L()); b.disabled = !ok; b.append(el('b', '', l.name), el('span', '', ok ? `${l.hloubka}${nb}m, ${l.foto ? 'snímky' : 'nálezy'} ${n} z${nb}${l.ITEMS.length}` : `${l.hloubka}${nb}m, ${l.kurz ? 'kurz ' + by(l.kurz).name : `po prvním ponoru v${nb}lomu`}`)); b.onclick = () => { if (l === L()) return; dej(l); save(); draw(); base.changed?.(); $('lok').querySelector('.on')?.focus({ preventScroll: true }); }; return b; })); }
+  function draw() { const { ITEMS, bonus } = L(), uv = ITEMS.some(i => i.uvnitr); $('kc').textContent = kc(P.kc); $('nal').textContent = `Ponorů: ${P.ponory}`; drawLok(); drawPlan(); $('leg').hidden = !uv; $('drobne').textContent = L().drobne; $('gb2').textContent = kc(bonus[1]); $('obchod').replaceChildren(...VYSTROJ.map(v => card(v))); $('skola').replaceChildren(...KURZY.map(v => card(v, true))); mapka($('mapa'), L(), { found: P.found, vrak: has('vrak') }); $('nalezy').replaceChildren(...ITEMS.map((i, k) => { const f = P.found.includes(i.id), li = el('li', f ? 'got' : ''); li.append(el('i', f ? 'c' : i.uvnitr && !has('vrak') ? 'c zam' : 'c', k + 1), el('b', '', i.name), el('span', '', f ? L().foto ? 'vyfoceno' : 'v muzeu' : i.where)); return li; })); }
   const tabs = [...document.querySelectorAll('#tabs button')]; tabs.forEach(b => { b.onclick = () => { tabs.forEach(x => { const s = x === b; x.setAttribute('aria-pressed', s); $(x.dataset.t).hidden = !s; }); }; });
 
   // ---------- vyúčtování ----------
   // v: { dv, plan, items, trest, ok }
   function settle({ dv, pl, bag, trest }) {
     const rows = [], main = bag.filter(i => !i.drobnost), small = bag.filter(i => i.drobnost); let sum = 0; const add = (a, v, no) => { rows.push([a, no ?? '+' + kc(v), !no]); if (!no) sum += v; };
-    main.forEach(i => { add(i.name, i.cena); P.found.push(i.id); }); if (small.length) add(`Drobnosti (${small.length})`, small.reduce((a, i) => a + i.cena, 0));
+    main.forEach(i => { add(i.name, i.cena); P.found.push(i.id); }); if (small.length) add(`${L().male ?? 'Drobnosti'} (${small.length})`, small.reduce((a, i) => a + i.cena, 0));
     const [bo, bp] = L().bonus, bad = trest ? 'propadlo, vrak bez kurzu' : dv.deko && !has('deko') ? 'propadlo, deko bez kurzu' : null;
     if (dv.max > 10) [dv.deko ? dv.viol < .3 : dv.stop <= 0, dv.fast < 1, dv.bar >= 50].forEach((k, i) => add(i === 0 && dv.deko ? 'Povinné zastávky' : nice[i], bo, k ? bad : 'nesplněno'));
     let check = null; if (dv.o.gauge) { check = verify(dv, pl); add('Ponor podle plánu', bp, bad ?? (check.every(c => c[2]) ? null : 'nesplněno')); }
