@@ -32,7 +32,7 @@ function boot(saved) {
   addEventListener('resize', size); size();
 
   // ---------- stav ----------
-  let O = base.opt(), mode = 'menu', dv = new Dive(O), pl = base.plan(), B = base.body(pl), trest = 0, floorT = 0, floor = 9, t = 0, fade = 0, msgT = 0, br = 0, said = {}, hurt = 0, beep = 0, hudT = 0, tick = 0, nahore = 0, pred = 4, clona = 1;
+  let O = base.opt(), mode = 'menu', dv = new Dive(O), pl = base.plan(), B = base.body(pl), trest = 0, floorT = 0, floor = 9, t = 0, fade = 0, msgT = 0, br = 0, said = {}, hurt = 0, beep = 0, hudT = 0, tick = 0, nahore = 0, pred = 4, clona = 1, vent = 0;
   const S = { pos: V3(), yaw: 0, pitch: 0, dir: V3(0, 0, -1), eff: 0, torch: false }, cp = V3(), cl = V3(), keys = {}, joy = { x: 0, y: 0, id: null }, C = { move: V3(), ud: 0, fast: false, eff: 0, collide: p => collide(p, .42) };
   let items = []; const got = () => items.filter(i => i.got), smi = i => !i.uvnitr || base.has('vrak'), left = () => items.filter(i => !i.got && !i.gone && smi(i));
   const say = (m, bad = false, s = 3.5) => { const e = $('msg'); text(e, m); e.className = bad ? 'bad' : ''; e.style.opacity = m ? 1 : 0; msgT = s; };
@@ -47,9 +47,9 @@ function boot(saved) {
   const dress = () => { O = base.opt(); diver.dress(O.use); }; base.changed = () => { dress(); misto(); }; const sc = [new THREE.Color(.013, .014, .011), new THREE.Color(.05, .11, .10)]; dress(); misto();
   function start() {
     dress(); $('bu').textContent = O.auto ? 'Nahoru' : 'Nafouknout'; $('bd').textContent = O.auto ? 'Dolů' : 'Upustit'; $('br').hidden = !base.has('reel'); $('fo').hidden = !loc.foto;
-    pl = base.plan(); B = base.body(pl); dv = new Dive(O); said = {}; world.deal(base.P.found); silt = new Silt(); reel.clear(); trest = 0; hurt = 0; br = 0; nahore = 0; mapa();
+    pl = base.plan(); B = base.body(pl); dv = new Dive(O); said = {}; world.deal(base.P.found); silt = new Silt(); reel.clear(); trest = 0; hurt = 0; br = 0; nahore = 0; if (!O.auto) dv.bcd = 3.6; mapa();
     S.pos.copy(LINE.top).add(V3(.8, -1.1, .9)); const a = LINE.bot.clone().sub(S.pos); S.yaw = Math.atan2(-a.x, -a.z); S.pitch = -.42; S.torch = false; $('bt').classList.remove('on'); cam0(); inv(); play();
-    say(O.auto ? loc.dolu : 'Upusť kompenzátor a klesej podél lana', false, 6);
+    say(O.auto ? loc.dolu : touch ? 'Drž Upustit a klesej podél lana. Cestou přifukuj' : 'Drž C, upusť žaket a klesej podél lana. Cestou přifukuj mezerníkem', false, 7);
   }
   function play() { $('menu').hidden = $('end').hidden = $('pause').hidden = true; $('hud').hidden = false; mode = 'play'; fade = 0; Snd.on(); lock(); $('go').blur(); $('again').blur(); }
   function menu() { mode = 'menu'; $('end').hidden = $('pause').hidden = $('hud').hidden = true; $('menu').hidden = false; base.draw(); dress(); reel.clear(); silt = new Silt(); $('go').focus({ preventScroll: true }); }
@@ -57,7 +57,7 @@ function boot(saved) {
   function mapa() { const g = O.gauge; $('hud').classList.toggle('gauge', g); $('slate').hidden = !g; if (g) $('slate').innerHTML = `<b>Plán ${gfName(O)}, ${O.gas}</b>` + B.rows.map(x => `<p><span>${x.d}${nb}m</span><span>${x.t}${nb}min</span><span>do ${Math.ceil(x.do)}.</span></p>`).join(''); $('nb').hidden = $('tb2').hidden = g; $('mb').hidden = !g; }
   function cam0() { dirs(); cp.copy(S.pos).addScaledVector(S.dir, -3.2).add(V3(0, .7, 0)); cp.y = min(cp.y, -.22); cl.copy(S.pos); cam.position.copy(cp); }
   const dirs = () => S.dir.set(-sin(S.yaw) * cos(S.pitch), sin(S.pitch), -cos(S.yaw) * cos(S.pitch));
-  function pause() { if (mode !== 'play') return; mode = 'pause'; $('pause').hidden = false; const vn = overhead(S.pos); mapka($('pmapa'), loc, { found: base.P.found, bag: got().map(i => i.id), vrak: base.has('vrak'), me: vn ? null : { p: S.pos, yaw: S.yaw } }); $('pm').textContent = vn ? 'Uvnitř vraku ti mapka polohu neukáže.' : 'Oranžová šipka jsi ty.'; for (const k in keys) keys[k] = false; $('bf').classList.remove('on'); document.exitPointerLock?.(); Snd.vol(0); $('res').focus(); }
+  function pause() { if (mode !== 'play') return; mode = 'pause'; Snd.zaket(0); $('pause').hidden = false; const vn = overhead(S.pos); mapka($('pmapa'), loc, { found: base.P.found, bag: got().map(i => i.id), vrak: base.has('vrak'), me: vn ? null : { p: S.pos, yaw: S.yaw } }); $('pm').textContent = vn ? 'Uvnitř vraku ti mapka polohu neukáže.' : 'Oranžová šipka jsi ty.'; for (const k in keys) keys[k] = false; $('bf').classList.remove('on'); document.exitPointerLock?.(); Snd.vol(0); $('res').focus(); }
   function resume() { mode = 'play'; $('pause').hidden = true; Snd.vol(1); lock(); }
   function end(title, text, ok) {
     mode = 'end'; document.exitPointerLock?.(); $('hud').hidden = true; Snd.vol(.4); dv.log.push([dv.t, dv.d, dv.strop ?? 0]);
@@ -103,7 +103,7 @@ function boot(saved) {
   const Snd = (() => { let a, m, nz, ga, fa; const env = (g, t0, pts) => { g.gain.cancelScheduledValues(t0); g.gain.setValueAtTime(.0001, t0); pts.forEach(([dt, v]) => g.gain.linearRampToValueAtTime(v, t0 + dt)); };
     const noise = (f, qq, type) => { const s = a.createBufferSource(); s.buffer = nz; s.loop = true; const b = a.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = qq; const g = a.createGain(); g.gain.value = 0; s.connect(b).connect(g).connect(m); s.start(0, Math.random()); return [g, b]; };
     const tone = (f, t0, d, v, type = 'sine', f2) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .008); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g).connect(m); o.start(t0); o.stop(t0 + d + .02); };
-    let inh, exh, N = 0, lp, dl, fb, wet, lfo, next = 6; const smp = {}, loops = {};
+    let inh, exh, nap, vyp, zp = 0, N = 0, lp, dl, fb, wet, lfo, next = 6; const smp = {}, loops = {};
     // „narkotická“ cesta: dolní propust + rozkolísaná ozvěna; obojí zesiluje s parciálním tlakem dusíku
     const chain = () => { lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 16000; lp.connect(m); dl = a.createDelay(1); dl.delayTime.value = .31; fb = a.createGain(); fb.gain.value = 0; wet = a.createGain(); wet.gain.value = 0; lp.connect(wet); wet.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(m); const o = a.createOscillator(); o.frequency.value = .23; lfo = a.createGain(); lfo.gain.value = 0; o.connect(lfo); lfo.connect(dl.delayTime); o.start(); };
     const loop = (n, v) => { const q = smp[n]; if (!q) return; let L = loops[n]; if (!L) { const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 9000; g.gain.value = 0; s.buffer = q.b; s.loop = true; s.connect(f); f.connect(g); g.connect(m); s.start(); L = loops[n] = { s, g, f }; } L.g.gain.setTargetAtTime(v * q.g, a.currentTime, .4); };
@@ -112,9 +112,10 @@ function boot(saved) {
     const load = n => fetch(`zvuk/${n}.mp3`).then(x => { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(b => a.decodeAudioData(b)).then(b => { if (['more', 'motor', 'narkoza'].includes(n)) b = seam(b); const d = b.getChannelData(0); let pk = 0, i = 0, e = 0; for (const v of d) { pk = max(pk, abs(v)); e += v * v; } while (i < d.length && abs(d[i]) < pk * .06) i++; smp[n] = { b, off: max(0, i / b.sampleRate - .02), g: min(.9 / pk, .11 / Math.sqrt(e / d.length)) }; }).catch(() => { });
     const play = (n, l, v, rate, at = 0) => { const q = smp[n]; if (!q) return false; const s = a.createBufferSource(), g = a.createGain(), t0 = a.currentTime + at, k = rate * (.95 + Math.random() * .1), L = min(l, (q.b.duration - q.off) / k); s.buffer = q.b; s.playbackRate.value = k; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v * q.g, t0 + .04); g.gain.setValueAtTime(v * q.g, t0 + L * .65); g.gain.linearRampToValueAtTime(0, t0 + L); s.connect(g).connect(lp); s.start(t0, q.off); s.stop(t0 + L + .02); return true; };
     const ok = () => a && a.state === 'running';
-    return { on() { try { if (!a) { a = new (window.AudioContext || webkitAudioContext)(); m = a.createGain(); m.connect(a.destination); nz = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = nz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; [ga, fa] = noise(130, .4, 'lowpass'); ga.gain.value = .22; inh = noise(1700, 1.6, 'bandpass'); exh = noise(480, .7, 'bandpass'); chain(); ['nadech', 'vydech', 'bubliny', 'more', 'skripot', 'motor', 'narkoza'].forEach(load); } a.resume(); m.gain.value = .8; } catch { a = null; } },
+    return { on() { try { if (!a) { a = new (window.AudioContext || webkitAudioContext)(); m = a.createGain(); m.connect(a.destination); nz = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = nz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; [ga, fa] = noise(130, .4, 'lowpass'); ga.gain.value = .22; inh = noise(1700, 1.6, 'bandpass'); exh = noise(480, .7, 'bandpass'); nap = noise(3400, 1.1, 'bandpass'); vyp = noise(720, 1.3, 'bandpass'); chain(); ['nadech', 'vydech', 'bubliny', 'more', 'skripot', 'motor', 'narkoza'].forEach(load); } a.resume(); m.gain.value = .8; } catch { a = null; } },
       vol(v) { if (a) m.gain.setTargetAtTime(v * .8, a.currentTime, .1); },
       get N() { return N; },
+      zaket(k) { if (!ok()) return; const T = a.currentTime; if (k !== zp) { if (k) tone(k > 0 ? 210 : 150, T, .05, .1, 'square'); if (k < 0) play('bubliny', 1.1, .5, 1.25); zp = k; } nap[0].gain.setTargetAtTime(k > 0 ? .16 : 0, T, .03); vyp[0].gain.setTargetAtTime(k < 0 ? .12 + .3 * Math.random() ** 2 : 0, T, .025); if (k < 0) vyp[1].frequency.setTargetAtTime(420 + 900 * Math.random(), T, .03); },
       // prostředí: volá se každý snímek; d hloubka, boat a wreck vzdálenosti, inn uvnitř vraku
       world(dt, d, boat, wreck, inn) { if (!ok()) return; N += (narcosis(d, O.n2) - N) * min(1, dt * .8); const T = a.currentTime, set = (p, v) => p.setTargetAtTime(v, T, .3);
         set(lp.frequency, 16000 * Math.pow(.055, N)); set(wet.gain, .75 * N); set(fb.gain, .62 * N); set(lfo.gain, .045 * N);
@@ -136,7 +137,7 @@ function boot(saved) {
     else { let k = 0; const past = dv.t > pl.time || dv.d < pl.depth - 4 && dv.t > pl.time * .5; if (past) B.rows.forEach((x, i) => { if (i && dv.d < x.d + 2) k = i; }); [...$('slate').querySelectorAll('p')].forEach((p, i) => p.classList.toggle('on', i === k)); }
     const v = max(0, dv.rate); $('ri').style.height = min(100, v / 18 * 100) + '%'; $('rb').classList.toggle('warn', v > 11); $('rb').setAttribute('aria-label', `Výstup ${Math.round(v)} m/min`);
     $('g').textContent = Math.round(dv.bar); $('gi').style.width = dv.bar / 2 + '%'; $('gb').classList.toggle('warn', dv.bar < 60);
-    $('sv').textContent = `Světlo ${Math.ceil(dv.svit)}${nb}min`; $('sv').className = dv.svit < 6 ? 'low' : S.torch ? 'on' : ''; $('sn').textContent = reel.pts.length ? `Šňůra ${Math.round(reel.len)}${nb}m` : '';
+    $('sv').textContent = `Světlo ${Math.ceil(dv.svit)}${nb}min`; $('sv').className = dv.svit < 6 ? 'low' : S.torch ? 'on' : ''; $('vz').textContent = O.auto ? '' : `Žaket ${cz(dv.bcd)}${nb}l`; $('sn').textContent = reel.pts.length ? `Šňůra ${Math.round(reel.len)}${nb}m` : '';
   }
   const mp = V3(), mw = V3();
   function marker() {
@@ -171,6 +172,7 @@ function boot(saved) {
     if (narcosis(dv.d, O.n2) > .7) once('narc', 'Dusík omamuje: bubliny zpomalily a hučí ti v hlavě', false, 5);
     if (S.torch && dv.svit <= 0) { S.torch = false; $('bt').classList.remove('on'); say('Světlo zhaslo, baterka je prázdná', true, 4); Snd.beep(); } else if (S.torch && dv.bat <= 0 && O.zaloha) once('zal', 'Hlavní světlo dosvítilo, svítíš záložním', true, 4); else if (S.torch && dv.svit < 5) once('sv5', `Světlu zbývá 5${nb}min`, true, 4);
     if (inn && base.has('vrak')) { if (!reel.pts.length) once('rl', touch ? 'Uvaž šňůru: tlačítko Reel' : 'Uvaž šňůru, reel je na R', false, 4); else if (!S.torch && dv.svit > 0) once('light', touch ? 'Uvnitř je tma, zapni světlo' : 'Uvnitř je tma, svítilna je na F', false, 4); if (silt.at(S.pos) > .9) once('kal', reel.pts.length ? 'Není vidět na krok. Drž se šňůry' : 'Není vidět na krok. Zastav se, kal si pomalu sedá', true, 5); }
+    if (!O.auto && dv.d > 3) { if (dv.vz > 1.6 && dv.rate > 5) once('boyle', touch ? 'Vzduch v žaketu se rozpíná a zrychluješ. Upouštěj' : 'Vzduch v žaketu se rozpíná a zrychluješ. Upouštěj (C)', true, 4); else if (dv.vz < -2.2 && dv.rate < -14) once('pad', touch ? 'Padáš čím dál rychleji. Přifoukni' : 'Padáš čím dál rychleji. Přifoukni (mezerník)', true, 4); }
     if (!g && dv.need && !dv.sd && dv.stop > 0 && dv.d < 6.5 && dv.d > 2.5) once('ss', `Bezpečnostní zastávka: 3${nb}min mezi 3 a${nb}6${nb}m`, false, 5);
     if (!g && dv.need && !dv.sd && dv.stop <= 0) once('ssok', 'Zastávka hotová, můžeš se vynořit', false, 4);
     beep -= dt; if (al && beep < 0) { Snd.beep(); beep = .9; }
@@ -196,19 +198,24 @@ function boot(saved) {
   function sim(dt) {
     t += dt; U.uT.value = t;
     if (mode === 'play') {
-      dirs(); let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y, s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x; if (f < 0) f *= .55;
-      right.set(cos(S.yaw), 0, -sin(S.yaw)); C.move.copy(S.dir).multiplyScalar(f).addScaledVector(right, s * .65); if (C.move.lengthSq() > 1) C.move.normalize();
+      dirs(); let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y; const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
+      // couvání: zpětný kop umí jen tech ploutve, je pomalý a vodorovný
+      S.zpet = f < -.2 && O.frog; if (f < 0) { if (!O.frog && f < -.6) once('zpet', 'Couvat jde jen s tech ploutvemi. Otoč se', false, 3); f = O.frog ? f * .36 : 0; }
+      right.set(cos(S.yaw), 0, -sin(S.yaw)); C.move.copy(S.dir).multiplyScalar(f).addScaledVector(right, s * .65); if (f < 0) C.move.y = 0; if (C.move.lengthSq() > 1) C.move.normalize();
       const R = hypot(S.pos.x, S.pos.z); if (R > loc.R) { C.move.x -= S.pos.x / R * (R - loc.R) * .2; C.move.z -= S.pos.z / R * (R - loc.R) * .2; once('cur', `Proud tě žene zpátky ${loc.stred}`, false, 3); }
-      C.ud = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0); C.fast = !!(keys.ShiftLeft || keys.ShiftRight); C.eff = min(1, C.move.length()); C.torch = S.torch; S.eff += ((C.fast ? 1.25 : .75) * C.eff - S.eff) * min(1, dt * 4);
+      C.ud = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0); C.fast = !S.zpet && !!(keys.ShiftLeft || keys.ShiftRight); C.dech = .22 * sin((br - .12) * 2 * PI); C.eff = min(1, C.move.length()); C.torch = S.torch; S.eff += ((C.fast ? 1.25 : .75) * C.eff - S.eff) * min(1, dt * 4);
       for (let k = 0, m = Math.ceil(dt / .02); k < m; k++) dv.step(dt / m, C, S.pos);
       const per = 4.6 - 1.7 * min(1, S.eff), b0 = br; br = (br + dt / per) % 1; if (br < b0) Snd.inhale(per * .36, min(1, S.eff)); if (b0 < .42 && br >= .42) Snd.exhale(per * .45, min(1, S.eff));
       if (br > .42 && br < .82 && (tick += dt) > .09) { tick = 0; diver.head.localToWorld(mouth.set(0, -.08, -.22)); diver.exhale(mouth); }
+      // žaket: napouštění syčí, vypouštění bublá od ramene
+      const zk = C.ud > 0 && (O.auto || dv.bcd < 18) ? 1 : C.ud < 0 && (O.auto || dv.bcd > .02) ? -1 : 0; Snd.zaket(zk);
+      if (zk < 0 && (vent += dt) > .045) { vent = 0; diver.head.localToWorld(mouth.set(.2, -.16, .16)); diver.exhale(mouth, 3, 1.5); }
       kalime(dt); reel.update(S.pos); S.frog = O.frog && !C.fast; clona += (.16 + .84 * min(1, pred / 3.6) ** 2 - clona) * min(1, dt * 4); S.sila = (dv.bat > 0 ? O.sila * min(1, .35 + dv.bat / 4) : .5) * clona; // zblízka se světlo přicloní, ať nepřepálí obraz
       Snd.world(dt, dv.d, loc.motor ? S.pos.distanceTo(world.boat.position) : 99, loc.blizko(S.pos), inside(S.pos)); rules(dt); if (msgT > 0 && (msgT -= dt) <= 0) $('msg').style.opacity = 0;
     } else if (mode === 'menu') { // potápěč krouží, kamera ho sleduje
       loc.menu(t, S, cp, cl); S.pitch = -.1; S.eff = .5; S.torch = true; S.frog = O.frog; S.sila = 1; U.uSilt.value = 0; dirs(); if ((tick += dt) % 3.4 < 1.3 && tick % .1 < dt) { diver.head.localToWorld(mouth.set(0, -.08, -.22)); diver.exhale(mouth); }
     }
-    if (mode === 'end') Snd.world(dt, 0, 99, 99, 0);
+    if (mode === 'end') { Snd.world(dt, 0, 99, 99, 0); Snd.zaket(0); }
     diver.update(dt, t, S); world.fish.update(t, dt, S.pos);
     items.forEach(i => { if (i.foto) return; i.g.rotation.y = t * .7 + i.k; i.g.position.y = i.y + .06 * sin(t * 1.6 + i.k); i.m.emissiveIntensity = .5 + .4 * sin(t * 2.5 + i.k); });
     world.boat.position.y = .15 + .12 * sin(t * .9); const kl = loc.motor ? 1 : .3; world.boat.position.y *= kl; world.boat.rotation.set(kl * .04 * sin(t * .7), 0, kl * .05 * sin(t * .8 + 1));
@@ -230,7 +237,7 @@ function boot(saved) {
     if (n > 30 && ms < 400) { if (ms > 24) { slow++; good = 0; } else { slow = max(0, slow - .5); good++; } if (slow > 45 && q > qMin) { q = max(qMin, q * .82); slow = 0; size(); } else if (good > 900 && ms < 12 && q < qMax) { q = min(qMax, q * 1.12); good = 0; size(); } }
   }
   const hra = window.hra = { S, keys, get items() { return items; }, get loc() { return loc; }, misto, LOKALITY, voda, base, reel, get silt() { return silt; }, get dv() { return dv; }, get mode() { return mode; }, get O() { return O; }, start, menu, cord, sim, draw, Snd, hud, marker, cam, r, SHIP, U, overhead, diver, stop: false };
-  const F = ['bar', 't', 'max', 'bcd', 'dcs', 'fast', 'stop', 'need', 'p', 'anchor', 'bat', 'bat2', 'viol', 'deko', 'log', 'o2'];
+  const F = ['bar', 't', 'max', 'bcd', 'dcs', 'fast', 'stop', 'need', 'p', 'anchor', 'bat', 'bat2', 'viol', 'deko', 'log', 'o2', 'plic'];
   window.claude?.hot?.snapshot?.(() => mode === 'play' || mode === 'pause' ? { v: 2, lok: loc.id, pos: S.pos.toArray(), yaw: S.yaw, pitch: S.pitch, trest, got: items.map(i => [i.got, i.gone, ...i.g.position.toArray()]), d: Object.fromEntries(F.map(k => [k, dv[k]])) } : {});
   sim(.016); $('load').textContent = ''; $('go').disabled = false;
   if (saved?.v === 2) { base.P.set.lok = saved.lok ?? 'karolina'; base.changed(); base.draw(); start(); S.pos.fromArray(saved.pos); S.yaw = saved.yaw; S.pitch = saved.pitch; trest = saved.trest; Object.assign(dv, saved.d); saved.got.forEach(([g, z, x, y, w], i) => { const e = items[i]; e.got = g; e.gone = z; e.g.visible = !g && !z; e.g.position.set(x, y, w); e.y = y; }); inv(); cam0(); hud(); pause(); }

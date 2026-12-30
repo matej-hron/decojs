@@ -13,7 +13,7 @@ export const VYSTROJ = [
   { id: 'jacket', slot: 'bcd', name: 'Jacket', cena: 0, txt: 'Základ. Ve vraku tě drží nohama dolů, takže víří.' },
   { id: 'kridlo', slot: 'bcd', name: 'Křídlo s backplate', cena: 15000, txt: 'Vodorovná poloha: o 40' + nb + '% méně kalu a o 5' + nb + '% nižší spotřeba.' },
   { id: 'guma', slot: 'ploutve', name: 'Obyčejné ploutve', cena: 0, txt: 'Kraulový kop, proud vody jde přímo do dna.' },
-  { id: 'tech', slot: 'ploutve', name: 'Tech ploutve', cena: 3100, txt: 'Žabí kop: kalu zbude třetina. Sprint je pořád kraul.' },
+  { id: 'tech', slot: 'ploutve', name: 'Tech ploutve', cena: 3100, txt: 'Žabí kop: kalu zbude třetina. Umí i couvat. Sprint je pořád kraul.' },
   { id: 'l12', slot: 'lahev', name: 'Láhev 12' + nb + 'l', cena: 0, vol: 12, txt: 'Plněná na 200' + nb + 'bar.' },
   { id: 'l15', slot: 'lahev', name: 'Láhev 15' + nb + 'l', cena: 11500, vol: 15, txt: 'O čtvrtinu víc plynu.' },
   { id: 'dvojce', slot: 'lahev', name: 'Dvojče 2×12' + nb + 'l', cena: 26000, vol: 24, need: 'kridlo', txt: 'Dvojnásobek plynu. Nese ho jen křídlo.' },
@@ -29,11 +29,12 @@ export const KURZY = [
   { id: 'deko', name: 'Dekompresní ponory', cena: 14000, need: 'dvojce', txt: 'Smíš překročit NDL a udělat povinné zastávky.' },
 ];
 const by = id => VYSTROJ.find(v => v.id === id) ?? KURZY.find(k => k.id === id);
-const KEY = 'karolina2', NEW = () => ({ v: 1, ceny: 2, kc: 0, have: ['jacket', 'guma', 'l12', 'mala'], kurzy: [], use: { bcd: 'jacket', ploutve: 'guma', lahev: 'l12', svetlo: 'mala' }, found: [], ponory: 0, set: { gas: 'air', gf: 0, gauge: false, D: 30, T: 14, auto: true } });
+const KEY = 'karolina2', NEW = () => ({ v: 1, ceny: 2, kc: 0, have: ['jacket', 'guma', 'l12', 'mala'], kurzy: [], use: { bcd: 'jacket', ploutve: 'guma', lahev: 'l12', svetlo: 'mala' }, found: [], ponory: 0, set: { gas: 'air', gf: 0, gauge: false, D: 30, T: 14, auto: false } });
 
 export const nice = ['Bezpečnostní zastávka', 'Klidný výstup', 'Rezerva 50' + nb + 'bar'];
 export function makeBase(touch) {
   let P = NEW(); try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.v === 1) P = { ...P, ...o, kc: o.ceny ? o.kc : round(o.kc * 3.5), ceny: 2, use: { ...P.use, ...o.use }, set: { ...P.set, ...o.set } }; else P.kc = 3 * min(800, +localStorage.getItem('karolina') || 0); if (!P.set.lok && (P.ponory || P.found.length)) P.set.lok = 'karolina'; } catch { }
+  if (!P.set.zak) { P.set.zak = 1; P.set.auto = false; } // žaket se teď ovládá ručně, starší uložené volby se jednou přepnou
   // první návštěva začíná v lomu; Karolina se otevře po prvním dokončeném ponoru (kdo už tam byl, ten smí dál)
   const smiLok = l => l.id === 'lom' || (l.kurz ? P.kurzy.includes(l.kurz) : P.ponory > 0 || P.found.length > 0), dej = l => { P.set.lok = l.id; [, , P.set.D, P.set.T] = l.D; };
   if (!P.set.lok || !smiLok(lok(P.set.lok))) dej(LOKALITY[0]); const L = () => lok(P.set.lok);

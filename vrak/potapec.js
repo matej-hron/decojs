@@ -27,15 +27,15 @@ export class Diver {
     this.snow = new THREE.Points(sg, shader(`uniform float sc,uT; varying vec3 vP; varying float o; void main(){ vec3 p=position*18.+vec3(uT*.12,-uT*.05,uT*.07)+.25*sin(uT*.4+position.zxy*40.); p=mod(p-cameraPosition,18.)-9.+cameraPosition; vP=p; vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; float z=-m.z; o=smoothstep(9.,4.,z)*smoothstep(.3,1.2,z)*step(p.y,-.2); gl_PointSize=clamp(sc*.007*(.5+position.x)/max(z,.3),1.,5.); }`.replace('uniform float sc,uT;', 'uniform float sc; uniform float uT;'),
       `uniform vec3 tP,tDir; uniform float tOn; varying vec3 vP; varying float o; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.) discard; vec3 e=vP-tP; float l=length(e), k=smoothstep(.9,.97,dot(e/max(l,.01),tDir))*tOn; float s=mix(1.,.15,uIn); gl_FragColor=vec4(sunAtt(-vP.y)*vec3(.75,.95,.9)*s+k*vec3(1.,.9,.7)*3./(1.+l*l*.08),(1.-d)*o*(.30+.5*k)); }`, { transparent: true, depthWrite: false }, this.tu = { sc: this.scale, tP: { value: V3() }, tDir: { value: V3() }, tOn: { value: 0 } })); this.snow.frustumCulled = false; scene.add(this.snow);
   }
-  exhale(pos) { for (let i = 0; i < 9; i++) { const b = this.bub[this.bi++ % this.N]; b.p.copy(pos).add(V3((Math.random() - .5) * .16, (Math.random() - .5) * .1, (Math.random() - .5) * .16)); b.r = .010 + .024 * pow(Math.random(), 2); b.y0 = -pos.y; b.a = Math.random() * 6; } }
+  exhale(pos, n = 9, vel = 1) { for (let i = 0; i < n; i++) { const b = this.bub[this.bi++ % this.N]; b.p.copy(pos).add(V3((Math.random() - .5) * .16, (Math.random() - .5) * .1, (Math.random() - .5) * .16)); b.r = (.010 + .024 * pow(Math.random(), 2)) * vel; b.y0 = -pos.y; b.a = Math.random() * 6; } }
   update(dt, t, s) { // s: poloha, směr, úsilí, svítilna
     const R = this.root; R.position.copy(s.pos); const dy = Math.atan2(sin(s.yaw - (this.py ?? s.yaw)), cos(s.yaw - (this.py ?? s.yaw))); this.py = s.yaw;
     this.roll += (max(-.6, min(.6, dy / max(dt, .001) * .28)) - this.roll) * min(1, dt * 3);
     this.e.set(s.pitch * .85 + .04 + .03 * sin(t * .9), s.yaw, this.roll); this.q.setFromEuler(this.e); R.quaternion.slerp(this.q, 1 - exp(-dt * 7));
-    this.ph += dt * (1.6 + s.eff * 6.5); const am = .10 + .30 * s.eff;
+    this.ph += dt * (1.6 + s.eff * 6.5) * (s.zpet ? -1 : 1); const am = .10 + .30 * s.eff;
     this.leg.forEach(({ h, k, f, b1, b2, s: q }) => { const p = this.ph + (q > 0 ? 0 : PI), w = o => sin(p - o); h.rotation.x = -.06 + w(0) * am; k.rotation.x = -.16 - max(0, cos(p - .4)) * am * 1.0; /* pata jen nahoru, nejvíc při kopu dolů */ f.rotation.x = .12 + w(1.4) * am * .6; b1.rotation.x = w(1.9) * am * 1.1; b2.rotation.x = w(2.6) * am * 1.5; h.rotation.y = q * .06; h.rotation.z = 0; f.rotation.y = 0;
       if (s.frog) { // žabí kop: skrčit, roztáhnout, sešlápnout a klouzat; ploutve zůstávají nad tělem a nevíří dno
-        const c = (this.ph * .16) % 1, sq = c < .35 ? c / .35 : c < .55 ? 1 - (c - .35) / .2 : 0, op = c < .2 ? 0 : c < .4 ? (c - .2) / .2 : c < .62 ? 1 - (c - .4) / .22 : 0, e = min(1, .25 + s.eff);
+        const c = ((this.ph * .16) % 1 + 1) % 1, sq = c < .35 ? c / .35 : c < .55 ? 1 - (c - .35) / .2 : 0, op = c < .2 ? 0 : c < .4 ? (c - .2) / .2 : c < .62 ? 1 - (c - .4) / .22 : 0, e = min(1, .25 + s.eff);
         h.rotation.x = .08 + .34 * sq * e; k.rotation.x = -.85 - .6 * sq * e; h.rotation.y = q * (.08 + .42 * op * e); f.rotation.x = .72 + .28 * sq * e; f.rotation.y = q * .6 * op * e; b1.rotation.x = -.10 * op * e; b2.rotation.x = -.22 * op * e; } });
     this.head.rotation.x = .22 + s.pitch * .1; this.al[0].rotation.x = -.62 + .05 * sin(t * 1.1); this.ar[0].rotation.x = -.42 + .04 * sin(t * .8 + 1);
     R.updateMatrixWorld(); const lp = this.tu.tP.value, ld = this.tu.tDir.value; this.lamp.getWorldPosition(lp); ld.copy(s.dir); lp.addScaledVector(ld, .15);
@@ -50,14 +50,18 @@ export const TS = 6; // 1 s hry = 6 s ponoru
 export const KROK = .25; // zápis profilu po čtvrt minutě
 export class Dive {
   // o: auto, vol (l), n2, gfl, gfh, kop (násobek kalu), frog, svit (min), zaloha (min)
-  constructor(o) { Object.assign(this, { o, auto: o.auto, p: fresh(), anchor: 0, bar: 200, t: 0, d: 0, max: 0, bcd: 0, dcs: 0, rate: 0, fast: 0, stop: 180, need: false, ndl: 99, stops: [], tts: 0, sd: 0, st: 0, over: false, viol: 0, deko: false, bat: o.svit, bat2: o.zaloha, log: [[0, 0, 0]], uv: 0 }); this.vel = V3(); this.ct = 0; }
+  constructor(o) { Object.assign(this, { o, auto: o.auto, p: fresh(), anchor: 0, bar: 200, t: 0, d: 0, max: 0, bcd: 0, dcs: 0, rate: 0, fast: 0, stop: 180, need: false, ndl: 99, stops: [], tts: 0, sd: 0, st: 0, over: false, plic: 0, vz: 0, viol: 0, deko: false, bat: o.svit, bat2: o.zaloha, log: [[0, 0, 0]], uv: 0 }); this.vel = V3(); this.ct = 0; }
   get svit() { return this.bat + this.bat2; }
   buoy(d) { return 7 / pAmb(d) * P0 + this.bcd - 9.4 + (200 - this.bar) * .001 * this.o.vol; } // litry nad neutrál: neopren + vak − olovo
   step(dt, c, pos) { // c: směr pohybu, ud (−1..1), sprint
-    const d0 = max(0, -pos.y), want = c.move.clone().multiplyScalar(c.fast ? 3.9 : 2.5); let ay = 0;
-    if (this.auto) { want.y += c.ud * .95; }
-    else { const q = this.bcd; this.bcd = max(0, min(16, this.bcd + c.ud * 2.6 * dt)); if (this.bcd > q) this.bar -= (this.bcd - q) * pAmb(d0) / this.o.vol; ay = this.buoy(d0) * .42; }
-    this.vel.x += (want.x - this.vel.x) * (1 - exp(-dt * 2.4)); this.vel.z += (want.z - this.vel.z) * (1 - exp(-dt * 2.4)); this.vel.y += (want.y - this.vel.y) * (1 - exp(-dt * 2.4)) + ay * dt;
+    const d0 = max(0, -pos.y), want = c.move.clone().multiplyScalar(c.fast ? 3.9 : 2.5);
+    this.vel.x += (want.x - this.vel.x) * (1 - exp(-dt * 2.4)); this.vel.z += (want.z - this.vel.z) * (1 - exp(-dt * 2.4));
+    if (this.auto) { this.ud = (this.ud ?? 0) + (c.ud - (this.ud ?? 0)) * min(1, dt * 1.6); this.vel.y += (want.y + this.ud * .95 - this.vel.y) * (1 - exp(-dt * 2.4)); }
+    else { // svisle rozhodují síly: vztlak, plíce a ploutve proti odporu vody, který roste s druhou mocninou rychlosti
+      const q = this.bcd; this.bcd = max(0, min(18, this.bcd + (c.ud > 0 ? 1.7 : 2.6) * c.ud * dt)); if (this.bcd > q) this.bar -= (this.bcd - q) * pAmb(d0) / this.o.vol;
+      const L = this.vz = this.buoy(d0), v = this.vel.y; // litry nad neutrál; plícemi se dorovná asi litr, s větší chybou se rozjíždíš a Boyle to zrychluje
+      const cil = c.ud ? c.ud * .5 : max(-1.1, min(1.1, -L - v * 1.6)); this.plic += (cil - this.plic) * min(1, dt * 3.5);
+      this.vel.y += dt * (1.3 * (L + this.plic + (c.dech ?? 0) + want.y * abs(want.y) - v * abs(v)) - .5 * v); }
     const y0 = pos.y; pos.addScaledVector(this.vel, dt); if (pos.y > -.25) { pos.y = -.25; this.vel.y = min(0, this.vel.y); }
     c.collide(pos); if (dt > 0) { const vy = (pos.y - y0) / dt; if (abs(vy) < 12) this.rate += (vy * 60 / TS - this.rate) * min(1, dt * 2.5); }
     const d = max(0, -pos.y), m = dt * TS / 60; if (!this.auto) this.bcd = min(16, this.bcd * pAmb(d0) / pAmb(d));
