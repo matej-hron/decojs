@@ -1,6 +1,6 @@
 // Základna: plán ponoru, výstroj, kurzy a úspory. Postup se ukládá v prohlížeči.
 import { plan, MODELS, gfName, AIR_N2, pAmb, DESC, ASC } from './deko.js';
-import { ITEMS } from './svet.js';
+import { LOKALITY, lok } from './lokality.js';
 import { mapka } from './mapka.js';
 const $ = i => document.getElementById(i), nb = '\u00a0', { max, min, round, ceil } = Math;
 export const kc = x => String(round(x)).replace(/\B(?=(\d{3})+$)/g, nb) + nb + 'Kč', cz = (x, n = 1) => x.toFixed(n).replace('.', ',').replace('-', '−');
@@ -30,9 +30,12 @@ export const KURZY = [
 const by = id => VYSTROJ.find(v => v.id === id) ?? KURZY.find(k => k.id === id);
 const KEY = 'karolina2', NEW = () => ({ v: 1, ceny: 2, kc: 0, have: ['jacket', 'guma', 'l12', 'mala'], kurzy: [], use: { bcd: 'jacket', ploutve: 'guma', lahev: 'l12', svetlo: 'mala' }, found: [], ponory: 0, set: { gas: 'air', gf: 0, gauge: false, D: 30, T: 14, auto: true } });
 
-export const nice = [['Bezpečnostní zastávka', 1000], ['Klidný výstup', 1000], ['Rezerva 50' + nb + 'bar', 1000]];
+export const nice = ['Bezpečnostní zastávka', 'Klidný výstup', 'Rezerva 50' + nb + 'bar'];
 export function makeBase(touch) {
-  let P = NEW(); try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.v === 1) P = { ...P, ...o, kc: o.ceny ? o.kc : round(o.kc * 3.5), ceny: 2, use: { ...P.use, ...o.use }, set: { ...P.set, ...o.set } }; else P.kc = 3 * min(800, +localStorage.getItem('karolina') || 0); } catch { }
+  let P = NEW(); try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.v === 1) P = { ...P, ...o, kc: o.ceny ? o.kc : round(o.kc * 3.5), ceny: 2, use: { ...P.use, ...o.use }, set: { ...P.set, ...o.set } }; else P.kc = 3 * min(800, +localStorage.getItem('karolina') || 0); if (!P.set.lok && (P.ponory || P.found.length)) P.set.lok = 'karolina'; } catch { }
+  // první návštěva začíná v lomu; Karolina se otevře po prvním dokončeném ponoru (kdo už tam byl, ten smí dál)
+  const smiLok = l => l.id === 'lom' || P.ponory > 0 || P.found.length > 0, dej = l => { P.set.lok = l.id; [, , P.set.D, P.set.T] = l.D; };
+  if (!P.set.lok || !smiLok(lok(P.set.lok))) dej(LOKALITY[0]); const L = () => lok(P.set.lok);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { } };
   const has = id => P.have.includes(id) || P.kurzy.includes(id), V = s => by(P.use[s]);
   const opt = () => { const n = P.set.gas === 'nx' && has('nitrox'), [gfl, gfh] = MODELS[P.set.gf] ?? MODELS[0], w = P.use.bcd === 'kridlo', f = P.use.ploutve === 'tech';
@@ -55,10 +58,10 @@ export function makeBase(touch) {
     if (pl.stops.length && !has('deko')) w.push('Plán má povinné zastávky a ty nemáš kurz Dekompresní ponory. Bonusy ti propadnou.'); if (need > cap) w.push('Na tenhle plán ti nestačí plyn.'); if (po2 > 1.4) w.push(`pO₂ vychází ${cz(po2, 2)}${nb}bar, limit je 1,4${nb}bar.`);
     out.append(el('p', '', `${pl.stops.length ? 'Dekompresní ponor' : 'Bez povinných zastávek'}, na hladině za ${ceil(B.konec)}${nb}min. Plyn ${round(pl.gas / o.vol)}${nb}bar a rezerva 50${nb}bar, v láhvi je 200${nb}bar.`)); w.forEach(x => out.append(el('p', 'warn', x)));
     // tabulka NDL pro zvolený plyn a GF
-    const t2 = $('tab'); t2.replaceChildren(); const r1 = el('tr'), r2 = el('tr'); r1.append(el('th', '', 'Hloubka')); r2.append(el('th', '', 'NDL')); for (const D of [18, 21, 24, 27, 30, 33]) { let n = 1; while (n < 99 && !plan(D, n + 1, o).stops.length) n++; r1.append(el('td', '', D + nb + 'm')); r2.append(el('td', '', n + nb + 'min')); } t2.append(r1, r2);
+    const t2 = $('tab'); t2.replaceChildren(); const r1 = el('tr'), r2 = el('tr'); r1.append(el('th', '', 'Hloubka')); r2.append(el('th', '', 'NDL')); for (const D of L().tab) { let n = 1; while (n < 120 && !plan(D, n + 1, o).stops.length) n++; r1.append(el('td', '', D + nb + 'm')); r2.append(el('td', '', n > 119 ? 'přes 2' + nb + 'h' : n + nb + 'min')); } t2.append(r1, r2);
     $('mdl').textContent = `Bühlmann ZH-L16C, 16 tkání, jen dusík. GF ${gfName(o)}, ${o.gas}, tlak na hladině 1,013${nb}bar, 0,1${nb}bar na metr, sestup ${DESC}${nb}m/min, výstup ${ASC}${nb}m/min, zastávky po 3${nb}m a po celých minutách, spotřeba 22${nb}l/min. Stejně počítá DecoJS na decotheory.eu, takže platí i plán odtamtud. Každý ponor začíná s čistými tkáněmi.`;
   }
-  for (const [id, k, d, lo, hi] of [['dm', 'D', -1, 12, 33], ['dp', 'D', 1, 12, 33], ['tm', 'T', -1, 5, 60], ['tp', 'T', 1, 5, 60]]) $(id).onclick = () => { st[k] = max(lo, min(hi, st[k] + d)); save(); drawPlan(); };
+  for (const [id, k, d, lo, hi] of [['dm', 'D', -1], ['dp', 'D', 1], ['tm', 'T', -1, 5, 60], ['tp', 'T', 1, 5, 60]]) $(id).onclick = () => { st[k] = max(lo ?? L().D[0], min(hi ?? L().D[1], st[k] + d)); save(); drawPlan(); };
   $('auto').onchange = () => { st.auto = $('auto').checked; save(); };
 
   // ---------- obchod a kurzy ----------
@@ -69,7 +72,9 @@ export function makeBase(touch) {
       b.onclick = () => { if (!own) { P.kc -= v.cena; (kurz ? P.kurzy : P.have).push(v.id); } if (v.slot) { P.use[v.slot] = v.id; if (v.id === 'dvojce') P.use.bcd = 'kridlo'; if (v.id === 'jacket' && P.use.lahev === 'dvojce') P.use.lahev = has('l15') ? 'l15' : 'l12'; } if (v.id === 'nitrox') st.gas = 'nx'; save(); draw(); base.changed?.(); }; li.append(b); }
     return li;
   }
-  function draw() { $('kc').textContent = kc(P.kc); $('nal').textContent = `Nálezy ${P.found.length} z${nb}${ITEMS.length}`; drawPlan(); $('obchod').replaceChildren(...VYSTROJ.map(v => card(v))); $('skola').replaceChildren(...KURZY.map(v => card(v, true))); mapka($('mapa'), { found: P.found, vrak: has('vrak') }); $('nalezy').replaceChildren(...ITEMS.map((i, k) => { const f = P.found.includes(i.id), li = el('li', f ? 'got' : ''); li.append(el('i', f ? 'c' : i.uvnitr && !has('vrak') ? 'c zam' : 'c', k + 1), el('b', '', i.name), el('span', '', f ? 'v muzeu' : i.where)); return li; })); }
+  // výběr lokality
+  function drawLok() { $('lok').replaceChildren(...LOKALITY.map(l => { const b = el('button', l === L() ? 'on' : ''), ok = smiLok(l), n = l.ITEMS.filter(i => P.found.includes(i.id)).length; b.type = 'button'; b.setAttribute('aria-pressed', l === L()); b.disabled = !ok; b.append(el('b', '', l.name), el('span', '', ok ? `${l.hloubka}${nb}m, nálezy ${n} z${nb}${l.ITEMS.length}` : `${l.hloubka}${nb}m, po prvním ponoru v${nb}lomu`)); b.onclick = () => { if (l === L()) return; dej(l); save(); draw(); base.changed?.(); $('lok').querySelector('.on')?.focus({ preventScroll: true }); }; return b; })); }
+  function draw() { const { ITEMS, bonus } = L(), uv = ITEMS.some(i => i.uvnitr); $('kc').textContent = kc(P.kc); $('nal').textContent = `Ponorů: ${P.ponory}`; drawLok(); drawPlan(); $('leg').hidden = !uv; $('drobne').textContent = L().drobne; $('gb2').textContent = kc(bonus[1]); $('obchod').replaceChildren(...VYSTROJ.map(v => card(v))); $('skola').replaceChildren(...KURZY.map(v => card(v, true))); mapka($('mapa'), L(), { found: P.found, vrak: has('vrak') }); $('nalezy').replaceChildren(...ITEMS.map((i, k) => { const f = P.found.includes(i.id), li = el('li', f ? 'got' : ''); li.append(el('i', f ? 'c' : i.uvnitr && !has('vrak') ? 'c zam' : 'c', k + 1), el('b', '', i.name), el('span', '', f ? 'v muzeu' : i.where)); return li; })); }
   const tabs = [...document.querySelectorAll('#tabs button')]; tabs.forEach(b => { b.onclick = () => { tabs.forEach(x => { const s = x === b; x.setAttribute('aria-pressed', s); $(x.dataset.t).hidden = !s; }); }; });
 
   // ---------- vyúčtování ----------
@@ -77,9 +82,9 @@ export function makeBase(touch) {
   function settle({ dv, pl, bag, trest }) {
     const rows = [], main = bag.filter(i => !i.drobnost), small = bag.filter(i => i.drobnost); let sum = 0; const add = (a, v, no) => { rows.push([a, no ?? '+' + kc(v), !no]); if (!no) sum += v; };
     main.forEach(i => { add(i.name, i.cena); P.found.push(i.id); }); if (small.length) add(`Drobnosti (${small.length})`, small.reduce((a, i) => a + i.cena, 0));
-    const bad = trest ? 'bez vrakového kurzu' : dv.deko && !has('deko') ? 'bez deko kurzu' : null;
-    if (dv.max > 10) [dv.deko ? dv.viol < .3 : dv.stop <= 0, dv.fast < 1, dv.bar >= 50].forEach((k, i) => add(i === 0 && dv.deko ? 'Povinné zastávky' : nice[i][0], nice[i][1], bad ?? (k ? null : 'nesplněno')));
-    let check = null; if (dv.o.gauge) { check = verify(dv, pl); add('Ponor podle plánu', 2500, bad ?? (check.every(c => c[2]) ? null : 'nesplněno')); }
+    const [bo, bp] = L().bonus, bad = trest ? 'propadlo, vrak bez kurzu' : dv.deko && !has('deko') ? 'propadlo, deko bez kurzu' : null;
+    if (dv.max > 10) [dv.deko ? dv.viol < .3 : dv.stop <= 0, dv.fast < 1, dv.bar >= 50].forEach((k, i) => add(i === 0 && dv.deko ? 'Povinné zastávky' : nice[i], bo, k ? bad : 'nesplněno'));
+    let check = null; if (dv.o.gauge) { check = verify(dv, pl); add('Ponor podle plánu', bp, bad ?? (check.every(c => c[2]) ? null : 'nesplněno')); }
     P.kc += sum; P.ponory++; save(); draw(); return { rows, sum, check };
   }
   // porovnání zapsaného profilu s plánem

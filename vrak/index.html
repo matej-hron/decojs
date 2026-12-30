@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <title>Vrak Karolina, zvuky elevenlabs.io</title>
-<meta name="description" content="Potápěčská 3D hra: ponory na potopený parník s plánovačem podle ZH-L16C. Zvuky: elevenlabs.io">
+<meta name="description" content="Potápěčská 3D hra: zatopený lom a potopený parník s plánovačem podle ZH-L16C. Zvuky: elevenlabs.io">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -31,10 +31,11 @@
 
 <main id="menu">
   <div>
-    <h1>Vrak Karolina</h1>
-    <p class="uvod">Parník leží ve 30&nbsp;metrech. Vynes, co najdeš kolem něj, a&nbsp;muzeum ti zaplatí. Dovnitř plav, až na to budeš mít kurz a&nbsp;výstroj.</p>
+    <h1 id="nazev">Vrak Karolina</h1>
+    <p class="uvod" id="uvod"></p>
+    <div id="lok" role="group" aria-label="Lokalita"></div>
     <p id="ucet"><b id="kc"></b><span id="nal"></span></p>
-    <p id="load" role="status">Napouštím moře…</p>
+    <p id="load" role="status">Napouštím vodu…</p>
     <button id="go" disabled>Skočit do vody</button>
     <nav id="tabs" aria-label="Základna"><button data-t="t1" aria-pressed="true">Plán</button><button data-t="t2" aria-pressed="false">Výstroj</button><button data-t="t3" aria-pressed="false">Kurzy</button><button data-t="t4" aria-pressed="false">Nálezy</button><button data-t="t5" aria-pressed="false">Ovládání</button></nav>
     <section id="t1">
@@ -44,13 +45,13 @@
       <div class="r"><span>Hloubka</span><div class="st"><button id="dm" aria-label="Mělčeji">−</button><b id="pD"></b><button id="dp" aria-label="Hlouběji">+</button></div></div>
       <div class="r"><span>Čas na dně</span><div class="st"><button id="tm" aria-label="Kratší čas">−</button><b id="pT"></b><button id="tp" aria-label="Delší čas">+</button></div></div>
       <div id="pout"></div>
-      <p class="note">S&nbsp;počítačem je plán jen orientační. V&nbsp;režimu gauge vidíš pod vodou jen hloubku, čas a&nbsp;destičku s&nbsp;plánem. Za dodržení je 2&nbsp;500&nbsp;Kč navíc.</p>
+      <p class="note">S&nbsp;počítačem je plán jen orientační. V&nbsp;režimu gauge vidíš pod vodou jen hloubku, čas a&nbsp;destičku s&nbsp;plánem. Za dodržení je <span id="gb2"></span> navíc.</p>
       <h3>Tabulka</h3><div class="sc"><table id="tab"></table></div>
       <h3>Podle čeho se ponor hodnotí</h3><p class="note" id="mdl"></p>
     </section>
     <section id="t2" hidden><ul class="shop" id="obchod"></ul></section>
     <section id="t3" hidden><ul class="shop" id="skola"></ul></section>
-    <section id="t4" hidden><div class="mapa" id="mapa"></div><p class="note leg"><i class="c"></i>venku <i class="c zam"></i>uvnitř (vrakový kurz) <i class="c got"></i>vylovené</p><ul id="nalezy"></ul><p class="note">Drobnosti kolem vraku se při každém ponoru objeví jinde a&nbsp;platí se pokaždé.</p></section>
+    <section id="t4" hidden><div class="mapa" id="mapa"></div><p class="note leg" id="leg"><i class="c"></i>venku <i class="c zam"></i>uvnitř (vrakový kurz) <i class="c got"></i>vylovené</p><ul id="nalezy"></ul><p class="note" id="drobne"></p></section>
     <section id="t5" hidden>
       <label><input type="checkbox" id="auto"> Kompenzátor vyrovnává vztlak sám</label>
       <dl id="keys"><dt>Myš</dt><dd>směr plavání</dd><dt>W A S D</dt><dd>ploutve</dd><dt>Mezerník / C</dt><dd>nahoru / dolů, ručně nafouknout / upustit kompenzátor</dd><dt>Shift</dt><dd>rychle, ale za plyn</dd><dt>F</dt><dd>svítilna</dd><dt>R</dt><dd>uvázat a&nbsp;odložit reel</dd><dt>P</dt><dd>pauza</dd></dl>

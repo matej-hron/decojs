@@ -1,14 +1,14 @@
 // Zvířený kal (hustota v mřížce buněk) a šňůra z reelu.
 import * as THREE from 'three';
 import { mat } from './voda.js';
-import { V3, SHIP } from './svet.js';
+import { V3, SHIP, loc } from './svet.js';
 const H = 1.6, l = V3(), key = (a, b, c) => a + ',' + b + ',' + c;
 export class Silt {
   constructor() { this.m = new Map(); this.t = 0; }
   // celky počítáme v souřadnicích lodi, aby mřížka seděla k podpalubí
   add(p, k) { l.copy(p).applyMatrix4(SHIP.inv).divideScalar(H); const a = Math.round(l.x), b = Math.round(l.y), c = Math.round(l.z); for (const [x, y, z, w] of [[0, 0, 0, 1], [1, 0, 0, .4], [-1, 0, 0, .4], [0, 0, 1, .4], [0, 0, -1, .4], [0, 1, 0, .4], [0, -1, 0, .4]]) { const q = key(a + x, b + y, c + z); this.m.set(q, Math.min(2.6, (this.m.get(q) || 0) + k * w)); } }
   at(p) { l.copy(p).applyMatrix4(SHIP.inv).divideScalar(H); const a = Math.floor(l.x), b = Math.floor(l.y), c = Math.floor(l.z), u = l.x - a, v = l.y - b, w = l.z - c; let s = 0; for (let i = 0; i < 8; i++) { const x = i & 1, y = i >> 1 & 1, z = i >> 2; s += (this.m.get(key(a + x, b + y, c + z)) || 0) * (x ? u : 1 - u) * (y ? v : 1 - v) * (z ? w : 1 - w); } return s; }
-  step(dt, within) { if ((this.t += dt) < .5) return; const T = this.t; this.t = 0; for (const [k, v] of this.m) { const [a, b, c] = k.split(',').map(Number), n = v * Math.exp(-T / (within(a * H, b * H, c * H) ? 75 : 8)); n < .012 ? this.m.delete(k) : this.m.set(k, n); } }
+  step(dt, within) { if ((this.t += dt) < .5) return; const T = this.t; this.t = 0; for (const [k, v] of this.m) { const [a, b, c] = k.split(',').map(Number), n = v * Math.exp(-T / (within(a * H, b * H, c * H) ? 75 : loc.sed)); n < .012 ? this.m.delete(k) : this.m.set(k, n); } }
 }
 
 export class Reel {

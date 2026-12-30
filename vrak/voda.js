@@ -7,23 +7,26 @@ export const SUN = new THREE.Vector3(.38, .86, .3).normalize();
 export const U = {
   uT: { value: 0 }, uC: { value: null }, uSun: { value: SUN },
   uShip: { value: new THREE.Matrix4() }, uIn: { value: 0 },
+  uExt: { value: new THREE.Vector3(.115, .043, .036) }, uSunK: { value: new THREE.Vector3(.052, .019, .014) }, // útlum vody a slunce na metr
+  uDeep: { value: new THREE.Vector3(.003, .028, .052) }, uShal: { value: new THREE.Vector3(.05, .44, .52) }, uGlow: { value: new THREE.Vector3(.05, .17, .16) }, uDk: { value: .04 },
+  uBox: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] }, // dva kvádry tmavého vnitřku
   uSilt: { value: 0 }, uSiltC: { value: new THREE.Color(0) }, // hustota a barva zvířeného kalu
 };
 
 export const GLSL = /* glsl */`
-uniform float uT; uniform sampler2D uC; uniform vec3 uSun; uniform mat4 uShip; uniform float uIn, uSilt; uniform vec3 uSiltC;
-const vec3 EXT = vec3(.115,.043,.036);
+uniform float uT; uniform sampler2D uC; uniform vec3 uSun; uniform mat4 uShip; uniform float uIn, uSilt; uniform vec3 uSiltC, uExt, uSunK, uDeep, uShal, uGlow, uBox[4]; uniform float uDk;
+#define EXT uExt
 float inBox(vec3 q, vec3 a, vec3 b){ vec3 d=min(q-a,b-q); return smoothstep(-.1,.7,min(d.x,min(d.y,d.z))); }
 float inShip(vec3 p){ vec3 q=(uShip*vec4(p,1.)).xyz;
-  return max(inBox(q,vec3(-20.5,.1,-4.),vec3(17.5,5.55,4.)), inBox(q,vec3(-18.,5.4,-3.1),vec3(-9.6,8.7,3.1))); }
+  return max(inBox(q,uBox[0],uBox[1]), inBox(q,uBox[2],uBox[3])); }
 float caus(vec3 p, float s){ vec2 q=(p.xz-uSun.xz/uSun.y*p.y)*s;
   return min(texture2D(uC,q).r, texture2D(uC,q.yx*1.37+vec2(.31,.17)).r*1.25); }
-vec3 sunAtt(float d){ return exp(-max(d,0.)*vec3(.052,.019,.014)); }
+vec3 sunAtt(float d){ return exp(-max(d,0.)*uSunK); }
 vec3 waterCol(vec3 rd, float d){
-  float g=exp(-max(d,0.)*.040), up=clamp(rd.y*.5+.5,0.,1.);
-  vec3 c=mix(vec3(.003,.028,.052), vec3(.05,.44,.52), g*(.10+.90*pow(up,2.1)));
+  float g=exp(-max(d,0.)*uDk), up=clamp(rd.y*.5+.5,0.,1.);
+  vec3 c=mix(uDeep, uShal, g*(.10+.90*pow(up,2.1)));
   float s=max(dot(rd,uSun),0.);
-  return c + g*(pow(s,5.)*vec3(.05,.17,.16)+pow(s,40.)*vec3(.22,.34,.28));
+  return c + g*(pow(s,5.)*uGlow+pow(s,40.)*vec3(.22,.34,.28));
 }
 vec3 inWater(vec3 col, vec3 wp, vec3 cam){
   vec3 v=wp-cam; float l=length(v); vec3 T=exp(-l*EXT);
@@ -66,6 +69,7 @@ export function mat(o = {}, x = {}) {
       transformed.x+=sin(uT*1.1+ph*.35+position.y*.8)*sw; transformed.z+=cos(uT*.83+ph*.5+position.y*.6)*sw*.7;`;
     if (x.wag) v = ph + `float wg=smoothstep(${x.wag.a.toFixed(2)},${x.wag.b.toFixed(2)},position.z);
       transformed.x+=sin(uT*${x.wag.s.toFixed(2)}+ph*4.-position.z*${x.wag.k.toFixed(2)})*wg*wg*${x.wag.m.toFixed(3)};`;
+    if (x.flap) v = `float fl=abs(position.x); transformed.y+=sin(uT*1.7-fl*1.1+position.z*.8)*fl*fl*${x.flap.toFixed(3)};`;
     if (v) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + v);
   };
