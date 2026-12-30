@@ -118,3 +118,5 @@ a{color:#ffcf6b}var{font-style:italic}sub{font-size:.75em;line-height:0}
 @media(max-height:500px){#volby{grid-template-columns:1fr 1fr;gap:5px}#volby button{font-size:15px;padding:5px 9px;line-height:1.1}#pokyn:has(#volby:not([hidden])){left:calc(50% + 62px);width:min(560px,calc(100vw - 300px))}}
 #volby button.zle{background:#8f1a08}#volby button span{display:block;margin-top:2px;font-size:15px;font-weight:500}
 .skola:has(#volby:not([hidden])) #msg{top:auto;bottom:40%}
+#slate b,#slate small{display:block}#slate small{font-size:14px;margin-bottom:3px}#plr{margin:-4px 0 14px;font-weight:700}
+@media(max-width:560px){.touch .gauge #msg{top:44%}}

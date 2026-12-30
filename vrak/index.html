@@ -44,15 +44,17 @@
     <h3 id="zakh">Zakázka na tenhle ponor</h3>
     <div id="zak" role="group" aria-label="Zakázka"></div>
     <button id="go" disabled>Skočit do vody</button>
+    <p id="plr" role="status" hidden></p>
     <div id="volne" hidden><p class="note">Všechna místa, výstroj i&nbsp;kurzy jsou otevřené. Nic se nepočítá do kariéry.</p><label><input type="checkbox" id="nekon"> Plyn a&nbsp;světlo nedojdou</label><label><input type="checkbox" id="bezneh"> Nehody ponor neukončí</label></div>
     <div id="plany">
     <nav id="tabs" aria-label="Základna"><button data-t="t1" aria-pressed="true">Plán</button><button data-t="t2" aria-pressed="false">Výstroj</button><button data-t="t3" aria-pressed="false">Kurzy</button><button data-t="t4" aria-pressed="false">Nálezy</button><button data-t="t5" aria-pressed="false">Ovládání</button></nav>
     <section id="t1">
       <div class="r"><span>Přístroj</span><div class="seg" id="smod"></div></div>
-      <div class="r"><span>Plyn</span><div class="seg" id="sgas"></div></div>
-      <div class="r"><span>GF</span><div class="seg" id="sgf"></div></div>
+      <p class="note" id="gnote" hidden>Počítač ti pod vodou neporadí. Nastav nejhlubší místo a&nbsp;čas, kdy opustíš dno, hra z&nbsp;toho spočítá destičku se zastávkami.</p>
       <div class="r"><span>Hloubka</span><div class="st"><button id="dm" aria-label="Mělčeji">−</button><b id="pD"></b><button id="dp" aria-label="Hlouběji">+</button></div></div>
       <div class="r"><span>Čas na dně</span><div class="st"><button id="tm" aria-label="Kratší čas">−</button><b id="pT"></b><button id="tp" aria-label="Delší čas">+</button></div></div>
+      <div class="r"><span>Plyn</span><div class="seg" id="sgas"></div></div>
+      <div class="r"><span>GF</span><div class="seg" id="sgf"></div></div>
       <div id="pout"></div>
       <p class="note">S&nbsp;počítačem je plán jen orientační. V&nbsp;režimu gauge vidíš pod vodou jen hloubku, čas a&nbsp;destičku s&nbsp;plánem. Za dodržení je <span id="gb2"></span> navíc.</p>
       <h3>Tabulka</h3><div class="sc"><table id="tab"></table></div>

@@ -62,7 +62,7 @@ export function makeBase(touch) {
     seg('sgas', [['air', 'Vzduch'], ['nx', 'EAN32']], () => has('nitrox') ? st.gas : 'air', v => { st.gas = v; }, v => v === 'nx' && !has('nitrox') ? 'Potřebuje kurz Nitrox' : null);
     seg('sgf', MODELS.map((m, i) => [i, gfName({ gfl: m[0], gfh: m[1] })]), () => st.gf, v => { st.gf = v; });
     seg('smod', [[false, 'Počítač'], [true, 'Gauge']], () => st.gauge, v => { st.gauge = v; });
-    $('pD').textContent = st.D + nb + 'm'; $('pT').textContent = st.T + nb + 'min'; $('auto').checked = st.auto;
+    $('pD').textContent = st.D + nb + 'm'; $('pT').textContent = st.T + nb + 'min'; $('auto').checked = st.auto; $('gnote').hidden = !st.gauge; $('plr').hidden = !st.gauge || st.rez === 'vyc'; $('plr').textContent = `Gauge, plán: ${st.D}${nb}m, ${st.T}${nb}min. Hlouběji ani déle neplatí.`;
     const o = opt(), pl = thePlan(), B = body(pl), cap = o.vol * 200, out = $('pout'); out.replaceChildren();
     const tb = el('table'), h = el('tr'); ['Hloubka', 'Pobyt', 'Odchod v'].forEach(x => h.append(el('th', '', x))); tb.append(h);
     B.rows.forEach(r => { const q = el('tr'); q.append(el('td', '', r.d + nb + 'm'), el('td', '', r.t + nb + 'min'), el('td', '', ceil(r.do) + '.' + nb + 'min')); tb.append(q); }); out.append(tb);
