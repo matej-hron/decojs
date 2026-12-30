@@ -93,7 +93,7 @@ export function makeBase(touch) {
   // režim a lekce
   const lekce = () => LEKCE.find(l => l.id === st.lek) ?? LEKCE.find(l => !P.vyc[l.id]) ?? LEKCE[0];
   function drawRez() { const v = st.rez === 'vyc', k = st.rez === 'kar';
-    seg('rezim', [['vyc', 'Tutoriál'], ['kar', 'Kariéra'], ['vol', 'Volně']], () => st.rez, r => { st.rez = r; if (r !== 'vyc' && !smiLok(L())) dej(LOKALITY[0]); if (r === 'kar' && st.gas === 'nx' && !has('nitrox')) st.gas = 'air'; queueMicrotask(() => base.changed?.()); });
+    seg('rezim', [['vyc', 'Tutoriál'], ['kar', 'Úkoly'], ['vol', 'Volně']], () => st.rez, r => { st.rez = r; if (r !== 'vyc' && !smiLok(L())) dej(LOKALITY[0]); if (r === 'kar' && st.gas === 'nx' && !has('nitrox')) st.gas = 'air'; queueMicrotask(() => base.changed?.()); });
     for (const i of ['lok', 'plany']) $(i).hidden = v; for (const i of ['ucet', 'zakh', 'zak']) $(i).hidden = !k; $('volne').hidden = st.rez !== 'vol'; $('lekce').hidden = !v; $('auto').closest('label').hidden = v;
     $('go').textContent = v ? lekce().id === 'uvod' ? 'Začít tutoriál' : 'Proplavat obruče' : 'Skočit do vody';
     $('lekce').replaceChildren(...LEKCE.map((l, n) => { const h = P.vyc[l.id], on = l === lekce(), b = el('button', on ? 'on' : ''), t = el('span'), s = el('b', 'hv', h ? 'Hotovo' : l.navic ? '' : '2 minuty'); b.type = 'button'; b.setAttribute('aria-pressed', on); t.append(el('b', '', l.name), el('span', '', l.txt)); b.append(t, s); b.onclick = () => { st.lek = l.id; save(); drawRez(); $('lekce').children[n].focus({ preventScroll: true }); }; return b; })); }
@@ -120,7 +120,7 @@ export function makeBase(touch) {
     const [bo, bp] = L().bonus, bad = trest ? 'propadlo, vrak bez kurzu' : dv.mod > 1 ? 'propadlo, pobyt pod MOD' : dv.deko && !has('deko') ? 'propadlo, deko bez kurzu' : null;
     if (dv.max > 10) [dv.deko ? dv.viol < .3 : dv.stop <= 0, dv.fast < 1, dv.bar >= 50].forEach((k, i) => add(i === 0 && dv.deko ? 'Povinné zastávky' : nice[i], bo, k ? bad : 'nesplněno'));
     if (nv) add(uLana || nv.m > 20 || nv.vedl ? 'Návrat k lanu' : `Návrat k lanu, ${m8}`, nv.m <= 8 ? bo : bo / 2, nv.vedl ? 'propadlo, vedla tě šipka' : nv.m > 20 ? m8 : bad);
-    if (uk) { const c = mamCil(uk, dv, bag), p = mamPod(uk, dv), no = bad ?? (!c ? 'nesplněno' : !p ? 'cíl ano, podmínka ne' : null); add(`Zakázka: ${cil(uk)}`, uk.kc, no); if (!no) { P.nab[L().id] = P.nab[L().id].filter(z => z.id !== uk.id); delete P.uk[L().id]; } }
+    if (uk) { const c = mamCil(uk, dv, bag), p = mamPod(uk, dv), no = bad ?? (!c ? 'nesplněno' : !p ? 'cíl ano, podmínka ne' : null); add(`Úkol: ${cil(uk)}`, uk.kc, no); if (!no) { P.nab[L().id] = P.nab[L().id].filter(z => z.id !== uk.id); delete P.uk[L().id]; } }
     let check = null; if (dv.o.gauge) { check = verify(dv, pl); add('Ponor podle plánu', bp, bad ?? (check.every(c => c[2]) ? null : 'nesplněno')); }
     P.kc += sum; P.ponory++; save(); draw(); return { rows, sum, check };
   }

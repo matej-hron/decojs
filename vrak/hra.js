@@ -44,7 +44,7 @@ function boot(saved) {
   const say = (m, bad = false, s = 3.5) => { const e = $('msg'); text(e, m); e.className = bad ? 'bad' : ''; e.style.opacity = m ? 1 : 0; msgT = s; };
   const once = (k, m, b, s) => { if (!said[k]) { said[k] = 1; say(m, b, s); return true; } };
   const inv = () => { const g = got(); $('inv').innerHTML = `<li><b>${g.length ? kc(g.reduce((a, i) => a + cen(i), 0)) : loc.prazdno ?? 'Síťka je prázdná'}</b></li>` + g.filter(i => !i.drobnost).map(i => `<li class="got">${i.name}</li>`).join('') + (g.some(i => i.drobnost) ? `<li class="got">${loc.male ?? 'Drobnosti'}: ${g.filter(i => i.drobnost).length}</li>` : '') + (uk ? `<li class="zk${ukOk ? ' got' : ''}" id="zk"></li>` : ''); if (uk) zakText(); };
-  const zakText = () => { const e = $('zk'); if (e) e.textContent = ukOk ? 'Zakázka splněna' : uk.c === 'vis' && dv.vis > .05 ? `Vznášení ${cz(dv.vis)} z${nb}${uk.n}${nb}min` : cil(uk); };
+  const zakText = () => { const e = $('zk'); if (e) e.textContent = ukOk ? 'Úkol splněn' : uk.c === 'vis' && dv.vis > .05 ? `Vznášení ${cz(dv.vis)} z${nb}${uk.n}${nb}min` : cil(uk); };
   // otevře vybranou lokalitu a nastaví podle ní vodu, slunce a texty
   function misto() {
     const l = base.rez === 'vyc' ? bazen : lok(base.P.set.lok); if (loc === l && world) return; world = otevri(l, scene); items = world.items; world.deal(base.found);
@@ -72,7 +72,7 @@ function boot(saved) {
   const kresli = i => mapka($(i), loc, { found: base.found, bag: got().map(i => i.id), vrak: base.has('vrak') });
   function plan2(x) { if (x && (mode !== 'play' || vyc.on)) return; $('list').hidden = !x; $('bm').classList.toggle('on', x); if (x) { kresli('lmapa'); const mam = got().map(i => i.id); $('nam').innerHTML = namery.filter(q => !base.found.includes(q.id) && !mam.includes(q.id)).map(q => `<li><b>${q.n}</b>${q.m < 4 ? 'u lana' : `${String(q.a).padStart(3, '0')}° ${q.m}${nb}m`}</li>`).join(''); Snd.click(); } }
   const mapkaKlik = () => plan2($('list').hidden); for (const i of ['bm', 'komp', 'list']) $(i).onclick = mapkaKlik;
-  function pause() { if (mode !== 'play') return; mode = 'pause'; Snd.zaket(0); $('pause').hidden = false; plan2(false); if (vyc.on) { $('pmapa').replaceChildren(); $('pz').hidden = true; } else kresli('pmapa'); $('pm').textContent = vyc.on ? 'Tutoriál počká, až se vrátíš.' : ''; $('pz').hidden = !uk; if (uk) $('pz').textContent = `Zakázka za ${kc(uk.kc)}: ${cil(uk)}, ${popis(uk)}`; for (const k in keys) keys[k] = false; $('bf').classList.remove('on'); document.exitPointerLock?.(); Snd.vol(0); $('res').focus(); }
+  function pause() { if (mode !== 'play') return; mode = 'pause'; Snd.zaket(0); $('pause').hidden = false; plan2(false); if (vyc.on) { $('pmapa').replaceChildren(); $('pz').hidden = true; } else kresli('pmapa'); $('pm').textContent = vyc.on ? 'Tutoriál počká, až se vrátíš.' : ''; $('pz').hidden = !uk; if (uk) $('pz').textContent = `Úkol za ${kc(uk.kc)}: ${cil(uk)}, ${popis(uk)}`; for (const k in keys) keys[k] = false; $('bf').classList.remove('on'); document.exitPointerLock?.(); Snd.vol(0); $('res').focus(); }
   function resume() { mode = 'play'; $('pause').hidden = true; Snd.vol(1); lock(); }
   function end(title, text, ok) {
     if (vyc.on) return menu(); mode = 'end'; plan2(false); $('eg').hidden = false; $('dalsi').hidden = true; if (ok) vaky.list.forEach(w => { if (w.stav === 'leti') w.i.got = true; }); // vak na cestě nahoru loď vyloví
@@ -209,8 +209,8 @@ function boot(saved) {
       if (got().filter(j => !tezky(j)).reduce((a, j) => a + kg(j), 0) + kg(i) > SIT + .01) { once('sit' + i.id, `Síťka unese ${SIT}${nb}kg a je plná`, false, 3); continue; }
       i.got = true; i.g.visible = false; Snd.get(); inv(); say(`${i.name}, ${kc(i.cena)}`, false, 4); }
     if (abs(dv.d - 5) <= .5) dv.vis = (dv.vis ?? 0) + dt * .1;
-    if (uk && !ukOk && mamCil(uk, dv, got())) { ukOk = true; inv(); say(`Zakázka splněna, teď ${popis(uk).split(', ').pop()}`, false, 5); Snd.get(); }
-    else if (uk && !said.uk && dv.t > 1.2) { said.uk = 1; say(`Zakázka: ${cil(uk)}, ${popis(uk)}`, false, 6); }
+    if (uk && !ukOk && mamCil(uk, dv, got())) { ukOk = true; inv(); say(`Úkol splněn, teď ${popis(uk).split(', ').pop()}`, false, 5); Snd.get(); }
+    else if (uk && !said.uk && dv.t > 1.2) { said.uk = 1; say(`Úkol: ${cil(uk)}, ${popis(uk)}`, false, 6); }
     if (said.dolu && dv.t > .62) { said.dolu(); said.dolu = null; }
     let al = false;
     if (inn && !base.has('vrak')) { trest += dt; al = true; say(trest > 6 ? 'Bez kurzu ve vraku: bonusy jsou pryč. Ven!' : 'Do vraku bez kurzu ne! Otoč se', true, .8); }
