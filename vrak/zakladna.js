@@ -111,12 +111,15 @@ export function makeBase(touch) {
 
   // ---------- vyúčtování ----------
   // v: { dv, plan, items, trest, ok }
-  function settle({ dv, pl, bag, trest, uk }) {
-    if (vol()) { const o = [['Nasbíráno', String(bag.length), true]]; if (dv.max > 10) o.push([nice[1], dv.fast < 1 ? 'ano' : 'ne', dv.fast < 1]); const check = dv.o.gauge ? verify(dv, pl) : null; return { rows: o, sum: 0, check }; }
+  function settle({ dv, pl, bag, trest, uk, navrat: nv }) {
+    // návrat k lanu: do 8 m celá prémie, do 20 m půlka; po vedení šipkou v nouzi nic
+    const m8 = nv && `${Math.round(nv.m)}${nb}m vedle`, uLana = nv && nv.m <= 8 && !nv.vedl;
+    if (vol()) { const o = [['Nasbíráno', String(bag.length), true]]; if (dv.max > 10) o.push([nice[1], dv.fast < 1 ? 'ano' : 'ne', dv.fast < 1]); if (nv) o.push(['Návrat k lanu', uLana ? 'ano' : nv.vedl ? 's nápovědou' : m8, uLana]); const check = dv.o.gauge ? verify(dv, pl) : null; return { rows: o, sum: 0, check }; }
     const rows = [], main = bag.filter(i => !i.drobnost && !P.found.includes(i.id)), small = bag.filter(i => i.drobnost); let sum = 0; const add = (a, v, no) => { rows.push([a, no ?? '+' + kc(v), !no]); if (!no) sum += v; };
     main.forEach(i => { add(i.name, i.cena); P.found.push(i.id); }); if (small.length) add(`${L().male ?? 'Drobnosti'} (${small.length})`, small.reduce((a, i) => a + i.cena, 0));
     const [bo, bp] = L().bonus, bad = trest ? 'propadlo, vrak bez kurzu' : dv.mod > 1 ? 'propadlo, pobyt pod MOD' : dv.deko && !has('deko') ? 'propadlo, deko bez kurzu' : null;
     if (dv.max > 10) [dv.deko ? dv.viol < .3 : dv.stop <= 0, dv.fast < 1, dv.bar >= 50].forEach((k, i) => add(i === 0 && dv.deko ? 'Povinné zastávky' : nice[i], bo, k ? bad : 'nesplněno'));
+    if (nv) add(uLana || nv.m > 20 || nv.vedl ? 'Návrat k lanu' : `Návrat k lanu, ${m8}`, nv.m <= 8 ? bo : bo / 2, nv.vedl ? 'propadlo, vedla tě šipka' : nv.m > 20 ? m8 : bad);
     if (uk) { const c = mamCil(uk, dv, bag), p = mamPod(uk, dv), no = bad ?? (!c ? 'nesplněno' : !p ? 'cíl ano, podmínka ne' : null); add(`Zakázka: ${cil(uk)}`, uk.kc, no); if (!no) { P.nab[L().id] = P.nab[L().id].filter(z => z.id !== uk.id); delete P.uk[L().id]; } }
     let check = null; if (dv.o.gauge) { check = verify(dv, pl); add('Ponor podle plánu', bp, bad ?? (check.every(c => c[2]) ? null : 'nesplněno')); }
     P.kc += sum; P.ponory++; save(); draw(); return { rows, sum, check };

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mat, LOW } from './voda.js';
 import { V3, rnd, fbm, M4, mg, smooth, box, cyl, tube, loft, lerp, sat, ss, rod, fin, hash, plate, quadMesh, inst, body, school, swim, rez, makeGround, makeBoat, SHIP, ground } from './svet.js';
-import { mk, D } from './mapka.js';
+import { mk, D, sever } from './mapka.js';
 const { sin, cos, PI, abs, hypot, min, max, floor, sqrt } = Math;
 
 // ---------- tvar trupu (místní metry: x k přídi, y od kýlu, z k pravoboku) ----------
@@ -140,7 +140,7 @@ class RybyG {
 }
 
 // ---------- mapka ----------
-function mapa(boxEl, { found, bag = [], vrak: kurz, me = null }) {
+function mapa(boxEl, { found, bag = [], vrak: kurz }) {
   boxEl.replaceChildren(); const K = 4.05, X = x => 190 + x * K, Y = y => 112 - y * 4.8, Z = z => 214 + z * 4.6, U = Array.from({ length: 41 }, (_, i) => i / 20 - 1), c = (v, a, b) => max(a, min(b, v));
   const s = mk('svg', { viewBox: '0 0 380 262', role: 'img', 'aria-label': 'Mapka vraku Baron Gautsch z boku a shora s očíslovanými motivy' }, boxEl), P = (x, y) => [X(x), Y(y)], hr = (y0, y1, x0, x1, t) => mk('path', { d: D([P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)], 1), class: t }, s);
   mk('path', { d: D([...U.map(u => P(xu(u, 1), pal(u))), ...U.slice().reverse().map(u => P(xu(u, 0), 0))], 1), class: 'tr' }, s); hr(7.1, 9.7, -29, 25, 'tr'); hr(9.7, 12.35, -21, 19, 'pa');
@@ -150,7 +150,7 @@ function mapa(boxEl, { found, bag = [], vrak: kurz, me = null }) {
   mk('path', { d: D([...U.map(u => [X(xu(u, 1)), Z(-pul(u, 1))]), ...U.slice().reverse().map(u => [X(xu(u, 1)), Z(pul(u, 1))])], 1), class: 'tr' }, s); mk('rect', { x: X(-21), y: Z(-3.2), width: 40 * K, height: 6.4 * 4.6, class: 'tr' }, s); mk('circle', { cx: X(6), cy: Z(0), r: 7, class: 'ot' }, s); mk('rect', { x: X(-12.4), y: Z(-2), width: 32, height: 18, class: 'ot' }, s);
   mk('text', { x: X(-41), y: Z(-7.2) }, s, 'levobok'); mk('text', { x: X(-41), y: Z(9.4) }, s, 'pravobok');
   ITEMS.forEach((i, k) => { const [x, y, z] = i.at, t = found.includes(i.id) || bag.includes(i.id) ? 'got' : i.uvnitr && !kurz ? 'zam' : ''; for (const cy of [Y(y), Z(z)]) { const g = mk('g', { class: 'n ' + t }, s); mk('circle', { cx: X(x), cy, r: 8.5 }, g); mk('text', { x: X(x), y: cy + 5, 'text-anchor': 'middle' }, g, k + 1); } });
-  if (me) { const l = me.p.clone().applyMatrix4(SHIP.inv), d = V3(-sin(me.yaw), 0, -cos(me.yaw)).transformDirection(SHIP.inv), x = c(X(l.x), 10, 370); mk('circle', { cx: x, cy: c(Y(l.y), 9, 118), r: 6, class: 'me' }, s); mk('path', { d: 'M11 0L-7 -7L-3 0L-7 7Z', transform: `translate(${x} ${c(Z(l.z), 148, 254)}) rotate(${Math.atan2(d.z, d.x) * 180 / PI})`, class: 'me' }, s); }
+  sever(s, X, Z, 'gautsch', 152);
 }
 
 const lp = V3(), dole = (x, y, z) => abs(x) < 36 && y > .1 && y < 6.5 && abs(z) < pul(x / L, sat(y / 7)) - .15;
