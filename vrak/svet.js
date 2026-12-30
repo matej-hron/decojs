@@ -377,6 +377,7 @@ function makeItems(scene) {
   return { all: [...big, ...small], deal };
 }
 
+export { HL, hx, sheer, half, deckY };
 export function makeWorld(scene) {
   makeGround(scene); const w = makeWreck(scene); makeReef(scene, w); const I = makeItems(scene);
   return { fish: new Fishes(scene), boat: makeBoat(scene), items: I.all, deal: I.deal };

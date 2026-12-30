@@ -50,7 +50,7 @@
     </section>
     <section id="t2" hidden><ul class="shop" id="obchod"></ul></section>
     <section id="t3" hidden><ul class="shop" id="skola"></ul></section>
-    <section id="t4" hidden><ul id="nalezy"></ul><p class="note">Drobnosti kolem vraku se při každém ponoru objeví jinde a&nbsp;platí se pokaždé.</p></section>
+    <section id="t4" hidden><div class="mapa" id="mapa"></div><p class="note leg"><i class="c"></i>venku <i class="c zam"></i>uvnitř (vrakový kurz) <i class="c got"></i>vylovené</p><ul id="nalezy"></ul><p class="note">Drobnosti kolem vraku se při každém ponoru objeví jinde a&nbsp;platí se pokaždé.</p></section>
     <section id="t5" hidden>
       <label><input type="checkbox" id="auto"> Kompenzátor vyrovnává vztlak sám</label>
       <dl id="keys"><dt>Myš</dt><dd>směr plavání</dd><dt>W A S D</dt><dd>ploutve</dd><dt>Mezerník / C</dt><dd>nahoru / dolů, ručně nafouknout / upustit kompenzátor</dd><dt>Shift</dt><dd>rychle, ale za plyn</dd><dt>F</dt><dd>svítilna</dd><dt>R</dt><dd>uvázat a&nbsp;odložit reel</dd><dt>P</dt><dd>pauza</dd></dl>
@@ -61,7 +61,7 @@
   </div>
 </main>
 
-<section id="pause" class="card" hidden><h2>Pauza</h2><button id="res">Pokračovat</button><button id="quit" class="alt">Ukončit ponor</button></section>
+<section id="pause" class="card" hidden><h2>Pauza</h2><div class="mapa" id="pmapa"></div><p class="note" id="pm"></p><button id="res">Pokračovat</button><button id="quit" class="alt">Ukončit ponor</button></section>
 <section id="end" class="card" hidden><h2 id="et"></h2><p id="ep"></p><div id="eg"></div><ul id="er"></ul><ul id="ev"></ul><p id="em" class="note"></p><button id="again">Zpátky na základnu</button></section>
 <script type="module" src="hra.js"></script>
 </body></html>

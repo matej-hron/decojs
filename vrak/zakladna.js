@@ -1,6 +1,7 @@
 // Základna: plán ponoru, výstroj, kurzy a úspory. Postup se ukládá v prohlížeči.
 import { plan, MODELS, gfName, AIR_N2, pAmb, DESC, ASC } from './deko.js';
 import { ITEMS } from './svet.js';
+import { mapka } from './mapka.js';
 const $ = i => document.getElementById(i), nb = '\u00a0', { max, min, round, ceil } = Math;
 export const kc = x => String(round(x)).replace(/\B(?=(\d{3})+$)/g, nb) + nb + 'Kč', cz = (x, n = 1) => x.toFixed(n).replace('.', ',').replace('-', '−');
 // text s parciálním tlakem: značka p kurzívou, O₂ jako index
@@ -68,7 +69,7 @@ export function makeBase(touch) {
       b.onclick = () => { if (!own) { P.kc -= v.cena; (kurz ? P.kurzy : P.have).push(v.id); } if (v.slot) { P.use[v.slot] = v.id; if (v.id === 'dvojce') P.use.bcd = 'kridlo'; if (v.id === 'jacket' && P.use.lahev === 'dvojce') P.use.lahev = has('l15') ? 'l15' : 'l12'; } if (v.id === 'nitrox') st.gas = 'nx'; save(); draw(); base.changed?.(); }; li.append(b); }
     return li;
   }
-  function draw() { $('kc').textContent = kc(P.kc); $('nal').textContent = `Nálezy ${P.found.length} z${nb}${ITEMS.length}`; drawPlan(); $('obchod').replaceChildren(...VYSTROJ.map(v => card(v))); $('skola').replaceChildren(...KURZY.map(v => card(v, true))); $('nalezy').replaceChildren(...ITEMS.map(i => { const f = P.found.includes(i.id), li = el('li', f ? 'got' : ''); li.append(el('b', '', i.name), el('span', '', f ? 'v muzeu' : i.uvnitr && !has('vrak') ? `${i.where}, jen s${nb}vrakovým kurzem` : i.where)); return li; })); }
+  function draw() { $('kc').textContent = kc(P.kc); $('nal').textContent = `Nálezy ${P.found.length} z${nb}${ITEMS.length}`; drawPlan(); $('obchod').replaceChildren(...VYSTROJ.map(v => card(v))); $('skola').replaceChildren(...KURZY.map(v => card(v, true))); mapka($('mapa'), { found: P.found, vrak: has('vrak') }); $('nalezy').replaceChildren(...ITEMS.map((i, k) => { const f = P.found.includes(i.id), li = el('li', f ? 'got' : ''); li.append(el('i', f ? 'c' : i.uvnitr && !has('vrak') ? 'c zam' : 'c', k + 1), el('b', '', i.name), el('span', '', f ? 'v muzeu' : i.where)); return li; })); }
   const tabs = [...document.querySelectorAll('#tabs button')]; tabs.forEach(b => { b.onclick = () => { tabs.forEach(x => { const s = x === b; x.setAttribute('aria-pressed', s); $(x.dataset.t).hidden = !s; }); }; });
 
   // ---------- vyúčtování ----------
