@@ -30,9 +30,9 @@ export const VYSTROJ = [
 ];
 export const KURZY = [
   { id: 'nitrox', name: 'Nitrox', cena: 3700, txt: 'EAN32 místo vzduchu: delší NDL a jasnější hlava. MOD 33' + nb + 'm při ' + 'pO₂ 1,4' + nb + 'bar.' },
-  { id: 'hloubka', name: 'Hloubkové potápění', cena: 5500, txt: 'Do 40' + nb + 'm. Otevře ti vrak Baron Gautsch u' + nb + 'Rovinje.' },
+  { id: 'hloubka', name: 'Hloubkové potápění', cena: 5500, txt: 'Do 40' + nb + 'm. Otevře ti Baron Gautsch u' + nb + 'Rovinje a' + nb + 'Blue Hole v' + nb + 'Dahabu.' },
   { id: 'vrak', name: 'Potápění na vracích', cena: 8000, need: 'reel', txt: 'Smíš dovnitř a vynést odtud předměty.' },
-  { id: 'deko', name: 'Dekompresní ponory', cena: 14000, need: 'dvojce', txt: 'Smíš překročit NDL a udělat povinné zastávky.' },
+  { id: 'deko', name: 'Dekompresní ponory', cena: 14000, need: 'dvojce', txt: 'Smíš překročit NDL a udělat povinné zastávky. Otevře ti Medvědí jámu, 62' + nb + 'm.' },
 ];
 const by = id => VYSTROJ.find(v => v.id === id) ?? KURZY.find(k => k.id === id);
 const KEY = 'karolina2', NEW = () => ({ v: 1, ceny: 2, kc: 0, have: ['jacket', 'guma', 'l12', 'mala', 'vak10'], kurzy: [], use: { bcd: 'jacket', ploutve: 'guma', lahev: 'l12', svetlo: 'mala', vak: 'vak10' }, found: [], vyc: {}, vuse: null, nab: {}, uk: {}, ponory: 0, set: { gas: 'air', gf: 0, gauge: false, D: 30, T: 14, auto: false } });
@@ -74,7 +74,7 @@ export function makeBase(touch) {
     $('mdl').textContent = `Bühlmann ZH-L16C, 16 tkání, jen dusík. GF ${gfName(o)}, ${o.gas}, tlak na hladině 1,013${nb}bar, 0,1${nb}bar na metr, sestup ${DESC}${nb}m/min, výstup ${ASC}${nb}m/min, zastávky po 3${nb}m a po celých minutách, spotřeba 22${nb}l/min. Stejně počítá DecoJS na decotheory.eu, takže platí i plán odtamtud. Každý ponor začíná s čistými tkáněmi.`;
   }
   for (const [id, k, d, lo, hi] of [['dm', 'D', -1], ['dp', 'D', 1], ['tm', 'T', -1, 5, 60], ['tp', 'T', 1, 5, 60]]) $(id).onclick = () => { st[k] = max(lo ?? L().D[0], min(hi ?? L().D[1], st[k] + d)); save(); drawPlan(); };
-  $('auto').onchange = () => { st.auto = $('auto').checked; save(); }; for (const k of ['nekon', 'bezneh']) { $(k).checked = !!st[k]; $(k).onchange = () => { st[k] = $(k).checked; save(); }; }
+  $('oci').checked = !!st.oci; $('oci').onchange = () => { st.oci = $('oci').checked; save(); }; $('auto').onchange = () => { st.auto = $('auto').checked; save(); }; for (const k of ['nekon', 'bezneh']) { $(k).checked = !!st[k]; $(k).onchange = () => { st[k] = $(k).checked; save(); }; }
 
   // ---------- obchod a kurzy ----------
   function card(v, kurz) {

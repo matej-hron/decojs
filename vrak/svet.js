@@ -234,6 +234,7 @@ export function collide(p, r) { // vytlačí kouli z vraku a ze dna; vrací, zda
     if (hit) p.copy(lp).applyMatrix4(SHIP.m);
   }
   for (const [x, y, z, R] of loc.rocks) { const d = hypot(p.x - x, p.y - y, p.z - z); if (d < R + r) { const k = (R + r) / d; p.set(x + (p.x - x) * k, y + (p.y - y) * k, z + (p.z - z) * k); hit = true; } }
+  if (loc.tlak?.(p, r)) hit = true;
   if (loc.meze) { const [a, b, c, d] = loc.meze; p.x = max(a + r, min(b - r, p.x)); p.z = max(c + r, min(d - r, p.z)); }
   // dno: na mírném svahu vytlačí nahoru, u stěny do strany
   for (let i = 0; i < 4; i++) { const h = ground(p.x, p.z), pen = h + r - p.y; if (pen <= 0) break; hit = true; const e = .3, gx = (ground(p.x + e, p.z) - h) / e, gz = (ground(p.x, p.z + e) - h) / e, q = min(pen, 1.2) / (1 + gx * gx + gz * gz); p.x -= gx * q; p.z -= gz * q; p.y += q; }
@@ -245,7 +246,7 @@ export function castRay(o, d, far) { // vzdálenost k vraku nebo dnu ve směru d
   if (abs(ray.origin.x) < loc.dosah[0] + 5 && abs(ray.origin.z) < loc.dosah[2] + 5) for (let i = 0; i < T.length; i += 9) {
     tr.a.fromArray(T, i); tr.b.fromArray(T, i + 3); tr.c.fromArray(T, i + 6);
     if (ray.intersectTriangle(tr.a, tr.b, tr.c, false, cp)) best = min(best, cp.distanceTo(ray.origin)); }
-  for (let t = .4; t < best; t += .3) if (o.y + d.y * t < ground(o.x + d.x * t, o.z + d.z * t) + .15) { best = t; break; }
+  for (let t = .4; t < best; t += .3) if (o.y + d.y * t < ground(o.x + d.x * t, o.z + d.z * t) + .15 || loc.pevne?.(o.x + d.x * t, o.y + d.y * t, o.z + d.z * t)) { best = t; break; }
   return best;
 }
 const insideK = p => { lp.copy(p).applyMatrix4(SHIP.inv); return (lp.x > -20 && lp.x < 17 && lp.y > .1 && lp.y < 5.5 && abs(lp.z) < 4) || (lp.x > -18 && lp.x < -9.7 && lp.y > 5.4 && lp.y < 8.7 && abs(lp.z) < 3.1) ? 1 : 0; };

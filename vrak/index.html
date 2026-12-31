@@ -19,12 +19,15 @@
     <div id="tb2"><span>TTS min</span><b id="ts">0</b></div>
     <div class="sm" id="cb"><span>Čas</span><b id="t">0:00</b></div>
     <div class="sm" id="gb"><span>Láhev bar</span><b id="g">200</b><div class="bar"><i id="gi"></i></div></div>
+    <button id="hb" type="button" hidden>Had<kbd> H</kbd></button>
+    <div id="had" hidden><p><b id="hd"></b><span id="hz"></span><b id="hs">0</b></p><canvas id="hc" aria-label="Hra had"></canvas></div>
   </div>
   <div id="list" role="group" aria-label="Zápisník" hidden><i id="ru1"></i><div id="str"><div id="zz"><button id="zb" type="button">Brífing</button><button id="zm" type="button">Mapka</button></div>
     <div id="s1"><h3 id="yt1"></h3><p id="yp"></p><div id="yc"></div><ol id="yk"></ol><p id="yw" hidden></p><p id="zn"></p><p id="zv"></p></div>
     <div id="s2" hidden><div class="mapa" id="lmapa"></div><ul id="nam" aria-label="Náměry od lana"></ul><p>Náměry jsou od lana. Zpátky plav o&nbsp;180° jinak</p></div></div><i id="ru2"></i></div>
   <div id="komp" role="img" aria-label="Kompas"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g id="ruz"><g id="lun" style="display:none"><path d="M0-34-8-50H8Z" fill="#0b8a52" stroke="#fff" stroke-width="1.5"/><path d="M0 36-6 48H6Z" fill="none" stroke="#0b8a52" stroke-width="2.5"/></g><path d="M0-45V-36M0 45V36M45 0H36M-45 0H-36" stroke="#0a1e20" stroke-width="3"/><path d="M31.8-31.8 27-27M31.8 31.8 27 27M-31.8 31.8-27 27M-31.8-31.8-27-27" stroke="#0a1e20" stroke-width="2"/><path d="M0-47 6-36H-6Z" fill="#c2200a"/><text y="-19">S</text><text x="26" y="7">V</text><text y="33">J</text><text x="-26" y="7">Z</text></g></svg><b id="kur">0°</b></div>
   <p id="gear"><span id="pl"></span><span id="sv"></span><span id="vz"></span><span id="vk"></span><span id="sn"></span></p>
+  <button id="nap" type="button" hidden>Přístroje<kbd> Q</kbd></button>
   <div id="slate" hidden></div>
   <ul id="inv" aria-label="Síťka s nálezy"></ul>
   <div id="blesk"></div>
@@ -68,7 +71,8 @@
     <section id="t4" hidden><div class="mapa" id="mapa"></div><p class="note leg" id="leg"><i class="c"></i>venku <i class="c zam"></i>uvnitř (vrakový kurz) <i class="c got"></i>hotové</p><ul id="nalezy"></ul><p class="note" id="drobne"></p></section>
     <section id="t5" hidden>
       <label><input type="checkbox" id="auto"> Snadný režim: žaket vyrovnává vztlak sám</label>
-      <dl id="keys"><dt>Myš</dt><dd>směr plavání</dd><dt>W A S D</dt><dd>ploutve, dozadu jen s&nbsp;tech ploutvemi</dd><dt>Mezerník / C</dt><dd>přifouknout / upustit žaket</dd><dt>Shift</dt><dd>rychle, ale za plyn</dd><dt>F</dt><dd>svítilna</dd><dt>R</dt><dd>uvázat a&nbsp;odložit reel</dd><dt>E</dt><dd>vak: přivázat, držením plnit, ťuknutím pustit; na Gautschovi vyfotit</dd><dt>B / M</dt><dd>zápisník: brífing / mapka</dd><dt>P</dt><dd>pauza</dd></dl>
+      <label><input type="checkbox" id="oci"> Přístroje pořád na očích</label>
+      <dl id="keys"><dt>Myš</dt><dd>směr plavání</dd><dt>W A S D</dt><dd>ploutve, dozadu jen s&nbsp;tech ploutvemi</dd><dt>Mezerník / C</dt><dd>přifouknout / upustit žaket</dd><dt>Shift</dt><dd>rychle, ale za plyn</dd><dt>F</dt><dd>svítilna</dd><dt>R</dt><dd>uvázat a&nbsp;odložit reel</dd><dt>E</dt><dd>vak: přivázat, držením plnit, ťuknutím pustit; na Gautschovi vyfotit</dd><dt>Q</dt><dd>zvednout nebo spustit přístroje</dd><dt>H</dt><dd>had na zastávce, řídí se šipkami</dd><dt>B / M</dt><dd>zápisník: brífing / mapka</dd><dt>P</dt><dd>pauza</dd></dl>
       <p id="dotyk">Levým palcem plaveš, tahem kdekoli jinde se rozhlížíš. Na šířku je víc vidět.</p>
       <p class="note">Jedna sekunda hry je šest sekund ponoru. Je to hra, skutečný ponor podle ní neplánuj.</p>
       <p class="note">Zvuky: ElevenLabs, <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>. Výpočet dekomprese: <a href="../index.html">decotheory.eu</a>.</p>

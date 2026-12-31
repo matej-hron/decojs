@@ -100,7 +100,7 @@ const uhor = () => mg([[skvrny(loft([[-.6, .02, .025, .01], [-.5, .06, .055], [-
 const humr = () => mg([[loft([[-.22, .02, .02], [-.14, .06, .055], [.02, .065, .06], [.1, .055, .05], [.28, .045, .035], [.36, .06, .012]], 12), null, 0x2c3f66], ...[1, -1].flatMap(s => [[rod([.05 * s, 0, -.12], [.16 * s, .02, -.24], .018), null, 0x2c3f66], [new THREE.SphereGeometry(.05, 10, 8), M4([.17 * s, .03, -.36], [0, s * .2, 0], [.75, .5, 2]), 0x2a3a5c], [tube([[.02 * s, .04, -.2], [.1 * s, .16, -.4], [.3 * s, .2, -.6]], .005, 10, 4), null, 0xb84a2a], ...[0, 1, 2].map(i => [tube([[.05 * s, 0, -.06 + i * .06], [.15 * s, .05, -.08 + i * .08], [.21 * s, -.05, -.08 + i * .1]], .008, 8, 4), null, 0x4a5a7a])]), ...oci(.03, .04, -.2, .012)], 1);
 const ropusnice = () => mg([[skvrny(loft([[-.26, .05, .04, -.01], [-.2, .11, .09], [-.05, .11, .12], [.12, .06, .08], [.24, .025, .045]], 14).toNonIndexed(), (x, y, z) => fbm(x * 22 + 9, z * 20 + y * 15 + 9, 2) > .4 ? 0xa8452c : 0x5c2e22), null], [fin([[.22, 0], [.38, .08], [.4, 0], [.38, -.08]]), null, 0xa8553a], [fin([[-.14, .1], [-.12, .2], [-.04, .14], [0, .21], [.05, .12], [.09, .16], [.16, .05]]), null, 0x9a4028], ...[1, -1].map(s => [fin([[-.08, 0], [.02, .2], [.14, .1], [.08, -.03]]), M4([s * .09, -.03, 0], [0, 0, -s * 1.4]), 0xa85a3c]), ...oci(.065, .08, -.18, .02, 0xd8a040)], 1);
 const macka = () => mg([[skvrny(loft([[-.5, .03, .02], [-.42, .08, .045], [-.25, .085, .065], [.05, .055, .055], [.4, .025, .03], [.62, .01, .015]], 12).toNonIndexed(), (x, y, z) => y < -.02 ? 0xe0d4bc : fbm(x * 40 + 9, z * 34 + 9, 2) > .5 ? 0x5a4028 : 0xb09468), null], [fin([[.45, 0], [.78, .07], [.74, -.04], [.55, -.03]]), null, 0xa08458], [fin([[.12, .04], [.22, .13], [.24, .03]]), null, 0xa08458], ...[1, -1].map(s => [fin([[-.22, 0], [-.02, .15], [-.05, 0]]), M4([s * .07, -.03, 0], [0, 0, -s * 1.7]), 0xa08458]), ...oci(.062, .025, -.39, .012)], 1);
-const ZVER = [
+export const ZVER = [
   ['Úhoř mořský', 700, uhor, 1.15, [[-13.2, 7.1, 3.9, 2.2], [14.6, 7.2, -4, -.6], [-28, 7.25, 1.2, .4]]],
   ['Humr', 900, humr, 1, [[-15, 1.35, -7.4, 1], [21, 1.4, 7, 2.4], [-33.5, 1.3, 4, -.8]]],
   ['Ropušnice', 600, ropusnice, 1.1, [[23, 10.65, 1, .5], [-24, 9.95, -1.5, 2], [36, 8.45, -.9, 3]]],
@@ -120,11 +120,11 @@ const ITEMS = [
   { id: 'bgstroje', name: 'Strojovna', cena: 9000, where: 'v podpalubí', at: [-8.6, 4, 0], r: 8, uvnitr: true },
 ].map(i => ({ ...i, foto: true }));
 
-function motivy(scene) {
+export function motivy(scene, IT = ITEMS, ZV = ZVER) {
   const mkI = (o, k, g) => { scene.add(g); return { ...o, g, k, m: { emissiveIntensity: 0 }, y: 0, got: false, gone: false }; };
-  const big = ITEMS.map((o, k) => { const i = mkI(o, k, new THREE.Object3D()); i.g.position.set(...o.at).applyMatrix4(SHIP.m); i.y = i.g.position.y; return i; });
-  const small = ZVER.map(([name, cena, f, s, mista], k) => { const g = new THREE.Mesh(f(), mat({ vertexColors: true, roughness: .6, side: THREE.DoubleSide }, { wag: { a: 0, b: 1.2, s: 1.6, k: 2.4, m: k === 0 ? .12 : .02 } })); g.scale.setScalar(s); g.castShadow = true; return mkI({ id: 'z' + k, name, cena, foto: true, drobnost: true, where: 'na vraku', r: 4.5, mista }, 20 + k, g); });
-  const deal = found => { big.forEach(i => { i.got = false; i.gone = found.includes(i.id); }); small.forEach(i => { i.got = i.gone = false; const [x, y, z, a] = i.mista[floor(Math.random() * i.mista.length)]; i.g.position.set(x, y, z).applyMatrix4(SHIP.m); if (y < 2) i.g.position.y = ground(i.g.position.x, i.g.position.z) + .1; i.g.rotation.set(0, a, 0); i.y = i.g.position.y; }); };
+  const big = IT.map((o, k) => { const i = mkI(o, k, new THREE.Object3D()); i.g.position.set(...o.at).applyMatrix4(SHIP.m); i.y = i.g.position.y; return i; });
+  const small = ZV.map(([name, cena, f, s, mista], k) => { const g = new THREE.Mesh(f(), mat({ vertexColors: true, roughness: .6, side: THREE.DoubleSide }, { wag: { a: 0, b: 1.2, s: 1.6, k: 2.4, m: k === 0 ? .12 : .02 } })); g.scale.setScalar(s); g.castShadow = true; return mkI({ id: 'z' + k, name, cena, foto: true, drobnost: true, where: 'na vraku', r: 4.5, mista }, 20 + k, g); });
+  const deal = found => { big.forEach(i => { i.got = false; i.gone = found.includes(i.id); }); small.forEach(i => { i.got = i.gone = false; const [x, y, z, a] = i.mista[floor(Math.random() * i.mista.length)]; i.g.position.set(x, y, z).applyMatrix4(SHIP.m); if (y < 2 && y > 0) i.g.position.y = ground(i.g.position.x, i.g.position.z) + .1; i.g.rotation.set(0, a, 0); i.y = i.g.position.y; }); };
   return { items: [...big, ...small], deal };
 }
 

@@ -7,7 +7,7 @@ export const popis = z => (z.c === 'vyz' && z.kg > SIT ? `${String(z.kg).replace
 // o: smi(předmět), nos (kg vaku), vol, found
 const plati = (z, l, o) => z.c === 'vyz' ? !o.found.includes(z.id) && l.ITEMS.some(i => i.id === z.id && o.smi(i)) && z.kg <= Math.max(SIT, o.nos) : true;
 export function nabidka(l, stare = [], o) {
-  const b = l.bonus[0], Z = stare.filter(z => plati(z, l, o)).slice(0, 3), pod = () => { const m = { bar: o.vol > 12 ? 100 : 80, cas: 25, klid: 1 }, k = R(Object.keys(m)); return [k, m[k]]; };
+  const b = l.bonus[0], Z = stare.filter(z => plati(z, l, o)).slice(0, 3), pod = () => { const m = { bar: o.vol > 12 ? 100 : 80, cas: l.deko ? 35 : 25, klid: 1 }, k = R(Object.keys(m)); return [k, m[k]]; };
   const bazen = () => l.foto ? [...l.ITEMS.filter(o.smi).map(i => ({ c: 'foto', id: i.id, jm: i.name, kc: sto(i.cena * .4 + 1200) })), ...l.zvirata.map(n => ({ c: 'zvire', id: n, jm: n, kc: 1800 }))]
     : l.ITEMS.map(i => ({ c: 'vyz', id: i.id, jm: i.name, kg: kg(i), kc: sto(i.cena * .4 + b) })).filter(z => plati(z, l, o));
   const dalsi = [{ c: 'drob', id: 'drob', n: 3, kc: sto(b * 1.5) }, { c: 'vis', id: 'vis', n: 3, kc: sto(b * 1.5) }].filter(z => !(l.foto && z.c === 'drob'));
