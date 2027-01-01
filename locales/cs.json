@@ -4048,7 +4048,7 @@
         "axis": "Čas od začátku ponoru",
         "units": {
             "depth": "Hloubka (m)",
-            "rate": "Riziko (% / hod)",
+            "rate": "Riziko (% / h)",
             "total": "Celkem (%)"
         },
         "peak": "Rychlá tkáň na okamžik vyletí až na {value} % za hodinu, graf je nahoře uříznutý.",

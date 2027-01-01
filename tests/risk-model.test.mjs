@@ -190,7 +190,15 @@ describe('the page', () => {
         assert.match(surface.place, /hladina, vzduch/);
         near(surface.gap, 0.21 * 1.01325 + (1.06 - 4.3) * 1.01325 / 33, 0.006);
         // Why the gap grows with depth and with less nitrogen, next to the chart
-        assert.match(text('gapText'), /vyšší\so\s1,00\sbar, dýchaný\stlak\sjen\so\s0,79\sbar\sa\smezera\sse\szvětší\so\s0,21\sbar.*na\shladině\s0,11\sbar.*na\svzduchu\s0,24\sbar, s\sEAN50\s0,71\sbar/);
+        const rowsOfGap = () => text('gapSum').replace(/\s/g, '').match(/=[^=]*?[+−]\d,\d{3}/g);
+        assert.deepEqual(rowsOfGap(), ['=1,00·pokol+0,033', '=0,79·pokol+0,132', '=0,21·pokol−0,099']);
+        // The worked numbers are those of the table, for air at the surface and the richer gas at the stops
+        assert.ok(text('gapText').endsWith(`= ${window.document.querySelector('#slopeTable tr:last-child td:nth-child(2)').textContent}.`), text('gapText'));
+        assert.ok(text('gapText').includes(`= ${window.document.querySelector('#slopeTable tbody td:nth-child(2)').textContent},`), text('gapText'));
+        assert.match(text('gapGas'), /EAN50\smá\sfN₂\s=\s0,50, a\stak\sje\smezera\sv\s6\sm\s0,71\sbar, na\svzduchu\sjen\s0,24\sbar/);
+        click('[data-set=model][data-value=howle2017]');
+        assert.deepEqual(rowsOfGap(), ['=1,00·pokol+0,008', '=0,79·pokol+0,086', '=0,21·pokol−0,078']);
+        click('[data-set=model][data-value=parker1992]');
         const enriched = rows().filter(({ place }) => place.includes('EAN50'));
         assert.ok(enriched.length && enriched.every(({ gap }) => gap > 3 * surface.gap));
         // The slope the chart gives is the one the equations follow
