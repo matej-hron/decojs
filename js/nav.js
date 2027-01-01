@@ -44,6 +44,15 @@ const NAV_ITEMS = [
         ]
     },
     {
+        // Research with uncertain results, kept apart from the established tools of the Sandbox
+        labelKey: 'nav.experiments.label',
+        label: 'Experiments',
+        href: 'lab/risk.html',
+        submenu: [
+            { href: 'lab/risk.html', labelKey: 'nav.experiments.risk', label: 'DCS risk over time' }
+        ]
+    },
+    {
         labelKey: 'nav.theory.label',
         label: 'Theory',
         href: 'pressure.html',

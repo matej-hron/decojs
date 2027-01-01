@@ -746,6 +746,21 @@ Imported by: the repetitive-dive detail view (sandbox).
 
 `class TissueSaturationSim` (line 51). Pure UI controller for the tissue-saturation canvas on `tissue-loading.html`. No algorithm exports.
 
+### `RiskLab.js`
+
+The experiment `lab/risk.html` (menu item Experiments): one dive seen by Bühlmann and, on the same time axis, by two statistical models of DCS risk. `initRiskLab(root)` wires the controls, three Chart.js charts with a shared crosshair and the comparison table.
+
+Its data come from `js/risk/riskDive.js`, which asks the library's `plan`, `simulate` and `risk`:
+
+| Name | Description |
+|---|---|
+| `neduDive(which)` | The `'shallow'` or `'deep'` schedule of the NEDU TR 11-06 trial |
+| `plannedDive(options)` | A planned dive with GF, a decompression gas and a longer last stop |
+| `analyseDive(dive)` | Ceiling, highest GF and, for each risk model, the rate per tissue and the probability over time |
+| `rateScale(model)` | Top of the rate chart: the short peak of the fastest tissue is cut off |
+
+The models, their sources and what had to be filled in are described in `src/risk.rs` of the library.
+
 ### `HeroMotion.js` / `StickyTOC.js` / `tooltipShortcut.js`
 
 Small UI helpers:

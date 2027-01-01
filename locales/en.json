@@ -1530,6 +1530,10 @@
             "decoTable": "CMAS Decompression Tables",
             "repetitive": "Repetitive Dives"
         },
+        "experiments": {
+            "label": "Experiments",
+            "risk": "DCS risk over time"
+        },
         "theory": {
             "label": "Theory",
             "pressure": "Pressure & Depth",
@@ -4004,6 +4008,87 @@
                 "pocasi": "Weather",
                 "bezpecnost": "Safety"
             }
+        }
+    },
+    "risk": {
+        "title": "DCS risk over time",
+        "subtitle": "Bühlmann says how far up you may go. Statistical models estimate how likely decompression sickness is. Here you see both for the same dive.",
+        "disclaimer": "<strong>This is an experiment.</strong> The percentages are uncertain and don't apply to any one person. Don't plan a dive with them.",
+        "dive": "Dive",
+        "dives": {
+            "shallow": "Shallow stops",
+            "deep": "Deep stops",
+            "own": "Your dive"
+        },
+        "trialNote": "Shallow and deep stops are two schedules the US Navy compared: 52 m (170 ft), 30 min bottom time, air, the same 174 min of stops.",
+        "form": {
+            "depth": "Depth (m)",
+            "bottomTime": "Bottom time (min)",
+            "gas": "Gas",
+            "decoGas": "Decompression gas",
+            "none": "none",
+            "air": "air",
+            "extraStop": "Lengthen the last stop (min)"
+        },
+        "model": "Risk model",
+        "range": "Time axis",
+        "ranges": {
+            "dive": "dive",
+            "hours": "+ 4 h",
+            "day": "+ 24 h"
+        },
+        "totals": {
+            "model": "risk by the model",
+            "gf": "highest GF reached",
+            "after": "of the risk comes after surfacing"
+        },
+        "charts": {
+            "profile": "Bühlmann: depth and ceiling (m)",
+            "rate": "When the risk arises (% per hour)",
+            "total": "How much has added up (%)",
+            "depth": "depth",
+            "ceiling": "ceiling",
+            "surfacing": "surfacing"
+        },
+        "axis": {
+            "minutes": "Time since the start of the dive (min)",
+            "hours": "Time since the start of the dive (h)"
+        },
+        "peak": "The fast tissue briefly peaks at {value} % per hour; the chart is cut off at the top.",
+        "tissue": "{name} (half-time {halfTime}): {share} of the risk",
+        "tissues": {
+            "fast": "Fast tissue",
+            "middle": "Middle tissue",
+            "slow": "Slow tissue"
+        },
+        "atSurfacing": "On surfacing",
+        "afterSurfacing": "{time} after surfacing",
+        "readout": {
+            "rate": "risk arises at",
+            "total": "so far"
+        },
+        "hint": "Move over a chart to see the values at one moment.",
+        "chartLabel": "Charts of the dive and its risk on one time axis. Use the arrow keys to move in time.",
+        "oxygen": "Oxygen partial pressure at the bottom is {value} bar, above the usual limit of 1.4 bar.",
+        "errors": {
+            "badInput": "A value is out of range. Check the depth, time and GF.",
+            "badGf": "GF Low can't be higher than GF High.",
+            "tooLong": "One stop would take more than 5 hours. Try a shorter or shallower dive."
+        },
+        "compare": {
+            "title": "Who was right?",
+            "text": "By gradient factor, deep stops look gentler. Both risk models say the opposite, and the trial agreed with them. They expect too many cases though, Howle most of all for the deep stops.",
+            "dive": "Dive",
+            "gf": "Highest GF",
+            "real": "DCS in the trial"
+        },
+        "trialResult": "{dcs} of {divers} ({percent})",
+        "about": {
+            "title": "What is behind it",
+            "how": "Each of three tissues adds risk for as long as it holds more gas than the pressure around it. The risk adds up from the start of the dive to 24 h after surfacing.",
+            "trust": "Both models come from trial dives of the US Navy. On 1629 no-stop air dives with 55 cases of DCS, Parker expects 52 and Howle 44. Some of those dives were also used to build the models, though.",
+            "unsure": "The papers don't say how much oxygen and carbon dioxide add to the pressure in a tissue, and the percentages depend on it heavily. We used the values the Navy worked with. For Howle, the 2 % limit for mild cases at 18 m then comes out roughly as in the paper, but the limit for serious cases doesn't.",
+            "sources": "Sources"
         }
     }
 }

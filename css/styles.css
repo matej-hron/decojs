@@ -271,6 +271,15 @@ section[id],
     background: rgba(255, 255, 255, 0.05);
 }
 
+/* Seven items on one line on a small laptop or a tablet held sideways */
+@media (min-width: 769px) and (max-width: 1200px) {
+    .nav-container { padding: 0 1rem; }
+    .nav-logo { white-space: nowrap; font-size: 1.05rem; }
+    .nav-links { gap: 0; }
+    .nav-links > li > a { padding-inline: 0.55rem; white-space: nowrap; font-size: 0.9rem; }
+    .nav-wip-badge { display: none; }
+}
+
 /* Navigation Dropdown */
 .nav-dropdown {
     position: relative;
@@ -2443,7 +2452,7 @@ footer a {
 }
 
 .version-number::after {
-    content: "0.6.369";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
+    content: "0.6.370";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
 }
 
 /* ==========================================================================

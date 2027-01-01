@@ -1530,6 +1530,10 @@
             "decoTable": "Dekompresní tabulky SPČR/CMAS",
             "repetitive": "Opakované ponory"
         },
+        "experiments": {
+            "label": "Experimenty",
+            "risk": "Riziko DCS v čase"
+        },
         "theory": {
             "label": "Teorie",
             "pressure": "Tlak a hloubka",
@@ -4004,6 +4008,87 @@
                 "pocasi": "Počasí",
                 "bezpecnost": "Bezpečnost"
             }
+        }
+    },
+    "risk": {
+        "title": "Riziko DCS v čase",
+        "subtitle": "Bühlmann říká, kam až smíš. Statistické modely odhadují, s jakou pravděpodobností přijde dekompresní nemoc. Tady je vidíš nad sebou na jednom ponoru.",
+        "disclaimer": "<strong>Tohle je experiment.</strong> Procenta jsou nejistá a neplatí pro konkrétního člověka. Neplánuj podle nich ponor.",
+        "dive": "Ponor",
+        "dives": {
+            "shallow": "Mělké zastávky",
+            "deep": "Hluboké zastávky",
+            "own": "Vlastní ponor"
+        },
+        "trialNote": "Mělké a hluboké zastávky jsou dva plány, které porovnávalo americké námořnictvo: 52 m (170 stop), 30 min na dně, vzduch, stejných 174 min zastávek.",
+        "form": {
+            "depth": "Hloubka (m)",
+            "bottomTime": "Čas na dně (min)",
+            "gas": "Plyn",
+            "decoGas": "Dekompresní plyn",
+            "none": "žádný",
+            "air": "vzduch",
+            "extraStop": "Prodloužit poslední zastávku (min)"
+        },
+        "model": "Model rizika",
+        "range": "Časová osa",
+        "ranges": {
+            "dive": "ponor",
+            "hours": "+ 4 h",
+            "day": "+ 24 h"
+        },
+        "totals": {
+            "model": "riziko podle modelu",
+            "gf": "nejvyšší dosažený GF",
+            "after": "rizika přijde až po vynoření"
+        },
+        "charts": {
+            "profile": "Bühlmann: hloubka a strop (m)",
+            "rate": "Kdy riziko vzniká (% za hodinu)",
+            "total": "Kolik se ho nasčítalo (%)",
+            "depth": "hloubka",
+            "ceiling": "strop",
+            "surfacing": "vynoření"
+        },
+        "axis": {
+            "minutes": "Čas od začátku ponoru (min)",
+            "hours": "Čas od začátku ponoru (h)"
+        },
+        "peak": "Rychlá tkáň na okamžik vyletí až na {value} % za hodinu, graf je nahoře uříznutý.",
+        "tissue": "{name} (poločas {halfTime}): {share} rizika",
+        "tissues": {
+            "fast": "Rychlá tkáň",
+            "middle": "Střední tkáň",
+            "slow": "Pomalá tkáň"
+        },
+        "atSurfacing": "Při vynoření",
+        "afterSurfacing": "{time} po vynoření",
+        "readout": {
+            "rate": "riziko vzniká",
+            "total": "zatím celkem"
+        },
+        "hint": "Přejeď přes graf a uvidíš hodnoty v jednom okamžiku.",
+        "chartLabel": "Grafy ponoru a rizika na společné časové ose. Šipkami se posouváš v čase.",
+        "oxygen": "Parciální tlak kyslíku na dně je {value} bar, nad obvyklou mezí 1,4 bar.",
+        "errors": {
+            "badInput": "Některá hodnota je mimo rozsah. Zkontroluj hloubku, čas a GF.",
+            "badGf": "GF Low nesmí být vyšší než GF High.",
+            "tooLong": "Jedna zastávka by trvala přes 5 hodin. Zkus kratší nebo mělčí ponor."
+        },
+        "compare": {
+            "title": "Kdo měl pravdu?",
+            "text": "Podle GF vypadají hluboké zastávky šetrněji. Oba modely rizika říkají opak a pokus jim dal za pravdu. Počet případů ale přeceňují, hlavně Howle u hlubokých zastávek.",
+            "dive": "Ponor",
+            "gf": "Nejvyšší GF",
+            "real": "DCS v pokusu"
+        },
+        "trialResult": "{dcs} z {divers} ({percent})",
+        "about": {
+            "title": "Co za tím je",
+            "how": "Každá ze tří tkání přidává riziko, dokud je v ní víc plynu, než odpovídá okolnímu tlaku. Riziko se sčítá od začátku ponoru do 24 h po vynoření.",
+            "trust": "Oba modely vznikly z pokusných ponorů amerického námořnictva. Na 1629 bezzastávkových ponorech na vzduch s 55 případy DCS čeká Parker 52 a Howle 44. Část těch ponorů ale posloužila i k jejich výpočtu.",
+            "unsure": "Články neuvádějí, kolik k tlaku ve tkáni přidají kyslík a oxid uhličitý, a procenta na tom hodně závisí. Použili jsme hodnoty, se kterými počítalo námořnictvo. U Howlea pak vychází 2% mez lehkých příznaků v 18 m zhruba jako v článku, mez vážných případů ale ne.",
+            "sources": "Zdroje"
         }
     }
 }
