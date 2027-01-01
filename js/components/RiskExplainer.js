@@ -149,7 +149,8 @@ export function initRiskExplainer(root, trialsLoading) {
         const dive = dives[state.dive];
         run = followDive(dive, model);
         state.time = run.surfacing;
-        state.slopeTime = restingPlaces().at(-2)?.time ?? run.surfacing;
+        // The first stop on the straight line: its slope then changes at every stop that follows
+        state.slopeTime = (restingPlaces().find(({ time }) => slopeAt(at(time)).straight) ?? restingPlaces()[0]).time;
         state.metabolic = model.metabolic;
         [state.depth, state.bottomTime] = [dive.depth, dive.bottomTime];
         guesses = Array.from({ length: 25 }, (_, i) => [i / 4, followDive(dive, model, i / 4).probability]);
@@ -414,7 +415,9 @@ export function initRiskExplainer(root, trialsLoading) {
         const boundary = run.ambient[moment] + model.crossover * FSW;
         const breathed = run.breathed[moment];
         const gas = run.pressures[moment][1];
-        return { boundary, breathed, gas, perMinute: (boundary - breathed) / model.timeConstants[1], straight: gas > boundary && breathed < boundary };
+        const perMinute = (boundary - breathed) / model.timeConstants[1];
+        const straight = gas > boundary && breathed < boundary;
+        return { boundary, breathed, gas, perMinute, straight, change: straight ? -perMinute : (breathed - gas) / model.timeConstants[1] };
     }
 
     /** The whole dive and a part of the time after it, so that the ascent isn't squeezed. */
@@ -427,9 +430,12 @@ export function initRiskExplainer(root, trialsLoading) {
         const times = run.times.slice(0, at(max) + 1);
         const all = times.map((_, i) => slopeAt(i));
         const highest = Math.max(...all.map(({ gas }) => gas));
-        const step = niceStep(highest * 1.05, 5);
-        const top = Math.ceil(highest * 1.05 / step) * step;
-        const p = plot($('slope'), { x: [0, max], y: [top, 0] });
+        // The axis starts just under the lowest pressure: from zero, the slopes of the stops look all the same
+        const lowest = Math.max(Math.min(...all.map(({ gas, breathed }) => Math.min(gas, breathed))), 0);
+        const step = niceStep((highest - lowest) * 1.05, 6);
+        const top = Math.ceil((highest + (highest - lowest) * 0.05) / step) * step;
+        const bottom = Math.floor(lowest / step) * step;
+        const p = plot($('slope'), { x: [0, max], y: [top, bottom] });
         alignSlider($('slopeTime'), p);
         const points = key => all.map((values, i) => [p.x(times[i]), p.y(values[key])]);
         const gas = points('gas');
@@ -439,11 +445,14 @@ export function initRiskExplainer(root, trialsLoading) {
             if (all[i - 1]?.straight) straight.at(-1).push(gas[i]); else straight.push([gas[i]]);
         });
         const stroke = (line, look) => `<path d="${path(line)}" fill="none" ${look}/>`;
+        const scale = value => num(value, step < 0.1 ? 2 : step < 1 ? 1 : 0);
         const now = all[Math.min(moment, all.length - 1)];
-        $('slope').innerHTML = axes(p, hourTicks(max, p.right < 480).length > 2 ? hourTicks(max, p.right < 480) : ticks(0, max, 20, value => `${value}${NBSP}min`), ticks(0, top, step, value => num(value, step < 1 ? 1 : 0)), 'Čas od začátku ponoru', 'Tlak (bar)')
+        const steady = [[p.x(state.slopeTime), p.y(now.gas)], [p.x(max), p.y(now.gas + now.change * (max - state.slopeTime))]];
+        $('slope').innerHTML = axes(p, hourTicks(max, p.right < 480).length > 2 ? hourTicks(max, p.right < 480) : ticks(0, max, 20, value => `${value}${NBSP}min`), ticks(bottom, top, step, scale), 'Čas od začátku ponoru', 'Tlak (bar)')
             + `<clipPath id="slopeClip"><rect x="${px(p.left)}" y="${px(p.top)}" width="${px(p.right - p.left)}" height="${px(p.bottom - p.top)}"/></clipPath><g clip-path="url(#slopeClip)">
             <path d="${path([...points('boundary'), ...points('breathed').reverse()])}Z" fill="var(--soft)" opacity="0.2"/>`
-            + stroke(points('breathed'), 'stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"') + stroke(points('boundary'), 'stroke="var(--text)" stroke-width="2"') + '</g>'
+            + stroke(points('breathed'), 'stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"') + stroke(points('boundary'), 'stroke="var(--text)" stroke-width="2"')
+            + stroke(steady, 'stroke="var(--risk-middle)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"') + '</g>'
             + stroke(gas, 'stroke="var(--risk-middle)" stroke-width="3" stroke-dasharray="6 5"') + straight.map(line => stroke(line, 'stroke="var(--risk-middle)" stroke-width="3"')).join('')
             + ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"') + label(p.x(run.surfacing) + 6, p.bottom - 8, 'vynoření', 'start')
             + pointer(p.x(state.slopeTime), p) + dot(p.x(state.slopeTime), p.y(now.gas), 'var(--risk-middle)');
@@ -458,12 +467,18 @@ export function initRiskExplainer(root, trialsLoading) {
             write('slopeFact', `Ubývá ${num(now.perMinute * 60, 2)}${NBSP}bar za hodinu, po přímce`);
             write('slopeText', `Sklon: ${sum} = ${num(now.perMinute, 4)}${NBSP}bar za minutu. V tkáni je teď ${num(now.gas, 2)}${NBSP}bar, ale do výpočtu to nevstupuje.`);
         } else {
-            write('slopeFact', now.breathed > now.gas ? 'Tkáň se plní, po křivce' : 'Tkáň se vyprazdňuje, po křivce');
-            write('slopeText', `V tkáni je ${num(now.gas, 2)}${NBSP}bar a hranice je ${num(now.boundary, 2)}${NBSP}bar. Tkáň je pod ní, takže přímka teď neplatí.`);
+            write('slopeFact', `${now.change > 0 ? 'Přibývá' : 'Ubývá'} ${num(Math.abs(now.change) * 60, 2)}${NBSP}bar za hodinu, po křivce`);
+            write('slopeText', `Po křivce je změna za minutu (dýchaný tlak − tlak v tkáni) / časová konstanta, a tak se zpomaluje, jak se k sobě oba tlaky blíží. V tkáni je ${num(now.gas, 2)}${NBSP}bar a hranice je ${num(now.boundary, 2)}${NBSP}bar. Tkáň je pod ní, takže přímka teď neplatí.`);
         }
         const peak = Math.max(...all.map(({ boundary }) => boundary));
         write('slopeTerms', `Dýchaný tlak je tlak dusíku ve vdechovaném plynu a k němu plyny z látkové výměny. Časová konstanta střední tkáně je ${num(model.timeConstants[1], 1)}${NBSP}min, tedy její poločas vydělený 0,693.`);
-        write('slopeNote', peak > top ? `Na dně je hranice mimo graf, nejvýš ${num(peak, 1)}${NBSP}bar.` : '');
+        const gapAt = (depth, n2) => (1 - n2) * (dive.surfacePressure + depth * dive.pressurePerMetre) + (model.crossover - model.metabolic) * FSW;
+        const deeper = part => num(10 * dive.pressurePerMetre * part, 2);
+        const [first] = restingPlaces();
+        write('gapText', `<b>Proč je mezera v hloubce větší?</b> Hranice roste s celým okolním tlakem, ale dýchaný tlak jen s dusíkem, a toho je ve vzduchu 79${NBSP}%. O 10 m hlouběji je tak hranice vyšší o ${deeper(1)} bar, dýchaný tlak jen o ${deeper(0.79)} bar a mezera se zvětší o ${deeper(0.21)} bar. V grafu je to šedý pás.`
+            + (first.depth ? ` U tohoto ponoru má na první zastávce (${num(first.depth, Math.abs(first.depth - Math.round(first.depth)) < 0.05 ? 0 : 1)} m, ${first.gas}) ${num(slopeAt(at(first.time)).boundary - slopeAt(at(first.time)).breathed, 2)} bar a na hladině ${num(gapAt(0, 0.7902), 2)} bar.` : '')
+            + ` Méně dusíku v plynu mezeru také zvětší: v 6 m je na vzduchu ${num(gapAt(6, 0.7902), 2)} bar, s EAN50 ${num(gapAt(6, 0.5), 2)} bar.`);
+        write('slopeNote', [bottom ? `Osa tlaku začíná na ${scale(bottom)}${NBSP}bar, aby byly vidět i malé změny sklonu.` : '', peak > top ? `Na dně je hranice mimo graf, nejvýš ${num(peak, 2)}${NBSP}bar.` : ''].join(' ').trim());
         $('slopeTable').innerHTML = `<table><thead><tr><th scope="col">Hloubka a${NBSP}plyn</th><th scope="col">Mezera</th><th scope="col">Úbytek za hodinu</th></tr></thead><tbody>${restingPlaces().map(({ depth: level, gas: name, time }) => {
             const { boundary, breathed, perMinute, straight: applies } = slopeAt(at(time));
             return `<tr><td>${level ? `${num(level, Math.abs(level - Math.round(level)) < 0.05 ? 0 : 1)}${NBSP}m` : 'hladina'}, ${name}</td><td>${num(boundary - breathed, 2)}${NBSP}bar</td><td>${applies ? `${num(perMinute * 60, 2)}${NBSP}bar` : 'tkáň je pod hranicí'}</td></tr>`;
