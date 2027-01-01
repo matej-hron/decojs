@@ -1532,7 +1532,8 @@
         },
         "experiments": {
             "label": "Experiments",
-            "risk": "DCS risk over time"
+            "risk": "DCS risk over time",
+            "riskModel": "How the risk model works"
         },
         "theory": {
             "label": "Theory",
@@ -4073,9 +4074,17 @@
             "helium": "The dive uses helium and the risk models only know nitrogen and oxygen, so there is no risk figure for trimix. Choose air or nitrox.",
             "tooLong": "One stop would take more than 5 hours. Try a shorter or shallower dive."
         },
+        "explain": {
+            "page": "How the model works, step by step (in Czech)",
+            "total": "How did this percentage add up?",
+            "data": "What data is it built on?",
+            "learning": "How did the model learn?",
+            "limits": "What doesn't the model know?",
+            "czechOnly": "This page is only in Czech so far."
+        },
         "compare": {
             "title": "Who was right?",
-            "text": "By gradient factor, deep stops look gentler. Both risk models say the opposite, and the trial agreed with them. They expect too many cases though, Howle most of all for the deep stops.",
+            "text": "By gradient factor, deep stops look gentler. Both risk models say the opposite, and in the trial they did turn out worse. But 3 in 192 against 10 in 198 may be partly chance, and the models expect too many cases, Howle most of all for the deep stops.",
             "dive": "Dive",
             "gf": "Highest GF",
             "real": "DCS in the trial"

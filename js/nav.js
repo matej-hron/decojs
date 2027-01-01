@@ -49,7 +49,8 @@ const NAV_ITEMS = [
         label: 'Experiments',
         href: 'lab/risk.html',
         submenu: [
-            { href: 'lab/risk.html', labelKey: 'nav.experiments.risk', label: 'DCS risk over time' }
+            { href: 'lab/risk.html', labelKey: 'nav.experiments.risk', label: 'DCS risk over time' },
+            { href: 'lab/risk-model.html', labelKey: 'nav.experiments.riskModel', label: 'How the risk model works' }
         ]
     },
     {

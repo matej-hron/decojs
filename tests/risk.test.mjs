@@ -203,6 +203,19 @@ describe('the page', () => {
         assert.match(area, /1\u00a0h ×/);
     }));
 
+    it('links to the explaining page with the same dive and model', () => withPage(setup(), window => {
+        const links = () => [...window.document.querySelectorAll('[data-explain]')].map(link => new URL(link.href));
+        assert.ok(links().length > 5);
+        window.document.querySelector('[data-value=howle2017]').click();
+        for (const { pathname, searchParams, hash } of links()) {
+            assert.equal(pathname, '/lab/risk-model.html');
+            assert.deepEqual([searchParams.get('dive'), searchParams.get('model')], ['own', 'howle2017']);
+            assert.ok(hash.length > 1);
+        }
+        window.document.querySelector('[data-value=deep]').click();
+        for (const { searchParams } of links()) assert.equal(searchParams.get('dive'), 'deep');
+    }));
+
     it('shows no old result when the inputs give no dive', () => withPage(setup(), async window => {
         assert.ok(shown(window, '.risk-results'));
         await change(window, '.dse-quick-depth', '150');

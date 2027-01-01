@@ -763,6 +763,25 @@ Its data come from `js/risk/riskDive.js`, which asks the library's `simulate` an
 
 The models, their sources and what had to be filled in are described in `src/risk.rs` of the library.
 
+The page takes `?dive=own|shallow|deep` and `?model=parker1992|howle2017` from the address, and its `[data-explain]` links open the explaining page below with the same dive and model.
+
+### `RiskExplainer.js`
+
+`lab/risk-model.html` (menu item Experiments, Czech only for now) explains the models of `RiskLab.js` on the reader's dive: the three tissues, the straight-line washout, the area under the rate, the trial dives, how the error is measured and the gains adjusted, and what the models don't know. `initRiskExplainer(root, trialsLoading)` draws it in SVG. It reads `?dive`, `?model` and `?stop` (minutes added to the last stop) and the dive open in the sandbox.
+
+`data/risk-trials.json` holds the trial dives: `parker`, the 14 data sets Parker et al. learned from (2383 dives, 131 DCS, without stops and gases), and `noStop`, 1629 no-stop air dives (55 DCS) for the learning demonstration. Its `source` fields name the reports.
+
+`js/risk/riskModel.js` repeats the equations of the library's `risk` step by step, because the page changes what the library keeps fixed. `tests/risk-model.test.mjs` holds the two together:
+
+| Name | Description |
+|---|---|
+| `MODELS` | Published constants of both models |
+| `followDive(dive, model, metabolic)` | Pressure, rate and summed risk per tissue at every moment, and the probability |
+| `tissueAfter(...)` | One tissue after some minutes, with or without the straight-line part |
+| `squareDiveDoses(dive, model)` | What the gains multiply in the risk of a no-stop dive |
+| `forecastError(probability, divers, cases)`, `errorOf(dives, gains)` | Error of one forecast and of all dives, minus the logarithm of the likelihood |
+| `learningStep(dives, gains, free)` | One step of Marquardt's method towards the smallest error |
+
 ### `HeroMotion.js` / `StickyTOC.js` / `tooltipShortcut.js`
 
 Small UI helpers:
