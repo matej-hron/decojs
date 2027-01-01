@@ -196,11 +196,7 @@ export function initRiskExplainer(root, trialsLoading) {
             ['nevi', 'Jistota', 'Co model neví?']
         ].map(([id, what, question]) => `<li><a href="#${id}"><span>${what}</span><span>${question}</span></a></li>`).join('');
 
-        const ends = TISSUES.map((_, i) => (run.times[run.hazards.findLastIndex(hazard => hazard[i] > 0)] ?? 0) - run.surfacing);
-        const longest = ends.indexOf(Math.max(...ends));
-        write('longestTissue', ends[longest] > 0
-            ? `U tohoto ponoru ${TISSUES[longest].toLowerCase()}, riziko v ní vzniká ještě ${duration(ends[longest])} po vynoření.${longest && ends[0] > 0 ? ` Rychlá přestane za ${duration(ends[0])}.` : ''} Každá tkáň se vrací svým tempem, a proto graf po vynoření neskončí hned.`
-            : 'U tohoto ponoru žádná, po vynoření už riziko nevzniká.');
+        write('longestTissue', longestAnswer());
         const before = run.accumulated[at(run.surfacing)];
         const after = total > 0 ? 1 - (before[0] + before[1] + before[2]) / total : 0;
         write('afterSurfacing', `U tohoto ponoru asi ${percent(after, 0)}. Plyn po vynoření ve tkáních ještě je a okolní tlak už níž neklesne. Přesné rozdělení v čase ale ber s rezervou. Model se učil z doby, kdy se příznaky ozvaly, ne kdy škoda vznikla.`);
@@ -216,6 +212,40 @@ export function initRiskExplainer(root, trialsLoading) {
         ].map(([physics, data]) => `<li><div>${tidy(physics)}</div><div>${tidy(data)}</div></li>`).join('');
         write('trainedOn', `${model.name} se učil na ${model.dives} ponorech, ve kterých bylo ${model.cases} případů DCS.`
             + (state.model === 'howle2017' ? ' Jeho seznam ponorů nemáme. Níž proto ukazujeme Parkerův.' : ' Přesně tyhle ponory vidíš o kousek níž.'));
+    }
+
+    /** Minutes after surfacing for which a tissue stays above ambient pressure. */
+    function timeAbove(tissue, crossover) {
+        const { surfacePressure } = dives[state.dive];
+        let gas = run.pressures[at(run.surfacing)][tissue];
+        let minutes = 0;
+        while (gas > surfacePressure && minutes < 2880) {
+            gas = tissueAfter(gas, breathedAtSurface(), surfacePressure, 1, model.timeConstants[tissue], crossover);
+            minutes += 1;
+        }
+        return minutes;
+    }
+
+    const breathedAtSurface = () => 0.7902 * dives[state.dive].surfacePressure + model.metabolic * FSW;
+
+    /** Which tissue stays above ambient pressure the longest, and how much of that is the straight line. */
+    function longestAnswer() {
+        const times = [timeAbove(0, null), timeAbove(1, model.crossover * FSW), timeAbove(2, null)];
+        const curve = timeAbove(1, null);
+        const longest = times.indexOf(Math.max(...times));
+        if (!times[longest]) return 'U tohoto ponoru žádná, po vynoření už nad okolním tlakem není ani jedna.';
+        const line = '<a href="#primka">po přímce</a>';
+        const first = `U tohoto ponoru ${TISSUES[longest].toLowerCase()}. Nad okolním tlakem bude ještě ${duration(times[longest])} po vynoření.`;
+        let reason = '';
+        if (times[1] > curve && longest === 1) {
+            const next = times[2] > times[0] ? 2 : 0;
+            reason = times[next] > curve
+                ? ` Hlavní důvod je, že se jako jediná vyprazdňuje ${line}. Po křivce by na okolní tlak klesla už za ${duration(curve)} a nejdéle by vydržela ${TISSUES[next].toLowerCase()}, ${duration(times[next])}.`
+                : ` Tak dlouho proto, že se jako jediná vyprazdňuje ${line}. Po křivce by byla taky poslední, ale už za ${duration(curve)}.`;
+        } else if (times[1] > curve) {
+            reason = ` Střední vydrží ${duration(times[1])}, a to hlavně proto, že se jako jediná vyprazdňuje ${line}. Po křivce by to bylo jen ${duration(curve)}.`;
+        }
+        return `${first}${reason} Pozor, pod okolním tlakem ještě neznamená odsycená. Úplné odsycení trvá nejdéle pomalé tkáni.`;
     }
 
     // ---- One moment of the dive ------------------------------------------------------------------------------
@@ -289,7 +319,7 @@ export function initRiskExplainer(root, trialsLoading) {
     function drawWashout() {
         const { surfacePressure } = dives[state.dive];
         const start = run.pressures[at(run.surfacing)][1];
-        const breathed = 0.7902 * surfacePressure + model.metabolic * FSW;
+        const breathed = breathedAtSurface();
         const follow = crossover => {
             let gas = start;
             let risk = 0;
@@ -299,8 +329,7 @@ export function initRiskExplainer(root, trialsLoading) {
                 over.push(Math.max(gas - surfacePressure, 0));
                 risk += model.gains[1] * (over.at(-1) + over.at(-2)) / surfacePressure;
             }
-            const gone = over.findIndex(value => value < model.crossover * FSW);
-            return { over, risk: -Math.expm1(-risk), gone: gone < 0 ? 1440 : gone * 2 };
+            return { over, risk: -Math.expm1(-risk), gone: timeAbove(1, crossover) };
         };
         const line = follow(model.crossover * FSW);
         const curve = follow(null);
@@ -323,7 +352,7 @@ export function initRiskExplainer(root, trialsLoading) {
             <path d="${path(points(line))}" fill="none" stroke="var(--risk-middle)" stroke-width="3"/>`
             + label(p.x(max * 0.42) + 6, p.y(valueAt(line, 0.42)) - 10, 'přímka', 'start') + label(p.x(max * 0.13) + 8, p.y(valueAt(curve, 0.13)) - 2, 'křivka', 'start');
         write('washoutFact', `${state.curve === 'line' ? 'Přímka' : 'Křivka'}: ${percent(chosen.risk, 2)} z této tkáně po vynoření`);
-        write('washoutNote', `Skoro na okolní tlak klesne po přímce za ${duration(line.gone)}, po křivce za ${duration(curve.gone)}. Křivku jsme jen vyměnili a ostatní čísla nechali, autoři by je pro ni nastavili znovu.`);
+        write('washoutNote', `Na okolní tlak klesne po přímce za ${duration(line.gone)}, po křivce za ${duration(curve.gone)}. Křivku jsme jen vyměnili a ostatní čísla nechali, autoři by je pro ni nastavili znovu.`);
     }
 
     // ---- Trial dives ------------------------------------------------------------------------------------------
