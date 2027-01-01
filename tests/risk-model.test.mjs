@@ -152,13 +152,39 @@ describe('the page', () => {
         assert.match(text('longestTissue'), /ponoru pomalá tkáň.*Střední vydrží .* po přímce\. Po křivce by to bylo jen/);
     }));
 
-    it('says where the straight line of each model ends', () => withPage({}, ({ text, click }) => {
+    it('says where the straight line of each model ends', () => withPage({}, ({ window, text, click }) => {
         // Parker 1.06 fsw, Howle 0.259 fsw
         for (const [id, pressure] of [['parker1992', '0,033\u00a0bar'], ['howle2017', '0,008\u00a0bar']]) {
             click(`[data-set=model][data-value=${id}]`);
-            assert.equal(text('lineEnds'), pressure);
+            for (const element of window.document.querySelectorAll('[data-line-ends]')) assert.equal(element.textContent, pressure);
             assert.ok(text('origin').includes(`přechod při ${pressure}`));
         }
+    }));
+
+    it('shows how the slope of the line changes with depth and gas', () => withPage({ stored: setup({ gases: [AIR, EAN50] }) }, ({ window, text, click }) => {
+        const number = cell => Number(cell.textContent.match(/[\d,]+/)?.[0].replace(',', '.'));
+        const rows = () => [...window.document.querySelectorAll('#slopeTable tbody tr')].map(({ cells: [place, gap, loss] }) => ({ place: place.textContent, gap: number(gap), loss: number(loss) }));
+        const surface = rows().at(-1);
+        assert.match(surface.place, /hladina, vzduch/);
+        near(surface.gap, 0.21 * 1.01325 + (1.06 - 4.3) * 1.01325 / 33, 0.006);
+        const enriched = rows().filter(({ place }) => place.includes('EAN50'));
+        assert.ok(enriched.length && enriched.every(({ gap }) => gap > 3 * surface.gap));
+        // The slope the chart gives is the one the equations follow
+        const dive = setupDive(setup({ gases: [AIR, EAN50] }));
+        const { times, pressures, surfacing } = followDive({ ...dive, surfacePressure: dive.environment.surfacePressure, pressurePerMetre: getDiveSetupPressurePerMeter(setup()) }, MODELS.parker1992);
+        const from = times.findIndex(time => time > surfacing + 1);
+        near((pressures[from][1] - pressures[from + 50][1]) / (times[from + 50] - times[from]) * 60, surface.loss, 0.006);
+        click('[data-set=dive][data-value=deep]');
+        const gaps = rows().map(({ gap }) => gap);
+        assert.equal(gaps.length, 8);
+        assert.deepEqual(gaps, [...gaps].sort((a, b) => b - a));
+        assert.match(window.document.querySelector('#slopeTable tbody tr').textContent, /pod hranicí/);
+        assert.ok(rows().slice(-5).every(({ loss }) => loss > 0));
+        assert.match(text('slopeFact'), /po přímce/);
+        const slider = window.document.getElementById('slopeTime');
+        slider.value = 50;
+        slider.dispatchEvent(new window.Event('input'));
+        assert.match(text('slopeFact'), /plní, po křivce/);
     }));
 
     it('doesn\'t talk about the straight line when the middle tissue has no overpressure', () => {

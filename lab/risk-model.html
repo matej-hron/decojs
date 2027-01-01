@@ -79,6 +79,13 @@
         .trial-size i { background: var(--soft); opacity: 0.45; }
         .trial-size i:first-child { background: var(--case); opacity: 1; }
         .trial-cases { grid-row: 1 / span 2; grid-column: 2; align-self: center; text-align: right; font-size: var(--text-sm); }
+        .why-formula { font-weight: 600; }
+        .why h3 + .row { margin-top: var(--space-3); }
+        .why-legend { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: 0 0 var(--space-2); padding: 0; list-style: none; font-size: var(--text-sm); }
+        .why-legend i { display: inline-block; width: 24px; margin-right: var(--space-2); vertical-align: middle; }
+        .why table { width: calc(100% - 2 * var(--space-4)); margin: 0 var(--space-4) var(--space-4); border-collapse: collapse; font-size: var(--text-sm); }
+        .why th, .why td { padding: var(--space-2) 0 var(--space-2) var(--space-3); border-top: 1px solid var(--border); background: none; color: var(--text); text-align: right; }
+        .why th:first-child, .why td:first-child { padding-left: 0; text-align: left; }
         .why h3 { margin: var(--space-5) 0 var(--space-1); font: 600 var(--text-base) var(--font-body); color: var(--text); }
 
         @media (max-width: 600px) {
@@ -136,7 +143,25 @@
 
         <section id="primka">
             <h2>Jedna tkáň se vyprazdňuje po přímce</h2>
-            <p>Všechny tři tkáně se plní exponenciálně a&nbsp;rychlá a&nbsp;pomalá se tak i&nbsp;vyprazdňují. Střední tkáň se vyprazdňuje po přímce, dokud je její přesycení větší než <span id="lineEnds"></span>. Pod touto hranicí už i&nbsp;ona klesá exponenciálně.</p>
+            <p>Všechny tři tkáně se plní exponenciálně a&nbsp;rychlá a&nbsp;pomalá se tak i&nbsp;vyprazdňují. Střední tkáň se vyprazdňuje po přímce, dokud je její přesycení větší než <span data-line-ends></span>. Pod touto hranicí už i&nbsp;ona klesá exponenciálně.</p>
+            <h3>Během ponoru a&nbsp;při výstupu</h3>
+            <p>Rychlost, jakou tkáň po přímce ztrácí plyn, nezávisí na tom, kolik ho v&nbsp;ní je. Rozhoduje jen mezera mezi hranicí a&nbsp;dýchaným tlakem. Hranice je okolní tlak plus <span data-line-ends></span>, takže se při výstupu s&nbsp;každým metrem mění, a&nbsp;s&nbsp;ní i&nbsp;sklon přímky.</p>
+            <p class="why-formula">sklon přímky = (hranice − dýchaný tlak) / časová konstanta</p>
+            <p id="slopeTerms"></p>
+            <ul class="why-legend">
+                <li><i style="border-top: 3px solid var(--risk-middle)"></i>střední tkáň, po přímce</li>
+                <li><i style="border-top: 3px dashed var(--risk-middle)"></i>střední tkáň, po křivce</li>
+                <li><i style="border-top: 2px solid var(--text)"></i>hranice</li>
+                <li><i style="border-top: 2px dashed var(--soft)"></i>dýchaný tlak</li>
+            </ul>
+            <svg id="slope" height="300" role="img" aria-label="Tlak ve střední tkáni, hranice a dýchaný tlak během ponoru"></svg>
+            <div class="now"><label for="slopeTime">Posuň čas</label><span id="slopeMoment"></span></div>
+            <input type="range" id="slopeTime" min="0" max="1000" step="1">
+            <p class="fact" id="slopeFact"></p>
+            <p id="slopeText"></p>
+            <p class="why-note" id="slopeNote"></p>
+            <details><summary>Tipni si: kde se tkáň vyprazdňuje rychleji, na zastávce, nebo na hladině?</summary><p>Na zastávce, pokud je tkáň nad hranicí. Dusík tvoří jen část okolního tlaku, a&nbsp;proto je mezera ve větší hloubce větší. Ještě víc ji zvětší plyn, ve kterém je dusíku méně. Takhle to vychází u&nbsp;tohoto ponoru:</p><div id="slopeTable"></div></details>
+            <h3>Po vynoření: přímka proti křivce</h3>
             <div class="row" data-choices="curve" role="group" aria-label="Vyprazdňování střední tkáně"></div>
             <svg id="washout" height="250" role="img" aria-label="Přetlak ve střední tkáni po vynoření"></svg>
             <p class="fact" id="washoutFact"></p>

@@ -147,6 +147,7 @@ export function initRiskExplainer(root, trialsLoading) {
         const dive = dives[state.dive];
         run = followDive(dive, model);
         state.time = run.surfacing;
+        state.slopeTime = restingPlaces().at(-2)?.time ?? run.surfacing;
         state.metabolic = model.metabolic;
         [state.depth, state.bottomTime] = [dive.depth, dive.bottomTime];
         guesses = Array.from({ length: 25 }, (_, i) => [i / 4, followDive(dive, model, i / 4).probability]);
@@ -157,6 +158,7 @@ export function initRiskExplainer(root, trialsLoading) {
 
     function drawAll() {
         drawMoment();
+        drawSlope();
         drawWashout();
         drawGuess();
         drawPenalty();
@@ -212,7 +214,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('learned').textContent = `${model.learned}${NBSP}čísel`;
         const threshold = model.thresholds[2];
         const lineEnds = `${num(model.crossover * FSW, 3)}${NBSP}bar`;
-        $('lineEnds').textContent = lineEnds;
+        for (const element of root.querySelectorAll('[data-line-ends]')) element.textContent = lineEnds;
         $('origin').innerHTML = [
             ['Ponor: hloubka, čas, plyn', 'Z dat nic, to je vstup'],
             ['Tři tkáně se plní a vyprazdňují', `Z dat: poločasy tří tkání a přesycení, při kterém střední tkáň přechází z přímky na křivku<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`přechod při ${lineEnds}`, 1)}`],
@@ -326,6 +328,87 @@ export function initRiskExplainer(root, trialsLoading) {
         $('rate').innerHTML = areas.join('')
             + axes(p, hourTicks(max, p.right < 480), ticks(0, top, step, value => num(value, step < 0.1 ? 2 : 1)), 'Čas od začátku ponoru', 'Riziko (% za hodinu)')
             + ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"') + pointer(p.x(state.time), p);
+    }
+
+    // ---- The middle tissue during the dive -------------------------------------------------------------------
+
+    /** Stops on the way up and the surface, with the last moment of each. */
+    function restingPlaces() {
+        const { waypoints, gases } = dives[state.dive];
+        const deepest = Math.max(...waypoints.map(({ depth }) => depth));
+        const leaves = waypoints.findLastIndex(({ depth }) => depth === deepest);
+        const places = [];
+        let gas = gases[0];
+        waypoints.forEach((point, i) => {
+            const next = waypoints[i + 1];
+            gas = gases.find(({ id }) => id === point.gasId) ?? gas;
+            if (i < leaves || next?.depth !== point.depth || !(next.time > point.time) || !point.depth) return;
+            const last = places.at(-1);
+            if (last?.depth === point.depth && last.gas === gasName(gas)) last.time = next.time;
+            else places.push({ depth: point.depth, gas: gasName(gas), time: next.time });
+        });
+        return [...places, { depth: 0, gas: 'vzduch', time: run.surfacing + 1 }];
+    }
+
+    /** What decides the slope at a moment of the dive: boundary, breathed pressure and the gas in the tissue. */
+    function slopeAt(moment) {
+        const boundary = run.ambient[moment] + model.crossover * FSW;
+        const breathed = run.breathed[moment];
+        const gas = run.pressures[moment][1];
+        return { boundary, breathed, gas, perMinute: (boundary - breathed) / model.timeConstants[1], straight: gas > boundary && breathed < boundary };
+    }
+
+    /** The whole dive and a part of the time after it, so that the ascent isn't squeezed. */
+    const slopeUntil = () => run.surfacing + clamp(run.surfacing * 0.5, 30, 90);
+
+    function drawSlope() {
+        const dive = dives[state.dive];
+        const max = slopeUntil();
+        const moment = at(state.slopeTime);
+        const times = run.times.slice(0, at(max) + 1);
+        const all = times.map((_, i) => slopeAt(i));
+        const highest = Math.max(...all.map(({ gas }) => gas));
+        const step = niceStep(highest * 1.05, 5);
+        const top = Math.ceil(highest * 1.05 / step) * step;
+        const p = plot($('slope'), { x: [0, max], y: [top, 0] });
+        alignSlider($('slopeTime'), p);
+        const points = key => all.map((values, i) => [p.x(times[i]), p.y(values[key])]);
+        const gas = points('gas');
+        const straight = [];
+        all.forEach((values, i) => {
+            if (!values.straight) return;
+            if (all[i - 1]?.straight) straight.at(-1).push(gas[i]); else straight.push([gas[i]]);
+        });
+        const stroke = (line, look) => `<path d="${path(line)}" fill="none" ${look}/>`;
+        const now = all[Math.min(moment, all.length - 1)];
+        $('slope').innerHTML = axes(p, hourTicks(max, p.right < 480).length > 2 ? hourTicks(max, p.right < 480) : ticks(0, max, 20, value => `${value}${NBSP}min`), ticks(0, top, step, value => num(value, step < 1 ? 1 : 0)), 'Čas od začátku ponoru', 'Tlak (bar)')
+            + `<clipPath id="slopeClip"><rect x="${px(p.left)}" y="${px(p.top)}" width="${px(p.right - p.left)}" height="${px(p.bottom - p.top)}"/></clipPath><g clip-path="url(#slopeClip)">
+            <path d="${path([...points('boundary'), ...points('breathed').reverse()])}Z" fill="var(--soft)" opacity="0.2"/>`
+            + stroke(points('breathed'), 'stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"') + stroke(points('boundary'), 'stroke="var(--text)" stroke-width="2"') + '</g>'
+            + stroke(gas, 'stroke="var(--risk-middle)" stroke-width="3" stroke-dasharray="6 5"') + straight.map(line => stroke(line, 'stroke="var(--risk-middle)" stroke-width="3"')).join('')
+            + ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"') + label(p.x(run.surfacing) + 6, p.bottom - 8, 'vynoření', 'start')
+            + pointer(p.x(state.slopeTime), p) + dot(p.x(state.slopeTime), p.y(now.gas), 'var(--risk-middle)');
+
+        const depth = (run.ambient[moment] - dive.surfacePressure) / dive.pressurePerMetre;
+        const where = depth < 0.05 ? 'na hladině' : `hloubka ${num(depth, depth % 1 < 0.05 || depth % 1 > 0.95 ? 0 : 1)}${NBSP}m`;
+        $('slopeMoment').textContent = `${duration(state.slopeTime)}, ${where}`;
+        $('slopeTime').value = state.slopeTime / max * 1000;
+        $('slopeTime').setAttribute('aria-valuetext', $('slopeMoment').textContent);
+        const sum = `(${num(now.boundary, 3)} − ${num(now.breathed, 3)})${NBSP}bar / ${num(model.timeConstants[1], 1)}${NBSP}min`;
+        if (now.straight) {
+            write('slopeFact', `Ubývá ${num(now.perMinute * 60, 2)}${NBSP}bar za hodinu, po přímce`);
+            write('slopeText', `Sklon: ${sum} = ${num(now.perMinute, 4)}${NBSP}bar za minutu. V tkáni je teď ${num(now.gas, 2)}${NBSP}bar, ale do výpočtu to nevstupuje.`);
+        } else {
+            write('slopeFact', now.breathed > now.gas ? 'Tkáň se plní, po křivce' : 'Tkáň se vyprazdňuje, po křivce');
+            write('slopeText', `V tkáni je ${num(now.gas, 2)}${NBSP}bar a hranice je ${num(now.boundary, 2)}${NBSP}bar. Tkáň je pod ní, takže přímka teď neplatí.`);
+        }
+        const peak = Math.max(...all.map(({ boundary }) => boundary));
+        write('slopeTerms', `Dýchaný tlak je tlak dusíku ve vdechovaném plynu a k němu plyny z látkové výměny. Časová konstanta střední tkáně je ${num(model.timeConstants[1], 1)}${NBSP}min, tedy její poločas vydělený 0,693.`);
+        write('slopeNote', peak > top ? `Na dně je hranice mimo graf, nejvýš ${num(peak, 1)}${NBSP}bar.` : '');
+        $('slopeTable').innerHTML = `<table><thead><tr><th scope="col">Hloubka a${NBSP}plyn</th><th scope="col">Mezera</th><th scope="col">Úbytek za hodinu</th></tr></thead><tbody>${restingPlaces().map(({ depth: level, gas: name, time }) => {
+            const { boundary, breathed, perMinute, straight: applies } = slopeAt(at(time));
+            return `<tr><td>${level ? `${num(level, Math.abs(level - Math.round(level)) < 0.05 ? 0 : 1)}${NBSP}m` : 'hladina'}, ${name}</td><td>${num(boundary - breathed, 2)}${NBSP}bar</td><td>${applies ? `${num(perMinute * 60, 2)}${NBSP}bar` : 'tkáň je pod hranicí'}</td></tr>`;
+        }).join('')}</tbody></table>`;
     }
 
     // ---- The middle tissue after surfacing -------------------------------------------------------------------
@@ -588,6 +671,7 @@ export function initRiskExplainer(root, trialsLoading) {
         });
     }
     const onInput = (id, change) => $(id).addEventListener('input', event => change(Number(event.target.value)));
+    onInput('slopeTime', value => { state.slopeTime = value / 1000 * slopeUntil(); drawSlope(); });
     onInput('forecast', drawPenalty);
     onInput('metabolic', value => { state.metabolic = value; drawGuess(); });
 
@@ -637,6 +721,8 @@ function shareRange(cases, all) {
     return [Math.max(middle - half, 0), middle + half];
 }
 
+const gasName = ({ name, o2 }) => (Math.abs(o2 - 0.21) < 0.005 ? 'vzduch' : name);
+
 function describe(dive) {
     const deepest = Math.max(...dive.waypoints.map(({ depth }) => depth));
     return { ...dive, depth: deepest, bottomTime: dive.waypoints.findLast(({ depth }) => depth === deepest).time };
@@ -660,7 +746,7 @@ function readOwnDive(extraStop) {
             waypoints, gases, surfacePressure: environment.surfacePressure, pressurePerMetre: getDiveSetupPressurePerMeter(setup), name: 'Tvůj ponor'
         });
         if (!(dive.depth > 0 && waypoints.at(-1).depth === 0)) throw new Error('not a dive');
-        const names = gases.map(({ name, o2 }) => (Math.abs(o2 - 0.21) < 0.005 ? 'vzduch' : name)).join(' a ');
+        const names = gases.map(gasName).join(' a ');
         return { dive: { ...dive, text: `${num(dive.depth, 0)}${NBSP}m, ${num(dive.bottomTime, 0)}${NBSP}min na dně, ${names}, GF${NBSP}${gfLow}/${gfHigh}` } };
     } catch (error) {
         console.warn('Own dive not used:', error);
