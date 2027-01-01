@@ -1532,7 +1532,8 @@
         },
         "experiments": {
             "label": "Experimenty",
-            "risk": "Riziko DCS v čase"
+            "risk": "Riziko DCS v čase",
+            "riskModel": "Jak funguje model rizika"
         },
         "theory": {
             "label": "Teorie",
@@ -4073,9 +4074,17 @@
             "helium": "Ponor používá helium a modely rizika znají jen dusík a kyslík. Riziko pro trimix proto nepočítáme. Vyber vzduch nebo nitrox.",
             "tooLong": "Jedna zastávka by trvala přes 5 hodin. Zkus kratší nebo mělčí ponor."
         },
+        "explain": {
+            "page": "Jak model funguje, krok za krokem",
+            "total": "Jak se to procento sečetlo?",
+            "data": "Na jakých datech stojí?",
+            "learning": "Jak se model učil?",
+            "limits": "Co model neví?",
+            "czechOnly": "Tahle stránka je zatím jen česky."
+        },
         "compare": {
             "title": "Kdo měl pravdu?",
-            "text": "Podle GF vypadají hluboké zastávky šetrněji. Oba modely rizika říkají opak a pokus jim dal za pravdu. Počet případů ale přeceňují, hlavně Howle u hlubokých zastávek.",
+            "text": "Podle GF vypadají hluboké zastávky šetrněji. Oba modely rizika říkají opak a v pokusu taky dopadly hůř. Rozdíl 3 ze 192 proti 10 ze 198 ale může být zčásti náhoda a počet případů modely přeceňují, hlavně Howle u hlubokých zastávek.",
             "dive": "Ponor",
             "gf": "Nejvyšší GF",
             "real": "DCS v pokusu"

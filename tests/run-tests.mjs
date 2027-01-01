@@ -9506,8 +9506,9 @@ describe('notation - units the first nbsp wave never listed', () => {
     const ALT = UNITS.map(u => u.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|');
     const SPACED = new RegExp(`(\\d) (${ALT})(?![\\w\\u00e1-\\u017e\\u00c1-\\u017d²³°])`, 'g');
     const GLUED = new RegExp(`(\\d)(${ALT})(?![\\w\\u00e1-\\u017e\\u00c1-\\u017d²³°])`, 'g');
-    // `ZH-L16A` je název algoritmu, ne 16 ampér.
-    const ALGO = /ZH-?L\s?16/;
+    // `ZH-L16A` je název algoritmu, ne 16 ampér. `DC4W` je název série
+    // pokusných ponorů (Parker 1992), ne 4 watty.
+    const ALGO = /ZH-?L\s?16|DC4W/;
 
     // Rozpočet je prázdný: všechny třídy z fáze 2 jsou opravené.
     // Přibude-li nový výskyt, test spadne a rozpočet se nedoplňuje —

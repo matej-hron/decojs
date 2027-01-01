@@ -1,0 +1,194 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { analyseDive, neduDive, setupDive } from '../js/risk/riskDive.js';
+import { generateDecoProfile, getDiveSetupPressurePerMeter } from '../js/diveSetup.js';
+import {
+    errorOf, expectedCases, followDive, forecastError, learningStep, MODELS, squareDiveDoses
+} from '../js/risk/riskModel.js';
+
+const AIR = { id: 'air', name: 'Air', o2: 0.2098, n2: 0.7902, he: 0 };
+const EAN50 = { id: 'ean50', name: 'EAN50', o2: 0.5, n2: 0.5, he: 0 };
+const setup = ({ gases = [AIR], altitude = 0 } = {}) => {
+    const { waypoints } = generateDecoProfile(40, 30, gases, 30, 70, { enabled: true, depth: 5, time: 3 });
+    return { gases, gfLow: 30, gfHigh: 70, dives: [{ waypoints }], algorithm: 'ZH-L16C', environment: { altitude, waterType: 'standard' } };
+};
+const near = (a, b, tolerance) => assert.ok(Math.abs(a - b) <= tolerance, `${a} is not ${b} ± ${tolerance}`);
+const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+const trials = JSON.parse(read('data/risk-trials.json'));
+const sum = (rows, pick) => rows.reduce((total, row) => total + pick(row), 0);
+
+describe('the equations of the page', () => {
+    const agree = (dive, environment) => {
+        const library = analyseDive(dive);
+        for (const [id, model] of Object.entries(MODELS)) {
+            const page = followDive({ ...dive, ...environment }, model);
+            near(page.probability, library.models[id].probability, 1e-9);
+        }
+    };
+
+    it('give what the library gives for the trial dives', () => {
+        agree(neduDive('shallow'));
+        agree(neduDive('deep'));
+    });
+
+    it('and for the reader\'s dive, with a decompression gas and at altitude', () => {
+        for (const changes of [{}, { gases: [AIR, EAN50] }, { altitude: 2000 }]) {
+            const dive = setupDive(setup(changes));
+            agree(dive, { surfacePressure: dive.environment.surfacePressure, pressurePerMetre: getDiveSetupPressurePerMeter(setup(changes)) });
+        }
+    });
+});
+
+describe('the trial dives', () => {
+    it('of Parker have the counts of table 1 in the report', () => {
+        const { sets, rows } = trials.parker;
+        assert.equal(sets.length, 14);
+        assert.equal(sum(rows, row => row[4]), 2383);
+        assert.equal(sum(rows, row => (row[5] === 1 ? row[4] : 0)), 131);
+        for (const [, , , , , outcome, fine, ill] of rows) if (outcome === 1) assert.ok(fine <= ill);
+    });
+
+    it('without stops have the counts of the NEDU report', () => {
+        assert.equal(sum(trials.noStop.rows, row => row[5]), 1629);
+        assert.equal(sum(trials.noStop.rows, row => row[6]), 55);
+    });
+});
+
+describe('learning', () => {
+    const model = MODELS.parker1992;
+    const dives = trials.noStop.rows.map(([, depth, bottomTime, ascentRate, descentRate, divers, cases]) => ({
+        divers, cases, doses: squareDiveDoses({ depth, bottomTime, ascentRate, descentRate }, model)
+    }));
+    const learn = free => {
+        let gains = model.gains;
+        for (let step = 0; step < 50; step += 1) {
+            const next = learningStep(dives, gains, free);
+            assert.ok(errorOf(dives, next) <= errorOf(dives, gains));
+            if (next === gains) break;
+            gains = next;
+        }
+        return gains;
+    };
+
+    it('the error of one forecast is smallest at the real share', () => {
+        const error = probability => forecastError(probability, 84, 2);
+        for (const other of [0.001, 0.02, 0.03, 0.5]) assert.ok(error(2 / 84) < error(other));
+        near(error(0.01), 82 * -Math.log(0.99) + 2 * -Math.log(0.01), 1e-12);
+    });
+
+    it('one gain ends at the bottom of its valley and the others stay', () => {
+        const gains = learn([1]);
+        assert.deepEqual([gains[0], gains[2]], [model.gains[0], model.gains[2]]);
+        for (const side of [0.97, 1.03]) assert.ok(errorOf(dives, gains) < errorOf(dives, [gains[0], gains[1] * side, gains[2]]));
+    });
+
+    it('all three gains get lower than one, and expect as many cases as there were', () => {
+        const gains = learn([0, 1, 2]);
+        assert.ok(gains.every(gain => gain >= 0));
+        near(errorOf(dives, gains), 204.99, 0.02);
+        assert.ok(errorOf(dives, gains) < errorOf(dives, learn([1])));
+        near(expectedCases(dives, gains), 55, 1);
+    });
+});
+
+describe('the page', () => {
+    const html = read('lab/risk-model.html');
+
+    const withPage = async ({ query = '', stored, data = Promise.resolve(trials) }, check) => {
+        const { window } = new JSDOM(html, { url: `https://example.test/lab/risk-model.html${query}` });
+        const scrolled = [];
+        window.Element.prototype.scrollIntoView = function () { scrolled.push(this.id); };
+        if (stored) window.localStorage.setItem('sandbox-current-profile', JSON.stringify(stored));
+        const globals = { window, document: window.document, localStorage: window.localStorage, ResizeObserver: class { observe() {} } };
+        const before = Object.fromEntries(Object.keys(globals).map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+        for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+        try {
+            const { initRiskExplainer } = await import('../js/components/RiskExplainer.js');
+            await initRiskExplainer(window.document.getElementById('why'), data);
+            const text = id => window.document.getElementById(id).textContent;
+            await check({ window, text, scrolled, click: selector => window.document.querySelector(selector).click() });
+        } finally {
+            for (const [name, descriptor] of Object.entries(before)) {
+                if (descriptor) Object.defineProperty(globalThis, name, descriptor); else delete globalThis[name];
+            }
+        }
+    };
+    const clean = window => assert.doesNotMatch(window.document.getElementById('why').innerHTML, /NaN|undefined|Infinity/);
+    const czech = (share, decimals = 1) => `${(share * 100).toFixed(decimals).replace('.', ',')}\u00a0%`;
+
+    it('opens the dive, model and section that the risk page sends', () => withPage(
+        { query: '?dive=own&model=howle2017&stop=30#data', stored: setup() }, ({ window, text, scrolled }) => {
+            const { models } = analyseDive(setupDive(setup(), 30));
+            assert.equal(text('total'), czech(models.howle2017.probability));
+            assert.equal(window.document.querySelector('[data-set=model][aria-pressed=true]').dataset.value, 'howle2017');
+            assert.match(window.document.getElementById('back').href, /risk\.html\?dive=own&model=howle2017/);
+            assert.equal(scrolled.at(-1), 'data');
+            clean(window);
+        }
+    ));
+
+    it('draws every dive and model without a hole', () => withPage({ stored: setup() }, ({ window, click }) => {
+        for (const dive of ['own', 'shallow', 'deep']) {
+            for (const model of Object.keys(MODELS)) {
+                click(`[data-set=dive][data-value=${dive}]`);
+                click(`[data-set=model][data-value=${model}]`);
+                clean(window);
+                for (const svg of window.document.querySelectorAll('#why svg')) assert.ok(svg.innerHTML.length > 50, `${svg.id} ${dive} ${model}`);
+            }
+        }
+    }));
+
+    it('shows all 14 series and learns step by step', () => withPage({}, ({ window, text, click }) => {
+        assert.equal(window.document.querySelectorAll('.trial').length, 14);
+        const error = () => Number(text('learningFact').match(/[\d,]+/)[0].replace(',', '.'));
+        const start = error();
+        click('#oneStep');
+        const first = error();
+        click('#allWeights');
+        assert.ok(start > first && first > error());
+        click('#parkerWeights');
+        assert.equal(error(), start);
+        click('#nextCase');
+        assert.match(text('recordFact'), /, DCS$/);
+        clean(window);
+    }));
+
+    it('uses a trial dive when the reader\'s has helium, and says so', () => {
+        const trimix = { id: 'tx', name: 'Tx 21/35', o2: 0.21, n2: 0.44, he: 0.35 };
+        return withPage({ query: '?dive=own', stored: { ...setup(), gases: [trimix] } }, ({ window, text }) => {
+            assert.match(text('ownError'), /helium/);
+            assert.equal(window.document.querySelector('[data-set=dive][aria-pressed=true]').dataset.value, 'shallow');
+        });
+    });
+
+    it('still explains the dive when the trial dives don\'t load', async () => {
+        const { error } = console;
+        console.error = () => {};
+        try {
+            await withPage({ data: Promise.reject(new Error('offline')) }, ({ text }) => {
+                assert.match(text('total'), /%$/);
+                assert.match(text('recordFact'), /nenačetla/);
+            });
+        } finally {
+            console.error = error;
+        }
+    });
+
+    it('has every section and text that is linked to', () => {
+        const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id));
+        const links = [
+            ...read('lab/risk.html').matchAll(/risk-model\.html#(\w+)/g), ...read('lab/risk.html').matchAll(/data-explain="(\w+)"/g),
+            ...html.matchAll(/href="#(\w+)"/g)
+        ].map(([, id]) => id);
+        assert.ok(links.length > 10);
+        for (const id of links) assert.ok(ids.has(id), id);
+        for (const lang of ['cs', 'en', 'es']) {
+            const texts = JSON.parse(read(`locales/${lang}.json`));
+            for (const [, key] of html.matchAll(/data-i18n="([^"]+)"/g)) {
+                assert.equal(typeof key.split('.').reduce((value, part) => value?.[part], texts), 'string', `${lang} ${key}`);
+            }
+        }
+    });
+});

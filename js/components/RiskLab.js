@@ -32,7 +32,11 @@ function duration(minutes) {
 
 export function initRiskLab(root) {
     const $ = selector => root.querySelector(selector);
-    const state = { dive: 'own', model: 'parker1992', range: 'hours', hover: null };
+    const asked = new URLSearchParams(window.location.search);
+    const known = (name, values) => (values.includes(asked.get(name)) ? asked.get(name) : values[0]);
+    const state = {
+        dive: known('dive', ['own', ...Object.keys(NEDU_TRIAL)]), model: known('model', RISK_MODELS), range: 'hours', hover: null
+    };
     const trial = Object.fromEntries(Object.keys(NEDU_TRIAL).map(which => [which, analyseDive(neduDive(which))]));
     let charts = [];
     let own;
@@ -74,6 +78,9 @@ export function initRiskLab(root) {
         for (const button of root.querySelectorAll('[data-set]')) {
             button.setAttribute('aria-pressed', String(state[button.dataset.set] === button.dataset.value));
         }
+        // The explaining page (lab/risk-model.html) goes on with the same dive
+        const shared = new URLSearchParams({ dive: state.dive, model: state.model, ...(extraStop.valueAsNumber > 0 ? { stop: extraStop.value } : {}) });
+        for (const link of root.querySelectorAll('[data-explain]')) link.href = `risk-model.html?${shared}#${link.dataset.explain}`;
         $('.risk-setup').hidden = state.dive !== 'own';
         $('.risk-trial').hidden = state.dive === 'own';
         $('.risk-error').hidden = !dive.error;

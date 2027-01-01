@@ -1532,7 +1532,8 @@
         },
         "experiments": {
             "label": "Experimentos",
-            "risk": "Riesgo de ED en el tiempo"
+            "risk": "Riesgo de ED en el tiempo",
+            "riskModel": "Cómo funciona el modelo de riesgo"
         },
         "theory": {
             "label": "Teoría",
@@ -4073,9 +4074,17 @@
             "helium": "La inmersión usa helio y los modelos de riesgo solo conocen el nitrógeno y el oxígeno, así que no calculamos el riesgo del trimix. Elige aire o nitrox.",
             "tooLong": "Una parada duraría más de 5 horas. Prueba una inmersión más corta o menos profunda."
         },
+        "explain": {
+            "page": "Cómo funciona el modelo, paso a paso (en checo)",
+            "total": "¿Cómo se ha sumado este porcentaje?",
+            "data": "¿En qué datos se basa?",
+            "learning": "¿Cómo aprendió el modelo?",
+            "limits": "¿Qué no sabe el modelo?",
+            "czechOnly": "Por ahora esta página solo está en checo."
+        },
         "compare": {
             "title": "¿Quién tenía razón?",
-            "text": "Según el GF, las paradas profundas parecen más suaves. Ambos modelos de riesgo dicen lo contrario y el ensayo les dio la razón. Pero esperan demasiados casos, sobre todo Howle en las profundas.",
+            "text": "Según el GF, las paradas profundas parecen más suaves. Ambos modelos de riesgo dicen lo contrario y en el ensayo también salieron peor. Pero 3 de 192 frente a 10 de 198 puede deberse en parte al azar, y los modelos esperan demasiados casos, sobre todo Howle en las profundas.",
             "dive": "Inmersión",
             "gf": "GF máximo",
             "real": "ED en el ensayo"

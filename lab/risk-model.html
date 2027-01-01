@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jak funguje model rizika - Deco Theory</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#2980b9">
+    <link rel="icon" type="image/svg+xml" href="../icons/icon.svg">
+
+    <link rel="stylesheet" href="../css/styles.css">
+
+    <style>
+        /* Tissue colours are those of lab/risk.html */
+        :root { --risk-fast: #f47230; --risk-middle: #257de0; --risk-slow: #00b894; --case: #c0392b; --track: #dfe7ee; --soft: #566370; }
+        :root[data-theme="dark"] { --risk-fast: #e76624; --risk-middle: #338ced; --risk-slow: #00a888; --case: #ff7b6b; --track: #465a6e; --soft: #a9b4bf; }
+
+        .why { font-variant-numeric: tabular-nums; }
+        .why [hidden] { display: none; }
+        .why a { color: var(--brand-strong); }
+        :root[data-theme="dark"] .why a { color: var(--blue-300); }
+        .why > section { padding: var(--space-10) max(var(--space-4), calc((100% - 900px) / 2)); scroll-margin-top: 110px; }
+        .why h2 { margin: 0 0 var(--space-3); font: 600 clamp(1.5rem, 4vw, 2rem)/1.15 var(--font-display); color: var(--text); text-wrap: balance; }
+        .why p { max-width: 68ch; margin: 0 0 var(--space-4); }
+        .why .why-note { font-size: var(--text-sm); color: var(--soft); }
+        .why .row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); }
+        .why button {
+            min-height: 44px; padding: var(--space-2) var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+            background: var(--surface); color: var(--text); font: 600 var(--text-sm)/1.3 var(--font-body); cursor: pointer;
+        }
+        .why button[aria-pressed="true"] { background: var(--brand-strong); border-color: var(--brand-strong); color: #fff; }
+        .why button:disabled { opacity: 0.5; cursor: default; }
+        .why :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+        .why-bar {
+            position: sticky; top: 56px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4);
+            padding: 0 max(var(--space-4), calc((100% - 900px) / 2)); background: var(--surface); border-bottom: 1px solid var(--border); font-size: var(--text-sm);
+        }
+        .why-bar a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+        .why-total { margin: 0; font: 600 clamp(2.75rem, 9vw, 4rem)/1 var(--font-body); }
+        .why-jumps { margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+        .why-jumps a { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); min-height: 48px; border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
+        .why-jumps a span:last-child { text-align: right; text-decoration: underline; text-underline-offset: 3px; }
+        .why .swatch { display: inline-block; width: 12px; height: 12px; margin-right: var(--space-2); border-radius: 3px; background: var(--key); }
+
+        .why svg { display: block; width: 100%; overflow: hidden; font: 13px var(--font-body); }
+        .why svg text { fill: var(--soft); }
+        .why input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--brand); cursor: pointer; }
+        .why .now { display: flex; justify-content: space-between; gap: var(--space-3); font-weight: 600; font-size: var(--text-sm); }
+        .why .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-6); }
+        .why .pair > * { min-width: 0; }
+        .why .fact { margin: var(--space-2) 0 var(--space-1); max-width: none; font: 600 clamp(1.35rem, 4vw, 1.75rem)/1.25 var(--font-body); }
+
+        .tube { display: grid; grid-template-columns: 150px 1fr 118px; gap: 4px var(--space-4); align-items: center; margin: var(--space-3) 0; }
+        .tube-gas { position: relative; height: 30px; border-radius: 4px; background: var(--track); }
+        .tube-gas i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--key); }
+        .tube-gas i:first-child { left: 0; opacity: 0.35; }
+        .tube-gas b { position: absolute; top: -7px; bottom: -7px; width: 3px; background: var(--text); }
+        .tube-over { font-size: var(--text-sm); text-align: right; }
+
+        .people { display: grid; grid-template-columns: repeat(50, 1fr); gap: 2px; max-width: 640px; margin: var(--space-3) 0 var(--space-2); }
+        .people i { aspect-ratio: 1; border-radius: 50%; background: var(--track); }
+        .people .ill { background: var(--case); }
+
+        .why details { margin-top: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+        .why summary { padding: var(--space-3) var(--space-4); font-weight: 600; cursor: pointer; }
+        .why details p { padding: 0 var(--space-4); }
+
+        .origin { margin: var(--space-5) 0; padding: 0; list-style: none; }
+        .origin li { display: grid; grid-template-columns: 1fr 1fr; gap: 4px var(--space-6); padding: var(--space-3) 0; border-top: 1px solid var(--border); }
+        .origin li > :first-child { font-weight: 600; }
+        #weights { margin-bottom: var(--space-4); }
+        .chip { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 10px; border: 1.5px solid var(--key); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 600; }
+
+        .trial { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 2px var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--border); }
+        .trial-size { display: flex; grid-column: 1; height: 12px; }
+        .trial-size i { background: var(--soft); opacity: 0.45; }
+        .trial-size i:first-child { background: var(--case); opacity: 1; }
+        .trial-cases { grid-row: 1 / span 2; grid-column: 2; align-self: center; text-align: right; font-size: var(--text-sm); }
+        .why h3 { margin: var(--space-5) 0 var(--space-1); font: 600 var(--text-base) var(--font-body); color: var(--text); }
+
+        @media (max-width: 600px) {
+            .why .pair, .origin li { grid-template-columns: 1fr; }
+            .tube { grid-template-columns: 1fr auto; margin: var(--space-4) 0; }
+            .tube-gas { grid-column: 1 / -1; grid-row: 2; }
+            .people { gap: 1px; }
+            .trial { grid-template-columns: minmax(0, 1fr) 92px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="main-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">Deco Theory</a>
+            <button class="nav-hamburger" aria-label="Toggle menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links">
+                <!-- Generated by js/nav.js -->
+            </ul>
+            <span class="nav-wip-badge" data-i18n="common.wipBadge">Experimental</span>
+        </div>
+    </nav>
+
+    <div class="disclaimer-banner" data-i18n="risk.disclaimer"><strong>Tohle je experiment.</strong> Neplánuj podle něj ponor.</div>
+
+    <header class="hero hero-compact">
+        <h1 lang="cs">Jak funguje model rizika</h1>
+        <p class="hero-subtitle" lang="cs">Kde se vezme procento na stránce Riziko DCS v čase, z jakých dat vzniklo a co v něm chybí.</p>
+        <p class="language-notice" data-i18n="risk.explain.czechOnly">This page is only in Czech so far.</p>
+    </header>
+
+    <main class="why" id="why" lang="cs">
+        <section id="ponor">
+            <div class="row" data-choices="dive" role="group" aria-label="Ponor"></div>
+            <div class="row" data-choices="model" role="group" aria-label="Model rizika"></div>
+            <p class="why-note" id="ownError" hidden></p>
+            <p class="why-total" id="total"></p>
+            <p id="totalText"></p>
+            <ul class="why-jumps" id="jumps"></ul>
+        </section>
+
+        <div class="why-bar"><span id="barText"></span><a id="back" href="risk.html">Zpět ke grafům</a></div>
+
+        <section id="tkane">
+            <h2>Tři tkáně a&nbsp;tlak kolem nich</h2>
+            <p>Model nemá 16 tkání jako Bühlmann, stačí mu tři. Nejsou to orgány, jen tři různě rychlé nádoby na plyn. Riziko dělá jen to, co přečnívá přes okolní tlak, tedy přes svislou čáru.</p>
+            <svg id="profile" height="120" role="img" aria-label="Profil ponoru a zvolený okamžik"></svg>
+            <div class="now"><label for="time1">Posuň čas</label><span data-moment></span></div>
+            <input type="range" id="time1" data-time min="0" max="1000" step="1">
+            <div id="tubes"></div>
+            <details><summary>Tipni si: která tkáň zůstane nad okolním tlakem nejdéle?</summary><p id="longestTissue"></p></details>
+        </section>
+
+        <section id="primka">
+            <h2>Jedna tkáň se vyprazdňuje po přímce</h2>
+            <p>Plní se exponenciálně všechny tři. Rychlá a&nbsp;pomalá se tak i&nbsp;vyprazdňují. Střední tkáň ale jde dolů po přímce, dokud je v&nbsp;ní o&nbsp;dost víc plynu než kolem.</p>
+            <div class="row" data-choices="curve" role="group" aria-label="Vyprazdňování střední tkáně"></div>
+            <svg id="washout" height="250" role="img" aria-label="Přetlak ve střední tkáni po vynoření"></svg>
+            <p class="fact" id="washoutFact"></p>
+            <p class="why-note" id="washoutNote"></p>
+            <details><summary>Proč to autoři udělali?</summary><p>Chtěli, aby plyn odcházel pomaleji a&nbsp;riziko se sčítalo déle. Data to ospravedlnila jen v&nbsp;jedné tkáni. Je to tedy volba, která líp sedí na výsledky pokusů, ne něco, co by někdo v&nbsp;tkáni naměřil.</p></details>
+        </section>
+
+        <section id="soucet">
+            <h2>Plocha je riziko</h2>
+            <p>Výška grafu říká, jak rychle riziko právě přibývá. Kolik ho je celkem, říká až plocha. Oranžové špičky jsou ve skutečnosti vyšší, graf je nahoře uříznutý.</p>
+            <svg id="rate" height="230" role="img" aria-label="Kdy riziko vzniká"></svg>
+            <div class="now"><label for="time2">Posuň čas</label><span data-moment></span></div>
+            <input type="range" id="time2" data-time min="0" max="1000" step="1">
+            <div class="people" id="people" aria-hidden="true"></div>
+            <p id="peopleText"></p>
+            <details><summary>Tipni si: kolik rizika přijde až po vynoření?</summary><p id="afterSurfacing"></p></details>
+        </section>
+
+        <section id="konstanty">
+            <h2>Co dala fyzika a&nbsp;co data</h2>
+            <p>Tvar modelu dali autoři: tkáně, přetlak, součet. Z&nbsp;pokusných ponorů se pak nastavilo jen <b id="learned"></b>. Nikdo je v&nbsp;těle nenaměřil, vybraly se tak, aby model co nejlíp seděl na to, jak ponory dopadly.</p>
+            <ol class="origin" id="origin"></ol>
+            <p id="trainedOn"></p>
+        </section>
+
+        <section id="data">
+            <h2>Na čem se model učil</h2>
+            <p>Parker měl 2383 pokusných ponorů ve 14 sériích. 131 z&nbsp;nich skončilo DCS. Takhle vypadá jeden záznam:</p>
+            <svg id="record" height="170" role="img" aria-labelledby="recordText"></svg>
+            <p class="fact" id="recordFact"></p>
+            <p id="recordText"></p>
+            <div class="row"><button type="button" id="nextRecord">Další záznam</button><button type="button" id="nextCase">Další s&nbsp;DCS</button></div>
+            <p class="why-note">Autoři měli navíc celý průběh hloubky a&nbsp;dýchané plyny. V&nbsp;seznamu, ze kterého čteme my, zbyly jen tyhle údaje, proto je výstup čárkovaný. Věk ani kondice tu nejsou.</p>
+            <h3>Čtrnáct sérií pokusů</h3>
+            <p>Délka pruhu je počet ponorů, červená část jsou případy DCS.</p>
+            <div id="trials"></div>
+            <details><summary>Tipni si: která skupina naučila model nejvíc na jeden ponor?</summary><p id="saturationText"></p></details>
+        </section>
+
+        <section id="priznaky">
+            <h2>Kdy se příznaky ozvaly</h2>
+            <p>Model se neučil jen z&nbsp;toho, jestli DCS přišla, ale i&nbsp;kdy. Každá čárka je jeden záznam s&nbsp;DCS. Začíná chvílí, kdy byl člověk ještě v&nbsp;pořádku, a&nbsp;končí, když už příznaky měl.</p>
+            <svg id="onset" height="330" role="img" aria-labelledby="onsetText"></svg>
+            <p id="onsetText"></p>
+        </section>
+
+        <section id="chyba">
+            <h2>Jak se měří chyba</h2>
+            <p>Model je jako meteorolog. Kdo řekl, že na 1&nbsp;% bude pršet, a&nbsp;pršelo, dostane velkou pokutu. Kdo řekl 50&nbsp;%, dostane menší. Pokuta je logaritmus pravděpodobnosti, kterou dal tomu, co se opravdu stalo.</p>
+            <p>Vezmi jeden skutečný záznam: 40&nbsp;m, 20&nbsp;minut, 84&nbsp;lidí, 2&nbsp;případy DCS. Jakou předpověď jim má model dát?</p>
+            <svg id="penalty" height="240" role="img" aria-label="Chyba podle předpovědi"></svg>
+            <div class="now"><label for="forecast">Předpověď pro každého</label><span id="forecastValue"></span></div>
+            <input type="range" id="forecast" min="0" max="100" step="0.5">
+            <p class="fact" id="penaltyFact"></p>
+            <p id="penaltyText"></p>
+            <details><summary>Tipni si: při jaké předpovědi je chyba nejmenší?</summary><p>Při 2&nbsp;z&nbsp;84, tedy 2,4&nbsp;%. Jeden ponor sám by se uhodl snadno. Model ale musí stejnými čísly trefit stovky různých ponorů najednou, a&nbsp;proto se u&nbsp;každého trochu splete. Hledá se nejmenší součet.</p></details>
+        </section>
+
+        <section id="uceni">
+            <h2>Jak se váhy upravují</h2>
+            <p>Teď totéž pro 1629 ponorů najednou. Otoč váhou střední tkáně. Model pro každý ponor spočítá novou předpověď a&nbsp;všechny chyby se sečtou. Vznikne údolí a&nbsp;hledá se jeho dno.</p>
+            <svg id="valley" height="250" role="img" aria-label="Součet chyb podle váhy střední tkáně"></svg>
+            <div class="now"><label for="weight">Váha střední tkáně</label><span id="weightValue"></span></div>
+            <input type="range" id="weight" min="0" max="400" step="1">
+            <p class="fact" id="learningFact"></p>
+            <p id="learningText" aria-live="polite"></p>
+            <div class="row">
+                <button type="button" id="oneStep">Udělej jeden krok</button>
+                <button type="button" id="toBottom">Dojdi na dno</button>
+                <button type="button" id="allWeights">Uvolni všechny tři váhy</button>
+                <button type="button" id="parkerWeights">Zpět na Parkera</button>
+            </div>
+            <div id="weights"></div>
+            <p>Algoritmus se v&nbsp;každém kroku zeptá na sklon: když váhu kousek zvýším, chyba klesne, nebo vzroste? Jde dolů a&nbsp;podle toho, jak se údolí zakřivuje, odhadne, jak daleko je dno. U&nbsp;dna se kroky samy zkrátí. Tahle metoda se jmenuje Marquardtova a&nbsp;použil ji i&nbsp;Parker.</p>
+            <details><summary>Proč tu nevyjdou Parkerova čísla?</summary><p>Učíme jeho model na jiných datech. Tahle sbírka má jen ponory na vzduch bez zastávek, u&nbsp;kterých známe celý profil. Chybí v&nbsp;ní ponory na celé dny, které u&nbsp;Parkera drží pomalou tkáň, i&nbsp;rychlé úniky z&nbsp;ponorky, které nejspíš drží tu rychlou. Jiná data, jiné váhy.</p><p>Zjednodušili jsme i&nbsp;učení: počítá se, jestli DCS přišla, ne kdy. Lehké příznaky bereme jako žádné, Parker je počítal jako desetinu případu. Parker hýbal i&nbsp;rychlostí tkání, my jen třemi váhami.</p></details>
+            <details><summary>Tipni si: proč nedat modelu 40 takových čísel, když by seděl ještě líp?</summary><p>Naučil by se nazpaměť náhody v&nbsp;těch pár desítkách případů a&nbsp;na nových ponorech by střílel vedle. Říká se tomu přeučení. Parker proto přidal další číslo, jen když se chyba zmenšila dost na to, aby to nebyla náhoda.</p></details>
+        </section>
+
+        <section id="mapa">
+            <h2>Je tvůj ponor mezi těmi pokusnými?</h2>
+            <div class="row" data-choices="map" role="group" aria-label="Sbírka ponorů"></div>
+            <p id="mapText"></p>
+            <svg id="map" height="380" role="img" aria-label="Mapa pokusných ponorů podle hloubky a času na dně"></svg>
+            <div class="pair">
+                <div><div class="now"><label for="mapDepth">Hloubka</label><span id="mapDepthValue"></span></div><input type="range" id="mapDepth" min="6" max="80" step="1"></div>
+                <div><div class="now"><label for="mapTime">Čas na dně</label><span id="mapTimeValue"></span></div><input type="range" id="mapTime" min="0" max="100" step="0.5"></div>
+            </div>
+            <p class="fact" id="nearFact"></p>
+            <p id="nearText"></p>
+            <details><summary>Tipni si: znamená 0 DCS z&nbsp;50 ponorů, že je to bezpečné?</summary><p>Ne. I&nbsp;kdyby skutečné riziko bylo několik procent, nula z&nbsp;50 by mohla vyjít náhodou. Hrubý odhad horní meze je asi 6&nbsp;%. Rámeček uvnitř mapy říká „podobné ponory někdo zkoušel“, ne „je to v&nbsp;pořádku“.</p></details>
+        </section>
+
+        <section id="nevi">
+            <h2>Co model neví</h2>
+            <p>Největší díra je nenápadná. Ve tkáni není jen dusík, trochu tlaku přidá i&nbsp;kyslík a&nbsp;oxid uhličitý. Kolik přesně, to články nepíšou. Doplnili jsme ji podle hodnot, se kterými počítalo námořnictvo. Zkus s&nbsp;ní pohnout.</p>
+            <svg id="guess" height="230" role="img" aria-label="Jak procento závisí na doplněném tlaku"></svg>
+            <div class="now"><label for="metabolic">Tlak, který jsme doplnili</label><span id="metabolicValue"></span></div>
+            <input type="range" id="metabolic" min="0" max="6" step="0.1">
+            <p class="fact" id="guessFact"></p>
+            <p class="why-note">Hodnoty, které jsme zvolili pro Parkera a&nbsp;pro Howlea, se samy liší o&nbsp;0,046&nbsp;baru. Tak velký krok je v&nbsp;grafu vyznačený na obě strany.</p>
+            <ul>
+                <li><b>Není to tvoje riziko.</b> Je to podíl ve velké skupině takových ponorů. Věk, kondici, zimu ani námahu model nevidí.</li>
+                <li><b>Čas nesedí přesně.</b> Howle s&nbsp;kolegy píšou, že jejich model před vynořením čeká příznaků málo a&nbsp;zhruba po třech hodinách moc.</li>
+                <li><b>Nezná helium</b> a&nbsp;pro jezero v&nbsp;horách je to jen dohad.</li>
+                <li><b>Plánovat se podle něj nemá.</b> Howle s&nbsp;kolegy před tím varují, dokud ho neověří další pokusy s&nbsp;lidmi.</li>
+            </ul>
+            <p class="why-note"><strong>Zdroje</strong>:
+                <a href="https://apps.dtic.mil/sti/pdfs/ADA257613.pdf">Parker et al. 1992</a> (model),
+                <a href="https://doi.org/10.1371/journal.pone.0172665">Howle et al. 2017</a> (model),
+                <a href="https://apps.dtic.mil/sti/pdfs/ADA259090.pdf">Weathersby et al. 1992</a> (seznam Parkerových ponorů, čtený ze skenu, poslední číslice jsou místy nejisté),
+                <a href="https://apps.dtic.mil/sti/pdfs/ADA540674.pdf">DTIC ADA540674</a> (ponory bez zastávek),
+                <a href="https://apps.dtic.mil/sti/pdfs/ADA561618.pdf">NEDU TR 11-06</a> (mělké a&nbsp;hluboké zastávky)</p>
+        </section>
+    </main>
+
+    <footer>
+        <span class="wip-badge" data-i18n="common.wipBadge">Experimental</span>
+        <p data-i18n="disclaimer.text"></p>
+        <span class="version-number"></span>
+    </footer>
+
+    <script src="../js/nav.js" type="module"></script>
+    <script type="module">
+        import { initI18n, createLanguageSwitcher } from '../js/i18n.js';
+        import { initRiskExplainer } from '../js/components/RiskExplainer.js';
+        createLanguageSwitcher();
+        await initI18n();
+        const notice = document.querySelector('.language-notice');
+        const showNotice = () => { notice.hidden = document.documentElement.lang === 'cs'; };
+        document.addEventListener('languagechange', showNotice);
+        showNotice();
+        initRiskExplainer(document.getElementById('why'), fetch('../data/risk-trials.json').then(answer => answer.json()));
+    </script>
+</body>
+</html>

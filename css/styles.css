@@ -2452,7 +2452,7 @@ footer a {
 }
 
 .version-number::after {
-    content: "0.6.372";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
+    content: "0.6.373";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
 }
 
 /* ==========================================================================
