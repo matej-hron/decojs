@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import {
-    analyseDive, hasHelium, lengthenLastStop, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, setupDive, valueAt
+    analyseDive, gridStep, hasHelium, lengthenLastStop, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, setupDive, valueAt
 } from '../js/risk/riskDive.js';
 import { generateDecoProfile } from '../js/diveSetup.js';
 import { NAV_ITEMS } from '../js/nav.js';
@@ -77,8 +77,12 @@ it('lengthenLastStop moves only the end of the dive', () => {
 it('rateScale cuts off the peak of the fast tissue and says how high it was', () => {
     const tissues = [{ rates: [0, 8, 0] }, { rates: [0, 1, 1] }, { rates: [0, 0, 0] }];
     const scale = rateScale({ tissues, rates: [0, 9, 1] });
-    assert.deepEqual(scale, { max: 1.6, peak: 9, cut: true });
+    assert.deepEqual(scale, { max: 2, step: 0.5, peak: 9, cut: true });
     assert.equal(rateScale({ tissues: [{ rates: [0] }, { rates: [1] }, { rates: [1] }], rates: [2] }).cut, false);
+});
+
+it('gridStep picks round steps', () => {
+    assert.deepEqual([0.1, 0.9, 1.6, 7, 48, 250].map(length => gridStep(length, 5)), [0.02, 0.2, 0.5, 2, 10, 50]);
 });
 
 it('valueAt reads between two points and stays inside the curve', () => {
@@ -187,6 +191,16 @@ describe('the page', () => {
         assert.notEqual(total(), before);
         const saved = JSON.parse(window.localStorage.getItem('sandbox-current-profile'));
         assert.equal(Math.max(...saved.dives[0].waypoints.map(point => point.depth)), 45);
+    }));
+
+    it('the tissues and the text under the rate chart add up to the whole risk', () => withPage(setup(), window => {
+        const number = text => Number(text.match(/([\d.,]+)\u00a0%(?!.*\u00a0%)/)[1].replace(',', '.'));
+        const tissues = [...window.document.querySelectorAll('[data-tissue]')].map(item => number(item.textContent));
+        const area = window.document.querySelector('.risk-area').textContent;
+        const [, total, later] = area.match(/about ([\d.]+)\u00a0%\. ([\d.]+)\u00a0%/).map(Number);
+        near(tissues.reduce((sum, risk) => sum + risk, 0), total, 0.016);
+        assert.ok(later > 0 && later < total, area);
+        assert.match(area, /1\u00a0h ×/);
     }));
 
     it('shows no old result when the inputs give no dive', () => withPage(setup(), async window => {

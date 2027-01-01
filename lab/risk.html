@@ -56,9 +56,10 @@
         .risk-plots { touch-action: pan-y; }
         .risk-plots:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--radius-sm); }
         .risk-plots h2 { margin: var(--space-3) 0 var(--space-1); font: 600 var(--text-sm) var(--font-body); color: var(--text); }
+        .risk-plots .risk-note { margin-bottom: var(--space-2); }
         .risk-plots canvas { cursor: crosshair; }
-        .risk-plot { position: relative; height: 190px; }
-        .risk-plot.is-last { height: 200px; }
+        .risk-plot { position: relative; height: 210px; }
+        .risk-plot.is-last { height: 220px; }
         .risk-keys { display: inline-flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-left: var(--space-3); font-weight: 400; }
         .risk-key::before {
             content: ""; display: inline-block; width: 16px; height: 0; margin-right: 6px; vertical-align: middle;
@@ -86,7 +87,7 @@
             .risk-buttons { flex-wrap: nowrap; }
             .risk-buttons button { padding: 0 var(--space-2); font-size: var(--text-xs); }
             .risk-keys { margin-left: 0; display: flex; }
-            .risk-plot { height: 160px; }
+            .risk-plot { height: 180px; }
             .risk-table { font-size: var(--text-xs); }
             .risk-table th, .risk-table td { padding: var(--space-2) var(--space-1); }
         }
@@ -182,6 +183,7 @@
                     <li data-tissue="slow" style="--key: var(--risk-slow)"></li>
                 </ul>
                 <div class="risk-plot"><canvas aria-hidden="true"></canvas></div>
+                <p class="risk-note risk-area"></p>
                 <p class="risk-note risk-peak" hidden></p>
                 <h2><span data-i18n="risk.charts.total">How much has added up (%)</span>
                     <span class="risk-keys">

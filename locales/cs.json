@@ -4043,12 +4043,16 @@
             "ceiling": "strop",
             "surfacing": "vynoření"
         },
-        "axis": {
-            "minutes": "Čas od začátku ponoru (min)",
-            "hours": "Čas od začátku ponoru (h)"
+        "axis": "Čas od začátku ponoru",
+        "units": {
+            "depth": "Hloubka (m)",
+            "rate": "Riziko (% / hod)",
+            "total": "Celkem (%)"
         },
         "peak": "Rychlá tkáň na okamžik vyletí až na {value} % za hodinu, graf je nahoře uříznutý.",
-        "tissue": "{name} (poločas {halfTime}): {share} rizika",
+        "area": "Plocha je riziko. Jedno políčko je {width} × {height} % za hodinu = {square} %. Celá plocha dá asi {total}.",
+        "areaLater": "Z toho {later} přijde až za pravým okrajem grafu.",
+        "tissue": "{name} (poločas {halfTime}): {risk}",
         "tissues": {
             "fast": "Rychlá tkáň",
             "middle": "Střední tkáň",

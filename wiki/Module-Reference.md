@@ -758,7 +758,8 @@ Its data come from `js/risk/riskDive.js`, which asks the library's `simulate` an
 | `setupDive(setup, extraStop)` | The first dive of a `DiveSetupEditor` setup, with a longer last stop |
 | `hasHelium(setup)`, `oxygenAtDepth(setup)` | What the page has to warn about |
 | `analyseDive(dive)` | Ceiling, highest GF and, for each risk model, the rate per tissue and the probability over time |
-| `rateScale(model)` | Top of the rate chart: the short peak of the fastest tissue is cut off |
+| `rateScale(model)` | Top and grid step of the rate chart: the short peak of the fastest tissue is cut off |
+| `gridStep(length, count)` | Round distance of grid lines, used to say how much risk one square of the chart is |
 
 The models, their sources and what had to be filled in are described in `src/risk.rs` of the library.
 

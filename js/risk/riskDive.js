@@ -114,14 +114,23 @@ function modelView({ probability, compartments }, atSurface) {
 /**
  * Top of the rate chart. The fastest tissue peaks for about a minute after an ascent, many times higher
  * than anything else, so the chart follows the slower tissues and cuts that peak off.
- * @returns {{max: number, peak: number, cut: boolean}} percent per hour
+ * `step` is the height of one square of the grid and `max` is a whole number of them.
+ * @returns {{max: number, step: number, peak: number, cut: boolean}} percent per hour
  */
 export function rateScale({ tissues, rates }) {
     const highest = values => values.reduce((a, b) => Math.max(a, b), 0);
     const slower = highest(rates.map((_, i) => tissues[1].rates[i] + tissues[2].rates[i]));
     const peak = highest(rates);
-    const limit = Math.max(slower * 1.6, 0.1);
-    return peak > limit ? { max: limit, peak, cut: true } : { max: Math.max(peak * 1.1, 0.1), peak, cut: false };
+    const limit = Math.max(Math.min(slower * 1.6, peak * 1.1), 0.1);
+    const step = gridStep(limit, 5);
+    const max = Math.ceil(limit / step - 1e-9) * step;
+    return { max, step, peak, cut: peak > max };
+}
+
+/** The smallest of 1, 2, 5, 10, 20, 50... (and 0.5, 0.2...) that divides `length` into at most `count` parts. */
+export function gridStep(length, count) {
+    const power = 10 ** Math.floor(Math.log10(length / count));
+    return [1, 2, 5, 10].map(n => (power < 1 ? n / Math.round(1 / power) : n * power)).find(step => length / step <= count + 1e-9);
 }
 
 /** Linear value at `time` of a curve with increasing `times`. */

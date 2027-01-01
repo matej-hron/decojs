@@ -4043,12 +4043,16 @@
             "ceiling": "techo",
             "surfacing": "salida"
         },
-        "axis": {
-            "minutes": "Tiempo desde el inicio (min)",
-            "hours": "Tiempo desde el inicio (h)"
+        "axis": "Tiempo desde el inicio de la inmersión",
+        "units": {
+            "depth": "Profundidad (m)",
+            "rate": "Riesgo (% / h)",
+            "total": "Total (%)"
         },
         "peak": "El tejido rápido llega un instante a {value} % por hora; el gráfico está cortado por arriba.",
-        "tissue": "{name} (semiperiodo {halfTime}): {share} del riesgo",
+        "area": "El área es el riesgo. Un cuadro es {width} × {height} % por hora = {square} %. Toda el área suma aproximadamente {total}.",
+        "areaLater": "De ese total, {later} llega más allá del borde derecho del gráfico.",
+        "tissue": "{name} (semiperiodo {halfTime}): {risk}",
         "tissues": {
             "fast": "Tejido rápido",
             "middle": "Tejido medio",
