@@ -4021,15 +4021,8 @@
             "own": "Your dive"
         },
         "trialNote": "Shallow and deep stops are two schedules the US Navy compared: 52 m (170 ft), 30 min bottom time, air, the same 174 min of stops.",
-        "form": {
-            "depth": "Depth (m)",
-            "bottomTime": "Bottom time (min)",
-            "gas": "Gas",
-            "decoGas": "Decompression gas",
-            "none": "none",
-            "air": "air",
-            "extraStop": "Lengthen the last stop (min)"
-        },
+        "setupNote": "This is the same dive and the same settings as in the <a href=\"../sandbox/index.html\">Sandbox</a>. What you change here changes there too.",
+        "extraStop": "Lengthen the last stop (min)",
         "model": "Risk model",
         "range": "Time axis",
         "ranges": {
@@ -4070,9 +4063,10 @@
         "hint": "Move over a chart to see the values at one moment.",
         "chartLabel": "Charts of the dive and its risk on one time axis. Use the arrow keys to move in time.",
         "oxygen": "Oxygen partial pressure at the bottom is {value} bar, above the usual limit of 1.4 bar.",
+        "altitude": "The models come from dives at sea level. For a lake at altitude the percentage is only a guess.",
         "errors": {
-            "badInput": "A value is out of range. Check the depth, time and GF.",
-            "badGf": "GF Low can't be higher than GF High.",
+            "badInput": "A value is out of range. Depth can be 1 to 100 m and bottom time 1 to 120 min.",
+            "helium": "The dive uses helium and the risk models only know nitrogen and oxygen, so there is no risk figure for trimix. Choose air or nitrox.",
             "tooLong": "One stop would take more than 5 hours. Try a shorter or shallower dive."
         },
         "compare": {

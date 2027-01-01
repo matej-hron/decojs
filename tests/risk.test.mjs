@@ -1,12 +1,22 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
 import {
-    analyseDive, lengthenLastStop, neduDive, plannedDive, RISK_MODELS, rateScale, valueAt
+    analyseDive, hasHelium, lengthenLastStop, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, setupDive, valueAt
 } from '../js/risk/riskDive.js';
+import { generateDecoProfile } from '../js/diveSetup.js';
 import { NAV_ITEMS } from '../js/nav.js';
 
-const own = (changes = {}) => plannedDive({ depth: 40, bottomTime: 30, gas: 'air', decoGas: '', gfLow: 30, gfHigh: 70, ...changes });
+const AIR = { id: 'air', name: 'Air', o2: 0.2098, n2: 0.7902, he: 0 };
+const EAN50 = { id: 'ean50', name: 'EAN50', o2: 0.5, n2: 0.5, he: 0 };
+/** What DiveSetupEditor hands over for 40 m and 30 minutes. */
+const setup = (changes = {}) => {
+    const { gases, gfLow, gfHigh, ...rest } = { gases: [AIR], gfLow: 30, gfHigh: 70, ...changes };
+    const { waypoints } = generateDecoProfile(40, 30, gases, gfLow, gfHigh, { enabled: true, depth: 5, time: 3 });
+    return { gases, gfLow, gfHigh, dives: [{ waypoints }], algorithm: 'ZH-L16C', environment: { altitude: 0, waterType: 'standard' }, ...rest };
+};
+const own = ({ extraStop, ...changes } = {}) => setupDive(setup(changes), extraStop);
 const near = (a, b, tolerance) => assert.ok(Math.abs(a - b) <= tolerance, `${a} is not ${b} ± ${tolerance}`);
 
 describe('NEDU trial dives', () => {
@@ -48,7 +58,7 @@ describe('analyseDive', () => {
     });
 
     it('a longer last stop and a decompression gas lower the risk', () => {
-        for (const changes of [{ extraStop: 30 }, { decoGas: 'ean50' }]) {
+        for (const changes of [{ extraStop: 30 }, { gases: [AIR, EAN50] }]) {
             const safer = analyseDive(own(changes));
             for (const id of RISK_MODELS) assert.ok(safer.models[id].probability < dive.models[id].probability, id);
         }
@@ -76,8 +86,30 @@ it('valueAt reads between two points and stays inside the curve', () => {
     assert.equal(valueAt([0, 10], [1, 2], 99), 2);
 });
 
-it('dives the library refuses throw a named error', () => {
-    assert.throws(() => own({ depth: 70, bottomTime: 180, gfLow: 10, gfHigh: 20 }), { name: 'StopTooLong' });
+describe('setup from the dive editor', () => {
+    const highestGf = changes => analyseDive(own(changes)).peakGf;
+
+    it('keeps its algorithm variant, water and altitude', () => {
+        assert.notEqual(highestGf({ algorithm: 'ZH-L16A' }), highestGf());
+        for (const environment of [{ altitude: 2000, waterType: 'standard' }, { altitude: 0, waterType: 'sea' }]) {
+            const changed = analyseDive(own({ environment }));
+            for (const id of RISK_MODELS) {
+                assert.notEqual(changed.models[id].probability, analyseDive(own()).models[id].probability, `${id} ${environment.waterType}`);
+            }
+        }
+    });
+
+    it('with helium is recognised, and the library refuses it too', () => {
+        const trimix = { id: 'tx', name: 'Tx 21/35', o2: 0.21, n2: 0.44, he: 0.35 };
+        assert.equal(hasHelium(setup()), false);
+        const dive = { ...setup(), gases: [trimix] };
+        assert.equal(hasHelium(dive), true);
+        assert.throws(() => analyseDive(setupDive(dive)), { name: 'InvalidRequest' });
+    });
+
+    it('gives the oxygen pressure of the bottom gas', () => {
+        near(oxygenAtDepth(setup()), 0.2098 * 5.01325, 0.01);
+    });
 });
 
 describe('texts', () => {
@@ -108,4 +140,69 @@ describe('texts', () => {
 it('Experiments are in the menu right after the Sandbox', () => {
     const labels = NAV_ITEMS.map(item => item.labelKey);
     assert.equal(labels.indexOf('nav.experiments.label'), labels.indexOf('nav.sandbox.label') + 1);
+});
+
+describe('the page', () => {
+    const withPage = async (stored, check) => {
+        const html = readFileSync(new URL('../lab/risk.html', import.meta.url), 'utf8');
+        const dom = new JSDOM(html, { url: 'https://example.test/lab/risk.html' });
+        const { window } = dom;
+        window.HTMLCanvasElement.prototype.getContext = () => ({});
+        window.matchMedia = () => ({ matches: false, addEventListener() {} });
+        if (stored) window.localStorage.setItem('sandbox-current-profile', JSON.stringify(stored));
+        const settings = () => new Proxy({}, { get: (known, key) => (key in known ? known[key] : (known[key] = settings())) });
+        class Chart { static defaults = settings(); update() {} draw() {} }
+        const globals = {
+            window, document: window.document, localStorage: window.localStorage,
+            getComputedStyle: window.getComputedStyle.bind(window), matchMedia: window.matchMedia,
+            MutationObserver: window.MutationObserver, Chart
+        };
+        const before = Object.fromEntries(Object.keys(globals).map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+        for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+        try {
+            const { initRiskLab } = await import('../js/components/RiskLab.js');
+            initRiskLab(window.document.getElementById('risk'));
+            await check(window);
+        } finally {
+            // The editor plans once more a quarter of a second after it opens a dive
+            await new Promise(resolve => setTimeout(resolve, 300));
+            for (const [name, descriptor] of Object.entries(before)) {
+                if (descriptor) Object.defineProperty(globalThis, name, descriptor); else delete globalThis[name];
+            }
+        }
+    };
+    const change = async (window, selector, value) => {
+        const input = window.document.querySelector(selector);
+        input.value = value;
+        input.dispatchEvent(new window.Event('input', { bubbles: true }));
+        await new Promise(resolve => setTimeout(resolve, 300));
+    };
+    const shown = (window, selector) => !window.document.querySelector(selector).hidden;
+
+    it('opens the dive from the sandbox and saves changes back to it', () => withPage(setup(), async window => {
+        assert.equal(window.document.querySelector('.dse-quick-depth').value, '40');
+        const total = () => window.document.querySelector('[data-total=parker1992]').textContent;
+        const before = total();
+        await change(window, '.dse-quick-depth', '45');
+        assert.notEqual(total(), before);
+        const saved = JSON.parse(window.localStorage.getItem('sandbox-current-profile'));
+        assert.equal(Math.max(...saved.dives[0].waypoints.map(point => point.depth)), 45);
+    }));
+
+    it('shows no old result when the inputs give no dive', () => withPage(setup(), async window => {
+        assert.ok(shown(window, '.risk-results'));
+        await change(window, '.dse-quick-depth', '150');
+        assert.ok(!shown(window, '.risk-results') && shown(window, '.risk-error'));
+        await change(window, '.dse-quick-depth', '30');
+        assert.ok(shown(window, '.risk-results') && !shown(window, '.risk-error'));
+    }));
+
+    it('explains helium instead of giving a percentage', () => {
+        const trimix = { id: 'tx', name: 'Tx 21/35', o2: 0.21, n2: 0.44, he: 0.35 };
+        return withPage({ ...setup(), gases: [trimix] }, async window => {
+            assert.ok(!shown(window, '.risk-results') && shown(window, '.risk-error'));
+            window.document.querySelector('[data-value=shallow]').click();
+            assert.ok(shown(window, '.risk-results') && !shown(window, '.risk-setup'));
+        });
+    });
 });

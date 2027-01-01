@@ -2452,7 +2452,7 @@ footer a {
 }
 
 .version-number::after {
-    content: "0.6.370";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
+    content: "0.6.371";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
 }
 
 /* ==========================================================================
@@ -2929,6 +2929,20 @@ footer a {
 .dse-term-tooltip:focus-visible::after {
     opacity: 1;
     transform: translate(-50%, 0);
+}
+
+/* The bottom time question mark sits at the right edge of a phone: a centred bubble made the page scroll sideways */
+@media (max-width: 640px) {
+    .dse-quick-setup .dse-term-tooltip::after {
+        left: auto;
+        right: -1rem;
+        transform: translate(0, 0.25rem);
+    }
+
+    .dse-quick-setup .dse-term-tooltip:hover::after,
+    .dse-quick-setup .dse-term-tooltip:focus-visible::after {
+        transform: none;
+    }
 }
 
 .chart-anchor-help::after {

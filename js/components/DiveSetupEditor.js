@@ -12,7 +12,7 @@
  * - Profile presets dropdown
  * - Import/Export JSON
  * - Multi-dive support (repetitive diving)
- * - Emits 'change' events with updated DiveSetup
+ * - Emits 'change' events with updated DiveSetup, 'generatefailed' when the inputs give no profile
  * 
  * Usage:
  *   import { DiveSetupEditor } from './components/DiveSetupEditor.js';
@@ -1703,10 +1703,12 @@ export class DiveSetupEditor extends EventTarget {
         
         if (maxDepth < 1 || maxDepth > 100) {
             console.warn('Max depth must be between 1 and 100 meters');
+            this._emitGenerateFailed('InvalidRequest');
             return;
         }
         if (bottomTime < 1 || bottomTime > 120) {
             console.warn('Bottom time must be between 1 and 120 minutes');
+            this._emitGenerateFailed('InvalidRequest');
             return;
         }
         
@@ -1746,7 +1748,7 @@ export class DiveSetupEditor extends EventTarget {
                 );
             } catch (err) {
                 if (err?.name === 'DecoCapExceededError' || err?.name === 'InvalidRequest') {
-                    alert(err.message);
+                    if (this._emitGenerateFailed(err.name)) alert(err.message);
                     return;
                 }
                 throw err;
@@ -2104,6 +2106,14 @@ export class DiveSetupEditor extends EventTarget {
             const decoSac = this.elements.decoSacInput?.value || DEFAULT_DECO_SAC_RATE;
             this.elements.sacSummaryHint.textContent = `(SAC ${sac}/${decoSac}\u00a0L/min)`;
         }
+    }
+
+    /**
+     * Says that the inputs give no profile, so the last emitted setup no longer matches them.
+     * @returns {boolean} false when the host page shows the problem itself (preventDefault)
+     */
+    _emitGenerateFailed(reason) {
+        return this.dispatchEvent(new CustomEvent('generatefailed', { cancelable: true, detail: { reason } }));
     }
 
     _emitChange() {

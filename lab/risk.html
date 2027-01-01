@@ -36,13 +36,16 @@
         .risk-note { margin: 0 0 var(--space-4); font-size: var(--text-sm); color: var(--gray-600); }
         :root[data-theme="dark"] .risk-note { color: var(--text-subtle); }
 
-        .risk-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end; gap: var(--space-3); margin: 0 0 var(--space-4); }
-        .risk-form label { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-xs); font-weight: 600; }
-        .risk-form input, .risk-form select {
-            width: 100%; height: 40px; padding: 0 var(--space-2); border: 1px solid var(--border-strong);
-            border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 500 var(--text-base) var(--font-body);
+        .risk-editor .dse-wrapper { gap: var(--space-2); }
+        .risk-editor .dse-section { padding: var(--space-2) var(--space-4); }
+        @media (min-width: 760px) {
+            .risk-editor .dse-wrapper { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+            .risk-editor .dse-wrapper > * { grid-column: 2; }
+            .risk-editor .dse-profiles { grid-column: 1 / -1; }
+            .risk-editor .dse-quick-setup { grid-column: 1; grid-row: 2 / span 7; }
         }
-        .risk-form input:invalid { border-color: var(--red-500); }
+        .risk-extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0 var(--space-4); font-size: var(--text-sm); font-weight: 600; }
+        .risk-extra input { width: 90px; }
         .risk-error { padding: var(--space-3) var(--space-4); border: 1px solid var(--red-500); border-radius: var(--radius-md); }
 
         .risk-totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin: var(--space-5) 0; padding: 0; }
@@ -115,9 +118,9 @@
             <div class="risk-choice">
                 <span class="risk-label" id="risk-dive" data-i18n="risk.dive">Dive</span>
                 <div class="risk-buttons" role="group" aria-labelledby="risk-dive">
+                    <button type="button" data-set="dive" data-value="own" data-i18n="risk.dives.own">Your dive</button>
                     <button type="button" data-set="dive" data-value="shallow" data-i18n="risk.dives.shallow">Shallow stops</button>
                     <button type="button" data-set="dive" data-value="deep" data-i18n="risk.dives.deep">Deep stops</button>
-                    <button type="button" data-set="dive" data-value="own" data-i18n="risk.dives.own">Your dive</button>
                 </div>
             </div>
             <div class="risk-choice">
@@ -136,19 +139,14 @@
                 </div>
             </div>
         </div>
-        <p class="risk-note" data-i18n="risk.trialNote"></p>
+        <p class="risk-note risk-trial" data-i18n="risk.trialNote" hidden></p>
 
-        <form class="risk-form" hidden>
-            <label><span data-i18n="risk.form.depth">Depth (m)</span><input type="number" name="depth" min="6" max="70" step="1" value="40" required></label>
-            <label><span data-i18n="risk.form.bottomTime">Bottom time (min)</span><input type="number" name="bottomTime" min="5" max="180" step="1" value="30" required></label>
-            <label><span data-i18n="risk.form.gas">Gas</span>
-                <select name="gas"><option value="air" data-i18n="risk.form.air">air</option><option value="ean32">EAN32</option></select></label>
-            <label><span data-i18n="risk.form.decoGas">Decompression gas</span>
-                <select name="decoGas"><option value="" data-i18n="risk.form.none">none</option><option value="ean50">EAN50</option><option value="o2">O₂</option></select></label>
-            <label><span>GF Low (%)</span><input type="number" name="gfLow" min="10" max="100" step="1" value="30" required></label>
-            <label><span>GF High (%)</span><input type="number" name="gfHigh" min="10" max="100" step="1" value="70" required></label>
-            <label><span data-i18n="risk.form.extraStop">Lengthen the last stop (min)</span><input type="number" name="extraStop" min="0" max="120" step="1" value="0" required></label>
-        </form>
+        <div class="risk-setup">
+            <p class="risk-note" data-i18n="risk.setupNote"></p>
+            <div class="risk-editor"></div>
+            <label class="risk-extra"><span data-i18n="risk.extraStop">Lengthen the last stop (min)</span>
+                <input class="form-input" type="number" name="extraStop" min="0" max="120" step="1" value="0" required></label>
+        </div>
         <p class="risk-error" role="alert" hidden></p>
 
         <div class="risk-results">
@@ -159,6 +157,7 @@
                 <div><dt data-i18n="risk.totals.after">of the risk comes after surfacing</dt><dd data-total="after"></dd></div>
             </dl>
             <p class="risk-oxygen" role="status" hidden></p>
+            <p class="risk-altitude" role="status" data-i18n="risk.altitude" hidden></p>
 
             <p class="risk-readout">
                 <b data-readout="moment"></b>

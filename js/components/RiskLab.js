@@ -3,7 +3,11 @@
  * on the same time axis, by the statistical risk models. Calculations: js/risk/riskDive.js.
  */
 
-import { analyseDive, NEDU_TRIAL, neduDive, plannedDive, RISK_MODELS, rateScale, valueAt } from '../risk/riskDive.js';
+import {
+    analyseDive, hasHelium, lengthenLastStop, NEDU_TRIAL, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, setupDive, valueAt
+} from '../risk/riskDive.js';
+import { loadCurrentProfile, loadProfiles, saveCurrentProfile } from '../sandboxProfiles.js';
+import { DiveSetupEditor } from './DiveSetupEditor.js';
 import { applyChartTheme, theme, watchThemeChanges } from '../charts/chartTheme.js';
 import { fmtNum } from '../format.js';
 import { translate } from '../i18n.js';
@@ -28,39 +32,50 @@ function duration(minutes) {
 
 export function initRiskLab(root) {
     const $ = selector => root.querySelector(selector);
-    const state = { dive: 'shallow', model: 'parker1992', range: 'hours', hover: null };
+    const state = { dive: 'own', model: 'parker1992', range: 'hours', hover: null };
     const trial = Object.fromEntries(Object.keys(NEDU_TRIAL).map(which => [which, analyseDive(neduDive(which))]));
     let charts = [];
-    let own = null;
+    let own;
 
     const current = () => (state.dive === 'own' ? own : trial[state.dive]);
 
-    function readOwnDive() {
-        const number = name => $(`[name=${name}]`).valueAsNumber;
-        for (const input of root.querySelectorAll('.risk-form input')) {
-            if (!input.checkValidity()) return { error: 'badInput' };
+    const editor = new DiveSetupEditor($('.risk-editor'), {
+        diveSetup: loadCurrentProfile() ?? loadProfiles()[0],
+        profiles: loadProfiles(),
+        // As in the sandbox, so that the dive they share loses nothing here
+        options: {
+            showImportExport: false,
+            showMultiDive: false, showDescription: false, showSurfaceInterval: false, showDivePlanPreview: false,
+            showWaypoints: false, showGenerateButton: false, autoGenerateProfile: true
         }
-        const gfLow = number('gfLow');
-        if (gfLow > number('gfHigh')) return { error: 'badGf' };
+    });
+    const extraStop = $('[name=extraStop]');
+
+    function readOwnDive() {
+        const setup = editor.getDiveSetup();
+        const { waypoints } = setup.dives[0];
+        extraStop.disabled = lengthenLastStop(waypoints, 1) === waypoints;
+        if (hasHelium(setup)) return { error: 'helium' };
+        if (!editor.validate().valid || !extraStop.checkValidity()) return { error: 'badInput' };
         try {
-            return analyseDive(plannedDive({
-                depth: number('depth'), bottomTime: number('bottomTime'), extraStop: number('extraStop'),
-                gas: $('[name=gas]').value, decoGas: $('[name=decoGas]').value, gfLow, gfHigh: number('gfHigh')
-            }));
+            return {
+                ...analyseDive(setupDive(setup, extraStop.disabled ? 0 : extraStop.valueAsNumber)),
+                oxygen: oxygenAtDepth(setup),
+                altitude: setup.environment.altitude
+            };
         } catch (error) {
-            if (error.name === 'StopTooLong') return { error: 'tooLong' };
             if (error.name === 'InvalidRequest') return { error: 'badInput' };
             throw error;
         }
     }
 
     function render() {
-        if (state.dive === 'own') own = readOwnDive();
         const dive = current();
         for (const button of root.querySelectorAll('[data-set]')) {
             button.setAttribute('aria-pressed', String(state[button.dataset.set] === button.dataset.value));
         }
-        $('.risk-form').hidden = state.dive !== 'own';
+        $('.risk-setup').hidden = state.dive !== 'own';
+        $('.risk-trial').hidden = state.dive === 'own';
         $('.risk-error').hidden = !dive.error;
         $('.risk-results').hidden = Boolean(dive.error);
         if (dive.error) {
@@ -85,14 +100,9 @@ export function initRiskLab(root) {
                 share: percent(tissues[i].share, 0)
             });
         });
-        const ppO2 = state.dive === 'own' ? oxygenAtDepth() : 0;
-        $('.risk-oxygen').hidden = !(ppO2 > 1.4);
-        $('.risk-oxygen').textContent = fill(text('oxygen', 'Oxygen pressure at depth is {value} bar, above the usual limit of 1.4 bar.'), { value: fmtNum(ppO2, 1) });
-    }
-
-    function oxygenAtDepth() {
-        const o2 = { air: 0.21, ean32: 0.32 }[$('[name=gas]').value];
-        return o2 * (1.01325 + $('[name=depth]').valueAsNumber / 10);
+        $('.risk-altitude').hidden = !(dive.altitude > 0);
+        $('.risk-oxygen').hidden = !(dive.oxygen > 1.4);
+        $('.risk-oxygen').textContent = fill(text('oxygen', 'Oxygen pressure at depth is {value} bar, above the usual limit of 1.4 bar.'), { value: fmtNum(dive.oxygen, 1) });
     }
 
     // ---- Charts -----------------------------------------------------------------------------------------
@@ -240,7 +250,7 @@ export function initRiskLab(root) {
             name: text(`dives.${which}`, which), dive: trial[which],
             real: fill(text('trialResult', '{dcs} of {divers} ({percent})'), { dcs, divers, percent: percent(dcs / divers) })
         }))];
-        if (own && !own.error) rows.push({ name: text('dives.own', 'Your dive'), dive: own, real: '–' });
+        if (!own.error) rows.push({ name: text('dives.own', 'Your dive'), dive: own, real: '–' });
         const body = $('.risk-table tbody');
         body.replaceChildren(...rows.map(({ name, dive, real }) => {
             const row = document.createElement('tr');
@@ -272,11 +282,20 @@ export function initRiskLab(root) {
             render();
         });
     }
-    $('.risk-form').addEventListener('input', () => {
+    function updateOwn(dive) {
+        own = dive;
         state.hover = null;
         render();
+    }
+    editor.addEventListener('change', event => {
+        saveCurrentProfile(event.detail.diveSetup);
+        updateOwn(readOwnDive());
     });
-    $('.risk-form').addEventListener('submit', event => event.preventDefault());
+    editor.addEventListener('generatefailed', event => {
+        event.preventDefault();
+        updateOwn({ error: event.detail.reason === 'DecoCapExceededError' ? 'tooLong' : 'badInput' });
+    });
+    extraStop.addEventListener('input', () => updateOwn(readOwnDive()));
     const plots = $('.risk-plots');
     const follow = event => {
         const canvas = event.target.closest?.('canvas');
@@ -300,5 +319,5 @@ export function initRiskLab(root) {
     });
     document.addEventListener('languagechange', render);
     watchThemeChanges(render);
-    render();
+    updateOwn(readOwnDive());
 }
