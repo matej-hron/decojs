@@ -140,6 +140,27 @@ describe('the page', () => {
         }
     }));
 
+    it('says at the question that the middle tissue lasts because of the straight line', () => withPage({ query: '?dive=shallow&model=howle2017' }, ({ window, text, click }) => {
+        const minutes = duration => duration.match(/(?:(\d+)\u00a0h)?\s*(?:(\d+)\u00a0min)?/).slice(1).reduce((sum, part, i) => sum + Number(part ?? 0) * [60, 1][i], 0);
+        // The middle tissue wins, on a curve it would be the slow one
+        const [, line] = text('longestTissue').match(/střední tkáň\. Nad okolním tlakem bude ještě (.+?) po vynoření/);
+        const [, curve, slow] = text('longestTissue').match(/klesla už za (.+?) a\u00a0nejdéle by vydržela pomalá tkáň, (.+?)\./);
+        assert.ok(minutes(curve) < minutes(slow) && minutes(slow) < minutes(line), text('longestTissue'));
+        assert.equal(window.document.querySelector('#longestTissue a').hash, '#primka');
+        assert.ok(text('washoutNote').includes(`po přímce za ${line}, po křivce za ${curve}`), text('washoutNote'));
+        click('[data-set=model][data-value=parker1992]');
+        assert.match(text('longestTissue'), /ponoru pomalá tkáň.*Střední vydrží .* po přímce\. Po křivce by to bylo jen/);
+    }));
+
+    it('doesn\'t talk about the straight line when the middle tissue has no overpressure', () => {
+        const short = setup();
+        short.dives[0].waypoints = [{ time: 0, depth: 0 }, { time: 1, depth: 12 }, { time: 10, depth: 12 }, { time: 11, depth: 0 }];
+        return withPage({ query: '?model=howle2017', stored: short }, ({ text }) => {
+            assert.match(text('longestTissue'), /ponoru rychlá tkáň/);
+            assert.doesNotMatch(text('longestTissue'), /přímce/);
+        });
+    });
+
     it('shows all 14 series and learns step by step', () => withPage({}, ({ window, text, click }) => {
         assert.equal(window.document.querySelectorAll('.trial').length, 14);
         const error = () => Number(text('learningFact').match(/[\d,]+/)[0].replace(',', '.'));
