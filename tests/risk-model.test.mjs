@@ -152,6 +152,15 @@ describe('the page', () => {
         assert.match(text('longestTissue'), /ponoru pomalá tkáň.*Střední vydrží .* po přímce\. Po křivce by to bylo jen/);
     }));
 
+    it('says where the straight line of each model ends', () => withPage({}, ({ text, click }) => {
+        // Parker 1.06 fsw, Howle 0.259 fsw
+        for (const [id, pressure] of [['parker1992', '0,033\u00a0bar'], ['howle2017', '0,008\u00a0bar']]) {
+            click(`[data-set=model][data-value=${id}]`);
+            assert.equal(text('lineEnds'), pressure);
+            assert.ok(text('origin').includes(`konec přímky ${pressure}`));
+        }
+    }));
+
     it('doesn\'t talk about the straight line when the middle tissue has no overpressure', () => {
         const short = setup();
         short.dives[0].waypoints = [{ time: 0, depth: 0 }, { time: 1, depth: 12 }, { time: 10, depth: 12 }, { time: 11, depth: 0 }];
