@@ -170,6 +170,13 @@ describe('the page', () => {
         });
     });
 
+    it('names both axes of every chart at the axis itself', () => withPage({}, ({ window }) => {
+        for (const svg of window.document.querySelectorAll('#why svg')) {
+            assert.ok(svg.querySelector('.y-title')?.textContent.length > 3, svg.id);
+            assert.doesNotMatch(svg.textContent, /Svisle/);
+        }
+    }));
+
     it('shows all 14 series and learns step by step', () => withPage({}, ({ window, text, click }) => {
         assert.equal(window.document.querySelectorAll('.trial').length, 14);
         const error = () => Number(text('learningFact').match(/[\d,]+/)[0].replace(',', '.'));
