@@ -215,7 +215,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('lineEnds').textContent = lineEnds;
         $('origin').innerHTML = [
             ['Ponor: hloubka, čas, plyn', 'Z dat nic, to je vstup'],
-            ['Tři tkáně se plní a vyprazdňují', `Z dat: jak rychle (poločas) a při jakém přesycení přímka končí<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`konec přímky ${lineEnds}`, 1)}`],
+            ['Tři tkáně se plní a vyprazdňují', `Z dat: poločasy tří tkání a přesycení, při kterém střední tkáň přechází z přímky na křivku<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`přechod při ${lineEnds}`, 1)}`],
             ['Přetlak se vydělí okolním tlakem', threshold ? `Z dat: kolik přetlaku ještě nevadí<br>${chip(`${num(threshold * FSW, 3)} bar`, 2)}` : 'Z dat nic'],
             ['Krát váha, a je z toho riziko za minutu', `Z dat: tři váhy, v desetitisícinách<br>${model.gains.map((gain, i) => chip(num(gain * 1e4, 1), i)).join('')}`],
             ['Sečíst a převést na procento, 1 − e<sup>−<var>R</var></sup>', 'Z dat nic']

@@ -157,7 +157,7 @@ describe('the page', () => {
         for (const [id, pressure] of [['parker1992', '0,033\u00a0bar'], ['howle2017', '0,008\u00a0bar']]) {
             click(`[data-set=model][data-value=${id}]`);
             assert.equal(text('lineEnds'), pressure);
-            assert.ok(text('origin').includes(`konec přímky ${pressure}`));
+            assert.ok(text('origin').includes(`přechod při ${pressure}`));
         }
     }));
 
