@@ -1530,6 +1530,10 @@
             "decoTable": "Tablas de descompresión CMAS",
             "repetitive": "Inmersiones repetitivas"
         },
+        "experiments": {
+            "label": "Experimentos",
+            "risk": "Riesgo de ED en el tiempo"
+        },
         "theory": {
             "label": "Teoría",
             "pressure": "Presión y profundidad",
@@ -4005,5 +4009,86 @@
             "text": "¿Preguntas o dudas sobre esta política? Escribe a <a href=\"mailto:matej.hron@gmail.com\">matej.hron@gmail.com</a>."
         },
         "lastUpdated": "Última actualización: 2026-10-10"
+    },
+    "risk": {
+        "title": "Riesgo de ED en el tiempo",
+        "subtitle": "Bühlmann dice hasta dónde puedes subir. Los modelos estadísticos estiman la probabilidad de enfermedad descompresiva. Aquí ves ambos para la misma inmersión.",
+        "disclaimer": "<strong>Esto es un experimento.</strong> Los porcentajes son inciertos y no valen para una persona concreta. No planifiques inmersiones con ellos.",
+        "dive": "Inmersión",
+        "dives": {
+            "shallow": "Paradas someras",
+            "deep": "Paradas profundas",
+            "own": "Tu inmersión"
+        },
+        "trialNote": "Las paradas someras y profundas son dos perfiles que comparó la Marina de EE. UU.: 52 m (170 pies), 30 min de fondo, aire y los mismos 174 min de paradas.",
+        "form": {
+            "depth": "Profundidad (m)",
+            "bottomTime": "Tiempo de fondo (min)",
+            "gas": "Gas",
+            "decoGas": "Gas de descompresión",
+            "none": "ninguno",
+            "air": "aire",
+            "extraStop": "Alargar la última parada (min)"
+        },
+        "model": "Modelo de riesgo",
+        "range": "Eje de tiempo",
+        "ranges": {
+            "dive": "inmersión",
+            "hours": "+ 4 h",
+            "day": "+ 24 h"
+        },
+        "totals": {
+            "model": "riesgo según el modelo",
+            "gf": "GF máximo alcanzado",
+            "after": "del riesgo llega tras salir a superficie"
+        },
+        "charts": {
+            "profile": "Bühlmann: profundidad y techo (m)",
+            "rate": "Cuándo surge el riesgo (% por hora)",
+            "total": "Cuánto se ha acumulado (%)",
+            "depth": "profundidad",
+            "ceiling": "techo",
+            "surfacing": "salida"
+        },
+        "axis": {
+            "minutes": "Tiempo desde el inicio (min)",
+            "hours": "Tiempo desde el inicio (h)"
+        },
+        "peak": "El tejido rápido llega un instante a {value} % por hora; el gráfico está cortado por arriba.",
+        "tissue": "{name} (semiperiodo {halfTime}): {share} del riesgo",
+        "tissues": {
+            "fast": "Tejido rápido",
+            "middle": "Tejido medio",
+            "slow": "Tejido lento"
+        },
+        "atSurfacing": "Al salir",
+        "afterSurfacing": "{time} tras salir",
+        "readout": {
+            "rate": "el riesgo surge a",
+            "total": "hasta ahora"
+        },
+        "hint": "Pasa sobre un gráfico para ver los valores en un momento.",
+        "chartLabel": "Gráficos de la inmersión y su riesgo en un mismo eje. Usa las flechas para moverte en el tiempo.",
+        "oxygen": "La presión parcial de oxígeno en el fondo es de {value} bar, por encima del límite habitual de 1,4 bar.",
+        "errors": {
+            "badInput": "Algún valor está fuera de rango. Revisa profundidad, tiempo y GF.",
+            "badGf": "GF Low no puede ser mayor que GF High.",
+            "tooLong": "Una parada duraría más de 5 horas. Prueba una inmersión más corta o menos profunda."
+        },
+        "compare": {
+            "title": "¿Quién tenía razón?",
+            "text": "Según el GF, las paradas profundas parecen más suaves. Ambos modelos de riesgo dicen lo contrario y el ensayo les dio la razón. Pero esperan demasiados casos, sobre todo Howle en las profundas.",
+            "dive": "Inmersión",
+            "gf": "GF máximo",
+            "real": "ED en el ensayo"
+        },
+        "trialResult": "{dcs} de {divers} ({percent})",
+        "about": {
+            "title": "Qué hay detrás",
+            "how": "Cada uno de los tres tejidos añade riesgo mientras contiene más gas del que corresponde a la presión ambiente. El riesgo se suma desde el inicio hasta 24 h después de salir.",
+            "trust": "Ambos modelos provienen de inmersiones de ensayo de la Marina de EE. UU. En 1629 inmersiones con aire sin paradas y 55 casos de ED, Parker espera 52 y Howle 44. Parte de ellas también sirvió para crear los modelos.",
+            "unsure": "Los artículos no dicen cuánto añaden el oxígeno y el dióxido de carbono a la presión del tejido, y los porcentajes dependen mucho de ello. Usamos los valores con que trabajaba la Marina. En Howle, el límite del 2 % de casos leves a 18 m sale aproximadamente como en el artículo, pero el de casos graves no.",
+            "sources": "Fuentes"
+        }
     }
 }

@@ -145,7 +145,7 @@ time = next;
 
 // …
 
-fn next_waypoint_after(&self, time: f64) -> f64 {
+pub(crate) fn next_waypoint_after(&self, time: f64) -> f64 {
     self.waypoints
         .get(self.reached(time))
         .map_or(f64::INFINITY, |waypoint| waypoint.time.0)
@@ -165,7 +165,7 @@ A waypoint may name a gas, which is breathed from there on; without one nothing 
 
 ```rust
 // src/simulation.rs
-fn gas_at(&self, time: f64) -> Gas {
+pub(crate) fn gas_at(&self, time: f64) -> Gas {
     if self.is_over(time) {
         return Gas::AIR;
     }

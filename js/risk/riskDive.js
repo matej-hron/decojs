@@ -1,0 +1,130 @@
+/**
+ * Dives for the DCS risk experiment (lab/risk.html) and their two views: Bühlmann's ceiling and the
+ * statistical risk models. All calculations are in the Rust library; this module only asks and reshapes.
+ */
+
+import { plan, risk, simulate } from '../deco/library/start.js';
+
+/** Trial schedules are in feet of sea water, 33 to an atmosphere; the library takes metres of 0.1 bar. */
+const METRES_PER_FSW = 10.1325 / 33;
+
+export const RISK_MODELS = ['parker1992', 'howle2017'];
+
+/** Nitrogen and oxygen only: the risk models don't know helium. */
+export const RISK_GASES = [
+    { id: 'air', name: 'Air', o2: 0.21, n2: 0.79 },
+    { id: 'ean32', name: 'EAN32', o2: 0.32, n2: 0.68 },
+    { id: 'ean50', name: 'EAN50', o2: 0.5, n2: 0.5 },
+    { id: 'o2', name: 'O₂', o2: 1, n2: 0 }
+];
+
+/**
+ * The two schedules the US Navy compared in NEDU TR 11-06: 170 fsw for 30 minutes on air and the same
+ * 174 minutes of stops, once shallow and once deep. Stops are [fsw, minutes].
+ */
+export const NEDU_TRIAL = {
+    shallow: { stops: [[40, 9], [30, 20], [20, 52], [10, 93]], divers: 192, dcs: 3 },
+    deep: { stops: [[70, 12], [60, 17], [50, 15], [40, 18], [30, 23], [20, 17], [10, 72]], divers: 198, dcs: 10 }
+};
+
+/** @param {'shallow'|'deep'} which */
+export function neduDive(which) {
+    const depth = 170, bottomTime = 30, down = 60, up = 30;
+    const points = [[0, 0], [depth / down, depth], [bottomTime, depth]];
+    let time = bottomTime;
+    let from = depth;
+    for (const [level, minutes] of NEDU_TRIAL[which].stops) {
+        time += (from - level) / up;
+        points.push([time, level], [time + minutes, level]);
+        time += minutes;
+        from = level;
+    }
+    points.push([time + from / up, 0]);
+    return {
+        waypoints: points.map(([t, fsw]) => ({ time: t, depth: fsw * METRES_PER_FSW })),
+        gases: [RISK_GASES[0]],
+        gfLow: 100,
+        gfHigh: 100
+    };
+}
+
+/**
+ * A dive as the decompression planner would do it, with `extraStop` more minutes at the last stop.
+ * Throws what the library throws: `InvalidRequest` or `StopTooLong`.
+ */
+export function plannedDive({ depth, bottomTime, gas, decoGas, gfLow, gfHigh, extraStop = 0 }) {
+    const gases = [gas, decoGas].filter(Boolean).map(id => RISK_GASES.find(g => g.id === id));
+    const settings = { gfLow, gfHigh, safetyStop: { depth: 5, time: 3 } };
+    const { waypoints } = plan({ depth, bottomTime, gases, settings });
+    return { waypoints: lengthenLastStop(waypoints, extraStop), gases, gfLow, gfHigh };
+}
+
+/** @returns {Array} the same waypoints when there is no stop to lengthen */
+export function lengthenLastStop(waypoints, minutes) {
+    const leaving = waypoints.length - 2;
+    const isStop = leaving > 2 && waypoints[leaving].depth === waypoints[leaving - 1].depth;
+    if (!isStop || !(minutes > 0)) return waypoints;
+    return waypoints.map((point, i) => (i >= leaving ? { ...point, time: point.time + minutes } : point));
+}
+
+/** Everything the page draws about one dive. Probabilities from 0 to 1, rates in percent per hour. */
+export function analyseDive({ waypoints, gases, gfLow, gfHigh }) {
+    const buhlmann = simulate({ waypoints, gases, settings: { gfLow, gfHigh } });
+    const answer = risk({ waypoints, gases });
+    const surfacing = waypoints.at(-1).time;
+    const atSurface = answer.times.findIndex(time => time >= surfacing - 1e-9);
+    return {
+        surfacing,
+        profile: { times: buhlmann.times, depths: buhlmann.depths, ceilings: buhlmann.ceilings },
+        peakGf: buhlmann.summary.peakGf?.value ?? 0,
+        times: answer.times,
+        models: Object.fromEntries(RISK_MODELS.map(id => [id, modelView(answer[id], atSurface)]))
+    };
+}
+
+function modelView({ probability, compartments }, atSurface) {
+    const count = compartments[0].hazards.length;
+    const sum = key => Array.from({ length: count }, (_, i) => compartments.reduce((total, c) => total + c[key][i], 0));
+    const accumulated = sum('accumulated');
+    const total = accumulated.at(-1);
+    return {
+        probability,
+        /** Probability that DCS has shown up by each moment. */
+        probabilities: accumulated.map(hazard => 1 - Math.exp(-hazard)),
+        /** How much of the whole risk comes after surfacing, 0 to 1. */
+        shareAfterSurfacing: total > 0 ? 1 - accumulated[atSurface] / total : 0,
+        tissues: compartments.map(c => ({
+            halfTime: c.halfTime,
+            rates: c.hazards.map(hazard => hazard * 6000),
+            share: total > 0 ? c.accumulated.at(-1) / total : 0
+        })),
+        rates: sum('hazards').map(hazard => hazard * 6000)
+    };
+}
+
+/**
+ * Top of the rate chart. The fastest tissue peaks for about a minute after an ascent, many times higher
+ * than anything else, so the chart follows the slower tissues and cuts that peak off.
+ * @returns {{max: number, peak: number, cut: boolean}} percent per hour
+ */
+export function rateScale({ tissues, rates }) {
+    const highest = values => values.reduce((a, b) => Math.max(a, b), 0);
+    const slower = highest(rates.map((_, i) => tissues[1].rates[i] + tissues[2].rates[i]));
+    const peak = highest(rates);
+    const limit = Math.max(slower * 1.6, 0.1);
+    return peak > limit ? { max: limit, peak, cut: true } : { max: Math.max(peak * 1.1, 0.1), peak, cut: false };
+}
+
+/** Linear value at `time` of a curve with increasing `times`. */
+export function valueAt(times, values, time) {
+    let low = 0;
+    let high = times.length - 1;
+    if (time <= times[0]) return values[0];
+    if (time >= times[high]) return values[high];
+    while (high - low > 1) {
+        const middle = (low + high) >> 1;
+        if (times[middle] <= time) low = middle; else high = middle;
+    }
+    const span = times[high] - times[low];
+    return span > 0 ? values[low] + (values[high] - values[low]) * (time - times[low]) / span : values[high];
+}

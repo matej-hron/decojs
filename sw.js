@@ -1,5 +1,5 @@
 // Service Worker for Deco Theory PWA
-const CACHE_NAME = 'deco-theory-0.6.369';
+const CACHE_NAME = 'deco-theory-0.6.370';
 
 // Files to cache for offline use
 const STATIC_ASSETS = [
@@ -115,6 +115,9 @@ const STATIC_ASSETS = [
   './js/components/waterColumn/buoyancyLayer.js',
   './lab/dive-log.html',
   './lab/dive.html',
+  './lab/risk.html',
+  './js/components/RiskLab.js',
+  './js/risk/riskDive.js',
   './data/cmas-deco-tables.json',
   './css/styles.css',
   './css/trail.css',
