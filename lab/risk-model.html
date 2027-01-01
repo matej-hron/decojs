@@ -80,6 +80,11 @@
         .trial-size i:first-child { background: var(--case); opacity: 1; }
         .trial-cases { grid-row: 1 / span 2; grid-column: 2; align-self: center; text-align: right; font-size: var(--text-sm); }
         .why-formula { font-weight: 600; }
+        .why-math { padding-left: var(--space-4); border-left: 3px solid var(--border-strong); font-size: var(--text-lg); line-height: 1.7; }
+        .why-math .term { white-space: nowrap; }
+        @media (max-width: 480px) { .why-math { padding-left: var(--space-3); font-size: var(--text-base); } }
+        .why-terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-4); }
+        .why-terms dd { margin: 0; }
         .why h3 + .row { margin-top: var(--space-3); }
         .why-legend { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: 0 0 var(--space-2); padding: 0; list-style: none; font-size: var(--text-sm); }
         .why-legend i { display: inline-block; width: 24px; margin-right: var(--space-2); vertical-align: middle; }
@@ -166,6 +171,14 @@
             <svg id="washout" height="250" role="img" aria-label="Přetlak ve střední tkáni po vynoření"></svg>
             <p class="fact" id="washoutFact"></p>
             <p class="why-note" id="washoutNote"></p>
+            <h3>Vzorec pro tlak v&nbsp;tkáni</h3>
+            <p>Oba vzorce platí, dokud se nemění hloubka ani plyn. Po přímce, když je tlak v&nbsp;tkáni nad hranicí:</p>
+            <p class="why-math"><span class="term"><var>p</var><sub>tk</sub></span> = <span class="term"><var>p</var><sub>tk,0</sub></span> − <var>t</var> · (<span class="term"><var>p</var><sub>hranice</sub></span> − <span class="term"><var>p</var><sub>dýchaný</sub></span>) / <var>τ</var></p>
+            <p>Po křivce, jako u&nbsp;Bühlmanna:</p>
+            <p class="why-math"><span class="term"><var>p</var><sub>tk</sub></span> = <span class="term"><var>p</var><sub>dýchaný</sub></span> + (<span class="term"><var>p</var><sub>tk,0</sub></span> − <span class="term"><var>p</var><sub>dýchaný</sub></span>) · e<sup>−<var>t</var>/<var>τ</var></sup></p>
+            <p>Dosazeno pro střední tkáň hned po vynoření z&nbsp;tohoto ponoru:</p>
+            <dl class="why-terms" id="lineTerms"></dl>
+            <p id="lineExample"></p>
             <details><summary>Proč to autoři udělali?</summary><p>Chtěli, aby plyn odcházel pomaleji a&nbsp;riziko se sčítalo déle. Výsledkům pokusů to ale odpovídalo líp jen u&nbsp;jedné tkáně. Přímka je tedy volba podle dat, v&nbsp;těle ji nikdo nenaměřil.</p></details>
         </section>
 
@@ -177,6 +190,16 @@
             <input type="range" id="time2" data-time min="0" max="1000" step="1">
             <div class="people" id="people" aria-hidden="true"></div>
             <p id="peopleText"></p>
+            <h3>Vzorec pro riziko</h3>
+            <p>Nejdřív, jak rychle riziko přibývá v&nbsp;jedné tkáni. Když vyjde záporně, počítá se nula:</p>
+            <p class="why-math" id="rateFormula"></p>
+            <p>Pak se to sečte přes celý čas a&nbsp;všechny tři tkáně:</p>
+            <p class="why-math"><var>R</var> = ∫<var>r</var><sub>rychlá</sub>&nbsp;d<var>t</var> + ∫<var>r</var><sub>střední</sub>&nbsp;d<var>t</var> + ∫<var>r</var><sub>pomalá</sub>&nbsp;d<var>t</var></p>
+            <p>A&nbsp;součet se převede na pravděpodobnost:</p>
+            <p class="why-math">riziko = 1 − e<sup>−<var>R</var></sup></p>
+            <dl class="why-terms" id="riskTerms"></dl>
+            <p id="riskExample"></p>
+            <p id="riskTotal"></p>
             <details><summary>Tipni si: kolik rizika přijde až po vynoření?</summary><p id="afterSurfacing"></p></details>
         </section>
 

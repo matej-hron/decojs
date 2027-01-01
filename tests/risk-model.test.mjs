@@ -152,6 +152,28 @@ describe('the page', () => {
         assert.match(text('longestTissue'), /ponoru pomalá tkáň.*Střední vydrží .* po přímce\. Po křivce by to bylo jen/);
     }));
 
+    it('writes out the formulas with the numbers of the dive and model', () => withPage({}, ({ window, text, click }) => {
+        const value = string => Number(string.replace(',', '.'));
+        const checkDive = () => {
+            // Every result equals what the rest of the page shows
+            const [, share] = text('washoutFact').match(/([\d,]+)\u00a0%/);
+            assert.ok(text('riskExample').endsWith(`riziko je ${share}\u00a0%.`), text('riskExample'));
+            assert.ok(text('riskTotal').endsWith(`${text('total')}.`), text('riskTotal'));
+            const [, gain, area, ambient, summed] = text('riskExample').match(/R = ([\d,]+) · (\d+) \/ ([\d,]+) ≈ ([\d,]+)/).map((part, i) => (i ? value(part) : part));
+            near(gain * area / ambient, summed, summed * 0.02);
+            const [, start, slope, hour] = text('lineExample').match(/= ([\d,]+) − ([\d,]+) · t\. Za hodinu klesne na ([\d,]+)/).map((part, i) => (i ? value(part) : part));
+            near(start - 60 * slope, hour, 0.011);
+        };
+        click('[data-set=dive][data-value=shallow]');
+        checkDive();
+        assert.match(text('rateFormula'), /práh/);
+        assert.match(text('origin'), /od jakého přesycení se riziko začne počítat/);
+        click('[data-set=model][data-value=howle2017]');
+        checkDive();
+        // Howle has no threshold
+        assert.doesNotMatch(text('rateFormula') + text('riskTerms'), /práh/);
+    }));
+
     it('says where the straight line of each model ends', () => withPage({}, ({ window, text, click }) => {
         // Parker 1.06 fsw, Howle 0.259 fsw
         for (const [id, pressure] of [['parker1992', '0,033\u00a0bar'], ['howle2017', '0,008\u00a0bar']]) {
