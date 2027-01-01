@@ -140,6 +140,15 @@ describe('the page', () => {
         }
     }));
 
+    it('says that the rate chart is cut off only when it is', () => withPage({ stored: setup() }, ({ window, click }) => {
+        const cut = dive => {
+            click(`[data-set=dive][data-value=${dive}]`);
+            return !window.document.getElementById('cutNote').hidden;
+        };
+        assert.equal(cut('deep'), false);
+        assert.equal(cut('own'), true);
+    }));
+
     it('shows all 14 series and learns step by step', () => withPage({}, ({ window, text, click }) => {
         assert.equal(window.document.querySelectorAll('.trial').length, 14);
         const error = () => Number(text('learningFact').match(/[\d,]+/)[0].replace(',', '.'));

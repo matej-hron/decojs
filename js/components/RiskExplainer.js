@@ -266,6 +266,7 @@ export function initRiskExplainer(root, trialsLoading) {
         const slower = perHour.reduce((high, [, middle, slow]) => Math.max(high, middle + slow), 0.05);
         const step = niceStep(slower * 1.5, 4);
         const top = step * 4;
+        $('cutNote').hidden = perHour.every(([fast, middle, slow]) => fast + middle + slow <= top);
         const p = plot($('rate'), { x: [0, max], y: [top, 0] });
         const y = value => p.y(Math.min(value, top));
         let floor = perHour.map(() => 0);
