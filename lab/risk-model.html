@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jak funguje model rizika - Deco Theory</title>
+    <title>How the risk model works - Deco Theory</title>
 
     <!-- PWA -->
     <link rel="manifest" href="../manifest.json">
@@ -104,7 +104,7 @@
         }
     </style>
 </head>
-<body>
+<body data-i18n-title="nav.experiments.riskModel" data-i18n-title-context="nav.experiments.label">
     <nav class="main-nav">
         <div class="nav-container">
             <a href="../index.html" class="nav-logo">Deco Theory</a>
@@ -118,193 +118,187 @@
         </div>
     </nav>
 
-    <div class="disclaimer-banner" data-i18n="risk.disclaimer"><strong>Tohle je experiment.</strong> Neplánuj podle něj ponor.</div>
+    <div class="disclaimer-banner" data-i18n="risk.disclaimer"><strong>This is an experiment.</strong> The percentages are uncertain and don't apply to any one person. Don't plan a dive with them.</div>
 
     <header class="hero hero-compact">
-        <h1 lang="cs">Jak funguje model rizika</h1>
-        <p class="hero-subtitle" lang="cs">Odkud se bere procento na stránce Riziko DCS v&nbsp;čase, z&nbsp;jakých dat vychází a&nbsp;co nezahrnuje.</p>
-        <p class="language-notice" data-i18n="risk.explain.czechOnly">This page is only in Czech so far.</p>
+        <h1 data-i18n="riskModel.title">How the risk model works</h1>
+        <p class="hero-subtitle" data-i18n="riskModel.subtitle">Where the percentage on the DCS risk over time page comes from, what data it is built on and what it leaves out.</p>
     </header>
 
-    <main class="why" id="why" lang="cs">
+    <main class="why" id="why">
         <section id="ponor">
-            <div class="row" data-choices="dive" role="group" aria-label="Ponor"></div>
-            <div class="row" data-choices="model" role="group" aria-label="Model rizika"></div>
+            <div class="row" data-choices="dive" role="group" aria-label="Dive" data-aria="dive"></div>
+            <div class="row" data-choices="model" role="group" aria-label="Risk model" data-aria="model"></div>
             <p class="why-note" id="ownError" hidden></p>
             <p class="why-total" id="total"></p>
             <p id="totalText"></p>
             <ul class="why-jumps" id="jumps"></ul>
         </section>
 
-        <div class="why-bar"><span id="barText"></span><a id="back" href="risk.html">Zpět ke grafům</a></div>
+        <div class="why-bar"><span id="barText"></span><a id="back" href="risk.html" data-i18n="riskModel.back">Back to the charts</a></div>
 
         <section id="tkane">
-            <h2>Tři tkáně a&nbsp;okolní tlak</h2>
-            <p>Bühlmann počítá s&nbsp;16 tkáněmi, tenhle model jen se třemi: rychlou, střední a&nbsp;pomalou. Nejsou to skutečné orgány, jen zjednodušení pro výpočet. Riziko je dáno tím, jak moc je tkáň přesycená proti okolnímu tlaku a&nbsp;jak dlouho to trvá. Přesycení je v&nbsp;grafu část pruhu vpravo od svislé čáry.</p>
-            <svg id="profile" height="170" role="img" aria-label="Profil ponoru a zvolený okamžik"></svg>
-            <div class="now"><label for="time1">Posuň čas</label><span data-moment></span></div>
+            <h2 data-i18n="riskModel.tissues.title">Three tissues and ambient pressure</h2>
+            <p data-i18n="riskModel.tissues.text">Bühlmann works with 16 tissues, this model with only three: fast, middle and slow. They are not real organs, just a simplification for the calculation. The risk depends on how supersaturated a tissue is against ambient pressure and for how long. In the chart, supersaturation is the part of the bar to the right of the vertical line.</p>
+            <svg id="profile" height="170" role="img" aria-label="Dive profile and the chosen moment" data-aria="profile"></svg>
+            <div class="now"><label for="time1" data-i18n="riskModel.moveTime">Move the time</label><span data-moment></span></div>
             <input type="range" id="time1" data-time min="0" max="1000" step="1">
             <div id="tubes"></div>
-            <details><summary>Tipni si: která tkáň zůstane nad okolním tlakem nejdéle?</summary><p id="longestTissue"></p></details>
+            <details><summary data-i18n="riskModel.tissues.ask">Take a guess: which tissue stays above ambient pressure the longest?</summary><p id="longestTissue"></p></details>
         </section>
 
         <section id="primka">
-            <h2>Jedna tkáň se vysycuje po přímce</h2>
-            <p>Všechny tři tkáně se sytí exponenciálně a&nbsp;rychlá a&nbsp;pomalá se tak i&nbsp;vysycují. Střední tkáň se vysycuje po přímce, dokud je její přesycení větší než <span data-line-ends></span>. Pod touto hranicí už i&nbsp;ona klesá exponenciálně.</p>
-            <h3>Během ponoru a&nbsp;při výstupu</h3>
-            <p>Rychlost, jakou tkáň po přímce ztrácí plyn, nezávisí na tom, kolik ho v&nbsp;ní je. Rozhoduje jen mezera mezi hranicí a&nbsp;dýchaným tlakem. Hranice je okolní tlak plus <span data-line-ends></span>, takže se při výstupu s&nbsp;každým metrem mění, a&nbsp;s&nbsp;ní i&nbsp;sklon přímky.</p>
-            <p class="why-formula">sklon přímky = (hranice − dýchaný tlak) / časová konstanta</p>
+            <h2 data-i18n="riskModel.line.title">One tissue off-gasses along a straight line</h2>
+            <p data-i18n="riskModel.line.text">All three tissues on-gas exponentially, and the fast and slow ones off-gas that way too. The middle tissue off-gasses along a straight line as long as its supersaturation is more than <span data-line-ends></span>. Below that it falls exponentially as well.</p>
+            <h3 data-i18n="riskModel.line.diveTitle">During the dive and the ascent</h3>
+            <p data-i18n="riskModel.line.diveText">How fast a tissue loses gas along the straight line doesn't depend on how much gas is in it. Only the gap between the crossover pressure and the breathed pressure matters. The crossover pressure is ambient pressure plus <span data-line-ends></span>, so it changes with every metre of the ascent, and the slope of the line changes with it.</p>
+            <p class="why-formula" data-i18n="riskModel.line.slope">slope of the line = (crossover pressure − breathed pressure) / time constant</p>
             <p id="slopeTerms"></p>
-            <p><b>Proč je mezera v&nbsp;hloubce větší?</b> Hranice roste s&nbsp;celým okolním tlakem, dýchaný tlak jen s&nbsp;jeho dusíkem, a&nbsp;toho je ve vzduchu 79&nbsp;%. Mezera je rozdíl obou, v&nbsp;grafu šedý pás. Na vzduchu:</p>
+            <p data-i18n="riskModel.line.gapWhy"><b>Why is the gap larger at depth?</b> The crossover pressure grows with all of the ambient pressure, the breathed pressure only with its nitrogen, which is 79&nbsp;% of air. The gap is the difference of the two, the grey band in the chart. On air:</p>
             <div class="why-math why-sum" id="gapSum"></div>
             <p id="gapText"></p>
             <p id="gapGas"></p>
-            <p>Sklon se mezi zastávkami mění málo. Tečkovaná čára proto ukazuje, kudy by tlak pokračoval, kdyby rychlost ze zvoleného času zůstala stejná.</p>
+            <p data-i18n="riskModel.line.dotted">The slope changes only a little between stops. That is why the dotted line shows where the pressure would go if the rate at the chosen time stayed the same.</p>
             <ul class="why-legend">
-                <li><i style="border-top: 3px solid var(--risk-middle)"></i>střední tkáň, po přímce</li>
-                <li><i style="border-top: 3px dashed var(--risk-middle)"></i>střední tkáň, po křivce</li>
-                <li><i style="border-top: 3px dotted var(--risk-middle)"></i>stejná rychlost od zvoleného času</li>
-                <li><i style="border-top: 2px solid var(--text)"></i>hranice</li>
-                <li><i style="border-top: 2px dashed var(--soft)"></i>dýchaný tlak</li>
+                <li><i style="border-top: 3px solid var(--risk-middle)"></i><span data-i18n="riskModel.legend.line">middle tissue, straight line</span></li>
+                <li><i style="border-top: 3px dashed var(--risk-middle)"></i><span data-i18n="riskModel.legend.curve">middle tissue, curve</span></li>
+                <li><i style="border-top: 3px dotted var(--risk-middle)"></i><span data-i18n="riskModel.legend.steady">same rate from the chosen time</span></li>
+                <li><i style="border-top: 2px solid var(--text)"></i><span data-i18n="riskModel.legend.crossover">crossover pressure</span></li>
+                <li><i style="border-top: 2px dashed var(--soft)"></i><span data-i18n="riskModel.legend.breathed">breathed pressure</span></li>
             </ul>
-            <svg id="slope" height="460" role="img" aria-label="Tlak ve střední tkáni, hranice a dýchaný tlak během ponoru"></svg>
-            <div class="now"><label for="slopeTime">Posuň čas</label><span id="slopeMoment"></span></div>
+            <svg id="slope" height="460" role="img" aria-label="Pressure in the middle tissue, crossover pressure and breathed pressure during the dive" data-aria="slope"></svg>
+            <div class="now"><label for="slopeTime" data-i18n="riskModel.moveTime">Move the time</label><span id="slopeMoment"></span></div>
             <input type="range" id="slopeTime" min="0" max="1000" step="1">
             <p class="fact" id="slopeFact"></p>
             <p id="slopeText"></p>
             <p class="why-note" id="slopeNote"></p>
-            <details><summary>Tipni si: kde se tkáň vysycuje rychleji, na zastávce, nebo na hladině?</summary><p>Na zastávce, pokud je tkáň nad hranicí. Mezera mezi hranicí a&nbsp;dýchaným tlakem je tam větší než na hladině. Takhle to vychází u&nbsp;tohoto ponoru:</p><div id="slopeTable"></div></details>
-            <h3>Po vynoření: přímka proti křivce</h3>
-            <div class="row" data-choices="curve" role="group" aria-label="Vysycování střední tkáně"></div>
-            <svg id="washout" height="250" role="img" aria-label="Přesycení střední tkáně po vynoření"></svg>
+            <details><summary data-i18n="riskModel.line.slopeAsk">Take a guess: where does the tissue off-gas faster, at a stop or at the surface?</summary><p data-i18n="riskModel.line.slopeAnswer">At a stop, if the tissue is above the crossover pressure. The gap between the crossover pressure and the breathed pressure is larger there than at the surface. For this dive it comes out like this:</p><div id="slopeTable"></div></details>
+            <h3 data-i18n="riskModel.line.afterTitle">After surfacing: line against curve</h3>
+            <div class="row" data-choices="curve" role="group" aria-label="Off-gassing of the middle tissue" data-aria="curve"></div>
+            <svg id="washout" height="250" role="img" aria-label="Supersaturation of the middle tissue after surfacing" data-aria="washout"></svg>
             <p class="fact" id="washoutFact"></p>
             <p class="why-note" id="washoutNote"></p>
-            <h3>Vzorec pro tlak v&nbsp;tkáni</h3>
-            <p>Oba vzorce platí, dokud se nemění hloubka ani plyn. Po přímce, když je tlak v&nbsp;tkáni nad hranicí:</p>
-            <p class="why-math"><span class="term"><var>p</var><sub>tk</sub></span> = <span class="term"><var>p</var><sub>tk,0</sub></span> − <var>t</var> · (<span class="term"><var>p</var><sub>hranice</sub></span> − <span class="term"><var>p</var><sub>dýchaný</sub></span>) / <var>τ</var></p>
-            <p>Po křivce, jako u&nbsp;Bühlmanna:</p>
-            <p class="why-math"><span class="term"><var>p</var><sub>tk</sub></span> = <span class="term"><var>p</var><sub>dýchaný</sub></span> + (<span class="term"><var>p</var><sub>tk,0</sub></span> − <span class="term"><var>p</var><sub>dýchaný</sub></span>) · e<sup>−<var>t</var>/<var>τ</var></sup></p>
-            <p>Jak se počítá hranice a&nbsp;dýchaný tlak, je <a href="#gapSum">u&nbsp;grafu výš</a>. Dosazeno pro střední tkáň hned po vynoření z&nbsp;tohoto ponoru:</p>
+            <h3 data-i18n="riskModel.line.formulaTitle">Formula for the pressure in the tissue</h3>
+            <p data-i18n="riskModel.line.formulaLine">Both formulas hold as long as neither depth nor gas changes. Along the straight line, when the pressure in the tissue is above the crossover pressure:</p>
+            <p class="why-math"><span class="term"><var>p</var><sub data-i18n="riskModel.index.tissue">t</sub></span> = <span class="term"><var>p</var><sub><span data-i18n="riskModel.index.tissue">t</span>,0</sub></span> − <var>t</var> · (<span class="term"><var>p</var><sub data-i18n="riskModel.index.crossover">crossover</sub></span> − <span class="term"><var>p</var><sub data-i18n="riskModel.index.breathed">breathed</sub></span>) / <var>τ</var></p>
+            <p data-i18n="riskModel.line.formulaCurve">Along the curve, as in Bühlmann:</p>
+            <p class="why-math"><span class="term"><var>p</var><sub data-i18n="riskModel.index.tissue">t</sub></span> = <span class="term"><var>p</var><sub data-i18n="riskModel.index.breathed">breathed</sub></span> + (<span class="term"><var>p</var><sub><span data-i18n="riskModel.index.tissue">t</span>,0</sub></span> − <span class="term"><var>p</var><sub data-i18n="riskModel.index.breathed">breathed</sub></span>) · e<sup>−<var>t</var>/<var>τ</var></sup></p>
+            <p data-i18n="riskModel.line.formulaNumbers">How the crossover and breathed pressures are calculated is shown <a href="#gapSum">at the chart above</a>. With the numbers of the middle tissue right after surfacing from this dive:</p>
             <dl class="why-terms" id="lineTerms"></dl>
             <p id="lineExample"></p>
-            <details><summary>Proč to autoři udělali?</summary><p>Chtěli, aby plyn odcházel pomaleji a&nbsp;riziko se sčítalo déle. Výsledkům pokusů to ale odpovídalo líp jen u&nbsp;jedné tkáně. Přímka je tedy volba podle dat, v&nbsp;těle ji nikdo nenaměřil.</p></details>
+            <details><summary data-i18n="riskModel.line.whyAsk">Why did the authors do this?</summary><p data-i18n="riskModel.line.whyAnswer">They wanted the gas to leave more slowly and the risk to add up for longer. But it matched the results of the trials better in only one tissue. So the straight line is a choice based on data, nobody has measured it in the body.</p></details>
         </section>
 
         <section id="soucet">
-            <h2>Plocha je riziko</h2>
-            <p>Výška grafu říká, jak rychle riziko právě přibývá. Kolik ho je celkem, ukazuje plocha pod křivkou. Oranžové špičky jsou ve skutečnosti vyšší, graf je nahoře uříznutý.</p>
-            <svg id="rate" height="230" role="img" aria-label="Kdy riziko vzniká"></svg>
-            <div class="now"><label for="time2">Posuň čas</label><span data-moment></span></div>
+            <h2 data-i18n="riskModel.area.title">The area is the risk</h2>
+            <p data-i18n="riskModel.area.text">The height of the chart says how fast risk is being added at that moment. How much there is in total is the area under the curve. The orange peaks are really higher, the chart is cut off at the top.</p>
+            <svg id="rate" height="230" role="img" aria-label="When the risk arises" data-aria="rate"></svg>
+            <div class="now"><label for="time2" data-i18n="riskModel.moveTime">Move the time</label><span data-moment></span></div>
             <input type="range" id="time2" data-time min="0" max="1000" step="1">
             <div class="people" id="people" aria-hidden="true"></div>
             <p id="peopleText"></p>
-            <h3>Vzorec pro riziko</h3>
-            <p>Nejdřív, jak rychle riziko přibývá v&nbsp;jedné tkáni. Když vyjde záporně, počítá se nula:</p>
+            <h3 data-i18n="riskModel.area.formulaTitle">Formula for the risk</h3>
+            <p data-i18n="riskModel.area.formulaRate">First, how fast risk is added in one tissue. If it comes out negative, it counts as zero:</p>
             <p class="why-math" id="rateFormula"></p>
-            <p>Pak se to sečte přes celý čas a&nbsp;všechny tři tkáně:</p>
-            <p class="why-math"><var>R</var> = ∫<var>r</var><sub>rychlá</sub>&nbsp;d<var>t</var> + ∫<var>r</var><sub>střední</sub>&nbsp;d<var>t</var> + ∫<var>r</var><sub>pomalá</sub>&nbsp;d<var>t</var></p>
-            <p>A&nbsp;součet se převede na pravděpodobnost:</p>
-            <p class="why-math">riziko = 1 − e<sup>−<var>R</var></sup></p>
+            <p data-i18n="riskModel.area.formulaSum">Then it is summed over the whole time and all three tissues:</p>
+            <p class="why-math"><var>R</var> = ∫<var>r</var><sub data-i18n="riskModel.short.fast">fast</sub>&nbsp;d<var>t</var> + ∫<var>r</var><sub data-i18n="riskModel.short.middle">middle</sub>&nbsp;d<var>t</var> + ∫<var>r</var><sub data-i18n="riskModel.short.slow">slow</sub>&nbsp;d<var>t</var></p>
+            <p data-i18n="riskModel.area.formulaShare">And the sum is turned into a probability:</p>
+            <p class="why-math"><span data-i18n="riskModel.risk">risk</span> = 1 − e<sup>−<var>R</var></sup></p>
             <dl class="why-terms" id="riskTerms"></dl>
             <p id="riskExample"></p>
             <p id="riskTotal"></p>
-            <details><summary>Tipni si: kolik rizika přijde až po vynoření?</summary><p id="afterSurfacing"></p></details>
+            <details><summary data-i18n="riskModel.area.ask">Take a guess: how much of the risk comes only after surfacing?</summary><p id="afterSurfacing"></p></details>
         </section>
 
         <section id="konstanty">
-            <h2>Co je z&nbsp;fyziky a&nbsp;co z&nbsp;dat</h2>
-            <p>Stavbu modelu navrhli autoři: tři tkáně, přesycení a&nbsp;jeho součet v&nbsp;čase. Podle pokusných ponorů se pak nastavilo jen <b id="learned"></b>. V&nbsp;těle je nikdo nenaměřil. Jsou vybraná tak, aby model co nejlíp odpovídal tomu, jak ponory dopadly.</p>
+            <h2 data-i18n="riskModel.origin.title">What comes from physics and what from data</h2>
+            <p data-i18n="riskModel.origin.text">The authors designed the structure of the model: three tissues, supersaturation and its sum over time. Only <b id="learned"></b> were then set by the trial dives. Nobody measured them in the body. They are chosen so that the model matches the outcomes of the dives as well as possible.</p>
             <ol class="origin" id="origin"></ol>
             <p id="trainedOn"></p>
         </section>
 
         <section id="data">
-            <h2>Na čem se model učil</h2>
-            <p>Parker měl 2383 pokusných ponorů ve 14 sériích. 131 z&nbsp;nich skončilo DCS. Takhle vypadá jeden záznam:</p>
+            <h2 data-i18n="riskModel.data.title">What the model learned from</h2>
+            <p data-i18n="riskModel.data.text">Parker had 2383 trial dives in 14 series. 131 of them ended in DCS. This is what one record looks like:</p>
             <svg id="record" height="200" role="img" aria-labelledby="recordText"></svg>
             <p class="fact" id="recordFact"></p>
             <p id="recordText"></p>
-            <div class="row"><button type="button" id="nextRecord">Další záznam</button><button type="button" id="nextCase">Další s&nbsp;DCS</button></div>
-            <p class="why-note">Autoři měli navíc celý průběh hloubky a&nbsp;dýchané plyny. Náš seznam obsahuje jen tyhle údaje, proto je výstup nakreslený čárkovaně. Věk ani kondici neuvádí.</p>
-            <h3>Čtrnáct sérií pokusů</h3>
-            <p>Délka pruhu je počet ponorů, červená část jsou případy DCS.</p>
+            <div class="row"><button type="button" id="nextRecord" data-i18n="riskModel.data.next">Next record</button><button type="button" id="nextCase" data-i18n="riskModel.data.nextCase">Next with DCS</button></div>
+            <p class="why-note" data-i18n="riskModel.data.note">The authors also had the whole depth profile and the gases breathed. Our list only has these values, so the ascent is drawn dashed. It gives neither age nor fitness.</p>
+            <h3 data-i18n="riskModel.data.setsTitle">Fourteen series of trials</h3>
+            <p data-i18n="riskModel.data.setsText">The length of a bar is the number of dives, the red part is the cases of DCS.</p>
             <div id="trials"></div>
-            <details><summary>Tipni si: které ponory ovlivnily model víc, než odpovídá jejich počtu?</summary><p id="saturationText"></p></details>
+            <details><summary data-i18n="riskModel.data.ask">Take a guess: which dives shaped the model more than their number suggests?</summary><p id="saturationText"></p></details>
         </section>
 
         <section id="priznaky">
-            <h2>Kdy přišly příznaky</h2>
-            <p>Model se neučil jen z&nbsp;toho, jestli DCS přišla, ale i&nbsp;kdy. Každá čárka je jeden záznam s&nbsp;DCS. Začíná chvílí, kdy byl člověk ještě v&nbsp;pořádku, a&nbsp;končí, když už příznaky měl.</p>
+            <h2 data-i18n="riskModel.onset.title">When the symptoms came</h2>
+            <p data-i18n="riskModel.onset.text">The model learned not only from whether DCS came, but also from when. Each line is one record with DCS. It starts when the person was still fine and ends when they already had symptoms.</p>
             <svg id="onset" height="330" role="img" aria-labelledby="onsetText"></svg>
             <p id="onsetText"></p>
         </section>
 
         <section id="chyba">
-            <h2>Jak se měří chyba</h2>
-            <p>Je to jako hodnotit předpověď počasí. Když meteorolog řekne, že bude pršet s&nbsp;pravděpodobností 1&nbsp;%, a&nbsp;pak prší, dostane velkou pokutu. Když řekne 50&nbsp;%, dostane menší. Pokuta je záporný logaritmus pravděpodobnosti, kterou předpověď dala tomu, co se opravdu stalo.</p>
-            <p>Vezmi jeden skutečný záznam: 40&nbsp;m, 20&nbsp;minut, 84&nbsp;lidí, 2&nbsp;případy DCS. Jakou předpověď jim má model dát?</p>
-            <svg id="penalty" height="240" role="img" aria-label="Chyba podle předpovědi"></svg>
-            <div class="now"><label for="forecast">Předpověď pro každého</label><span id="forecastValue"></span></div>
+            <h2 data-i18n="riskModel.error.title">How the error is measured</h2>
+            <p data-i18n="riskModel.error.weather">It is like scoring a weather forecast. When the forecaster says there is a 1&nbsp;% chance of rain and it rains, the penalty is large. When they say 50&nbsp;%, it is smaller. The penalty is the negative logarithm of the probability that the forecast gave to what really happened.</p>
+            <p data-i18n="riskModel.error.record">Take one real record: 40&nbsp;m, 20&nbsp;minutes, 84 people, 2 cases of DCS. What forecast should the model give them?</p>
+            <svg id="penalty" height="240" role="img" aria-label="Error by forecast" data-aria="penalty"></svg>
+            <div class="now"><label for="forecast" data-i18n="riskModel.error.label">Forecast for each person</label><span id="forecastValue"></span></div>
             <input type="range" id="forecast" min="0" max="100" step="0.5">
             <p class="fact" id="penaltyFact"></p>
             <p id="penaltyText"></p>
-            <details><summary>Tipni si: při jaké předpovědi je chyba nejmenší?</summary><p>Při 2&nbsp;z&nbsp;84, tedy 2,4&nbsp;%. U&nbsp;jednoho záznamu je to snadné. Model ale musí stejnými čísly vystihnout stovky různých ponorů, a&nbsp;proto se u&nbsp;každého trochu splete. Hledá se nejmenší součet.</p></details>
+            <details><summary data-i18n="riskModel.error.ask">Take a guess: which forecast gives the smallest error?</summary><p data-i18n="riskModel.error.answer">2 in 84, that is 2.4&nbsp;%. For one record it is easy. But the model has to describe hundreds of different dives with the same numbers, so it is a little wrong about each. What is looked for is the smallest sum.</p></details>
         </section>
 
         <section id="uceni">
-            <h2>Jak se váhy upravují</h2>
-            <p>Teď totéž pro 1629 ponorů najednou. Změň váhu střední tkáně. Model pro každý ponor spočítá novou předpověď a&nbsp;všechny chyby se sečtou. Křivka má tvar údolí a&nbsp;hledá se jeho dno.</p>
-            <svg id="valley" height="250" role="img" aria-label="Součet chyb podle váhy střední tkáně"></svg>
-            <div class="now"><label for="weight">Váha střední tkáně</label><span id="weightValue"></span></div>
+            <h2 data-i18n="riskModel.learning.title">How the weights are adjusted</h2>
+            <p data-i18n="riskModel.learning.text">Now the same for 1629 dives at once. Change the weight of the middle tissue. The model works out a new forecast for every dive and all the errors are added up. The curve has the shape of a valley and we are looking for its bottom.</p>
+            <svg id="valley" height="250" role="img" aria-label="Sum of errors by the weight of the middle tissue" data-aria="valley"></svg>
+            <div class="now"><label for="weight" data-i18n="riskModel.learning.label">Weight of the middle tissue</label><span id="weightValue"></span></div>
             <input type="range" id="weight" min="0" max="400" step="1">
             <p class="fact" id="learningFact"></p>
             <p id="learningText" aria-live="polite"></p>
             <div class="row">
-                <button type="button" id="oneStep">Udělej jeden krok</button>
-                <button type="button" id="toBottom">Dojdi na dno</button>
-                <button type="button" id="allWeights">Uprav všechny tři váhy</button>
-                <button type="button" id="parkerWeights">Zpět na Parkerovy váhy</button>
+                <button type="button" id="oneStep" data-i18n="riskModel.learning.one">Take one step</button>
+                <button type="button" id="toBottom" data-i18n="riskModel.learning.bottom">Go to the bottom</button>
+                <button type="button" id="allWeights" data-i18n="riskModel.learning.all">Adjust all three weights</button>
+                <button type="button" id="parkerWeights" data-i18n="riskModel.learning.parker">Back to Parker's weights</button>
             </div>
             <div id="weights"></div>
-            <p>Algoritmus se v&nbsp;každém kroku zeptá na sklon: když váhu kousek zvýším, chyba klesne, nebo vzroste? Jde dolů a&nbsp;podle toho, jak se údolí zakřivuje, odhadne, jak daleko je dno. U&nbsp;dna se kroky samy zkrátí. Tahle metoda se jmenuje Marquardtova a&nbsp;použil ji i&nbsp;Parker.</p>
-            <details><summary>Proč tu nevyjdou Parkerova čísla?</summary><p>Učíme jeho model na jiných datech. Tahle sbírka má jen ponory na vzduch bez zastávek, u&nbsp;kterých známe celý profil. Chybí v&nbsp;ní ponory na celé dny, podle kterých se u&nbsp;Parkera nastavila hlavně pomalá tkáň. Chybí i&nbsp;úniky z&nbsp;ponorky, podle kterých se nejspíš nastavila rychlá. Z&nbsp;jiných dat vyjdou jiné váhy.</p><p>Zjednodušili jsme i&nbsp;učení: počítá se, jestli DCS přišla, ne kdy. Lehké příznaky bereme jako žádné, Parker je počítal jako desetinu případu. Parker nastavoval i&nbsp;rychlost tkání, my jen tři váhy.</p></details>
-            <details><summary>Tipni si: proč nedat modelu 40 takových čísel, když by výsledkům odpovídal ještě líp?</summary><p>Naučil by se nazpaměť náhody v&nbsp;těch pár desítkách případů a&nbsp;u&nbsp;nových ponorů by se pletl. Říká se tomu přeučení. Parker proto přidal další číslo, jen když se chyba zmenšila dost na to, aby to nebyla náhoda.</p></details>
+            <p data-i18n="riskModel.learning.how">At each step the algorithm asks about the slope: if I raise the weight a little, does the error fall or grow? It goes downhill and estimates from the curvature of the valley how far the bottom is. Near the bottom the steps get shorter by themselves. This is called Marquardt's method, and Parker used it too.</p>
+            <details><summary data-i18n="riskModel.learning.whyAsk">Why don't Parker's numbers come out here?</summary><p data-i18n="riskModel.learning.whyData">We are training his model on other data. This collection only has no-stop air dives for which we know the whole profile. It lacks the dives lasting whole days, which mostly set the slow tissue in Parker's model. It also lacks the submarine escapes, which most likely set the fast one. Different data give different weights.</p><p data-i18n="riskModel.learning.whySimple">We also simplified the learning: it counts whether DCS came, not when. We treat marginal symptoms as none, Parker counted them as a tenth of a case. Parker also adjusted the speed of the tissues, we only adjust the three weights.</p></details>
+            <details><summary data-i18n="riskModel.learning.overAsk">Take a guess: why not give the model 40 such numbers, if it would match the results even better?</summary><p data-i18n="riskModel.learning.overAnswer">It would learn by heart the chance events in those few dozen cases and get new dives wrong. This is called overfitting. That is why Parker added another number only when the error fell by enough for it not to be chance.</p></details>
         </section>
 
         <section id="mapa">
-            <h2>Je tvůj ponor mezi těmi pokusnými?</h2>
-            <div class="row" data-choices="map" role="group" aria-label="Sbírka ponorů"></div>
+            <h2 data-i18n="riskModel.map.title">Is your dive among the trial dives?</h2>
+            <div class="row" data-choices="map" role="group" aria-label="Collection of dives" data-aria="collection"></div>
             <p id="mapText"></p>
-            <svg id="map" height="380" role="img" aria-label="Mapa pokusných ponorů podle hloubky a času na dně"></svg>
+            <svg id="map" height="380" role="img" aria-label="Map of the trial dives by depth and bottom time" data-aria="map"></svg>
             <div class="pair">
-                <div><div class="now"><label for="mapDepth">Hloubka</label><span id="mapDepthValue"></span></div><input type="range" id="mapDepth" min="6" max="80" step="1"></div>
-                <div><div class="now"><label for="mapTime">Čas na dně</label><span id="mapTimeValue"></span></div><input type="range" id="mapTime" min="0" max="100" step="0.5"></div>
+                <div><div class="now"><label for="mapDepth" data-i18n="riskModel.map.depth">Depth</label><span id="mapDepthValue"></span></div><input type="range" id="mapDepth" min="6" max="80" step="1"></div>
+                <div><div class="now"><label for="mapTime" data-i18n="riskModel.map.time">Bottom time</label><span id="mapTimeValue"></span></div><input type="range" id="mapTime" min="0" max="100" step="0.5"></div>
             </div>
             <p class="fact" id="nearFact"></p>
             <p id="nearText"></p>
-            <details><summary>Tipni si: znamená 0 DCS z&nbsp;50 ponorů, že je to bezpečné?</summary><p>Ne. I&nbsp;kdyby skutečné riziko bylo několik procent, nula z&nbsp;50 by mohla vyjít náhodou. Hrubý odhad horní meze je asi 6&nbsp;%. Rámeček uvnitř mapy říká „podobné ponory někdo zkoušel“, ne „je to v&nbsp;pořádku“.</p></details>
+            <details><summary data-i18n="riskModel.map.ask">Take a guess: does 0 DCS in 50 dives mean that it is safe?</summary><p data-i18n="riskModel.map.answer">No. Even if the real risk were a few percent, zero in 50 could come out by chance. A rough estimate of the upper limit is about 6&nbsp;%. The frame on the map says “someone has tried similar dives”, not “it is all right”.</p></details>
         </section>
 
         <section id="nevi">
-            <h2>Co model neví</h2>
-            <p>Největší nejistota není na první pohled vidět. V&nbsp;tkáni není jen dusík, trochu tlaku přidává i&nbsp;kyslík a&nbsp;oxid uhličitý. Kolik přesně, články neuvádějí. Doplnili jsme to podle hodnot, se kterými počítalo americké námořnictvo. Zkus tu hodnotu změnit.</p>
-            <svg id="guess" height="230" role="img" aria-label="Jak procento závisí na doplněném tlaku"></svg>
-            <div class="now"><label for="metabolic">Tlak, který jsme doplnili</label><span id="metabolicValue"></span></div>
+            <h2 data-i18n="riskModel.unknown.title">What the model doesn't know</h2>
+            <p data-i18n="riskModel.unknown.text">The largest uncertainty can't be seen at first sight. Nitrogen isn't the only gas in a tissue, oxygen and carbon dioxide add a little pressure too. The papers don't say exactly how much. We filled it in from the values the US Navy worked with. Try changing it.</p>
+            <svg id="guess" height="230" role="img" aria-label="How the percentage depends on the pressure filled in" data-aria="guess"></svg>
+            <div class="now"><label for="metabolic" data-i18n="riskModel.unknown.label">The pressure we filled in</label><span id="metabolicValue"></span></div>
             <input type="range" id="metabolic" min="0" max="6" step="0.1">
             <p class="fact" id="guessFact"></p>
-            <p class="why-note">Hodnoty, které jsme zvolili pro Parkera a&nbsp;pro Howlea, se samy liší o&nbsp;0,046&nbsp;bar. Tak velký krok je v&nbsp;grafu vyznačený na obě strany.</p>
+            <p class="why-note" data-i18n="riskModel.unknown.note">The values we chose for Parker and for Howle differ by 0.046&nbsp;bar. A step of that size is marked on both sides in the chart.</p>
             <ul>
-                <li><b>Není to tvoje riziko.</b> Je to podíl ve velké skupině takových ponorů. Věk, kondici, zimu ani námahu model nezná.</li>
-                <li><b>Načasování není přesné.</b> Howle s&nbsp;kolegy píšou, že jejich model před vynořením čeká příznaků málo a&nbsp;zhruba po třech hodinách moc.</li>
-                <li><b>Nezná helium</b> a&nbsp;pro ponory ve vyšší nadmořské výšce je výsledek jen hrubý odhad.</li>
-                <li><b>Plánovat se podle něj nemá.</b> Howle s&nbsp;kolegy před tím varují, dokud ho neověří další pokusy s&nbsp;lidmi.</li>
+                <li data-i18n="riskModel.unknown.risk"><b>It isn't your risk.</b> It is the share in a large group of such dives. The model knows nothing about age, fitness, cold or exertion.</li>
+                <li data-i18n="riskModel.unknown.timing"><b>The timing isn't exact.</b> Howle and colleagues write that their model expects too few symptoms before surfacing and too many after about three hours.</li>
+                <li data-i18n="riskModel.unknown.helium"><b>It doesn't know helium</b>, and for dives at altitude the result is only a rough estimate.</li>
+                <li data-i18n="riskModel.unknown.planning"><b>It isn't meant for planning.</b> Howle and colleagues warn against that until further trials with people confirm it.</li>
             </ul>
-            <p class="why-note"><strong>Zdroje</strong>:
-                <a href="https://apps.dtic.mil/sti/pdfs/ADA257613.pdf">Parker et al. 1992</a> (model),
-                <a href="https://doi.org/10.1371/journal.pone.0172665">Howle et al. 2017</a> (model),
-                <a href="https://apps.dtic.mil/sti/pdfs/ADA259090.pdf">Weathersby et al. 1992</a> (seznam Parkerových ponorů, čtený ze skenu, poslední číslice jsou místy nejisté),
-                <a href="https://apps.dtic.mil/sti/pdfs/ADA540674.pdf">DTIC ADA540674</a> (ponory bez zastávek),
-                <a href="https://apps.dtic.mil/sti/pdfs/ADA561618.pdf">NEDU TR 11-06</a> (mělké a&nbsp;hluboké zastávky)</p>
+            <p class="why-note" data-i18n="riskModel.unknown.sources"><strong>Sources</strong>: <a href="https://apps.dtic.mil/sti/pdfs/ADA257613.pdf">Parker et al. 1992</a> (model), <a href="https://doi.org/10.1371/journal.pone.0172665">Howle et al. 2017</a> (model), <a href="https://apps.dtic.mil/sti/pdfs/ADA259090.pdf">Weathersby et al. 1992</a> (list of Parker's dives, read from a scan, the last digits are uncertain in places), <a href="https://apps.dtic.mil/sti/pdfs/ADA540674.pdf">DTIC ADA540674</a> (no-stop dives), <a href="https://apps.dtic.mil/sti/pdfs/ADA561618.pdf">NEDU TR 11‑06</a> (shallow and deep stops)</p>
         </section>
     </main>
 
@@ -320,10 +314,6 @@
         import { initRiskExplainer } from '../js/components/RiskExplainer.js';
         createLanguageSwitcher();
         await initI18n();
-        const notice = document.querySelector('.language-notice');
-        const showNotice = () => { notice.hidden = document.documentElement.lang === 'cs'; };
-        document.addEventListener('languagechange', showNotice);
-        showNotice();
         initRiskExplainer(document.getElementById('why'), fetch('../data/risk-trials.json').then(answer => answer.json()));
     </script>
 </body>

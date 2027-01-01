@@ -767,7 +767,7 @@ The page takes `?dive=own|shallow|deep` and `?model=parker1992|howle2017` from t
 
 ### `RiskExplainer.js`
 
-`lab/risk-model.html` (menu item Experiments, Czech only for now) explains the models of `RiskLab.js` on the reader's dive: the three tissues, the straight-line washout, the area under the rate, the trial dives, how the error is measured and the gains adjusted, and what the models don't know. `initRiskExplainer(root, trialsLoading)` draws it in SVG. It reads `?dive`, `?model` and `?stop` (minutes added to the last stop) and the dive open in the sandbox.
+`lab/risk-model.html` (menu item Experiments) explains the models of `RiskLab.js` on the reader's dive: the three tissues, the straight-line washout, the area under the rate, the trial dives, how the error is measured and the gains adjusted, and what the models don't know. `initRiskExplainer(root, trialsLoading)` draws it in SVG. It reads `?dive`, `?model` and `?stop` (minutes added to the last stop) and the dive open in the sandbox. Its texts are under `riskModel` in `locales/`: fixed ones through `data-i18n`, chart names through `data-aria`, the rest through `t()` with `{gaps}`, drawn again on `languagechange`.
 
 `data/risk-trials.json` holds the trial dives: `parker`, the 14 data sets Parker et al. learned from (2383 dives, 131 DCS, without stops and gases), and `noStop`, 1629 no-stop air dives (55 DCS) for the learning demonstration. Its `source` fields name the reports.
 
