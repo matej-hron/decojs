@@ -4,7 +4,7 @@
  */
 
 import {
-    analyseDive, hasHelium, lengthenLastStop, NEDU_TRIAL, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, setupDive, valueAt
+    analyseDive, gridStep, hasHelium, lengthenLastStop, NEDU_TRIAL, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, setupDive, valueAt
 } from '../risk/riskDive.js';
 import { loadCurrentProfile, loadProfiles, saveCurrentProfile } from '../sandboxProfiles.js';
 import { DiveSetupEditor } from './DiveSetupEditor.js';
@@ -13,7 +13,7 @@ import { fmtNum } from '../format.js';
 import { translate } from '../i18n.js';
 
 const NBSP = '\u00a0';
-const AXIS_WIDTH = 58;
+const AXIS_WIDTH = 64;
 const AFTER_DIVE = { dive: 30, hours: 240, day: 1440 };
 const MODEL_NAMES = { parker1992: 'Parker 1992', howle2017: 'Howle 2017' };
 const TISSUES = ['fast', 'middle', 'slow'];
@@ -92,12 +92,12 @@ export function initRiskLab(root) {
         for (const id of RISK_MODELS) $(`[data-total=${id}]`).textContent = percent(dive.models[id].probability);
         $('[data-total=gf]').textContent = percent(dive.peakGf, 0);
         $('[data-total=after]').textContent = percent(dive.models[state.model].shareAfterSurfacing, 0);
-        const { tissues } = dive.models[state.model];
+        const { tissues, probability } = dive.models[state.model];
         TISSUES.forEach((name, i) => {
-            $(`[data-tissue=${name}]`).textContent = fill(text('tissue', '{name}, half-time {halfTime}: {share} of the risk'), {
+            $(`[data-tissue=${name}]`).textContent = fill(text('tissue', '{name} (half-time {halfTime}): {risk}'), {
                 name: text(`tissues.${name}`, name),
                 halfTime: duration(tissues[i].halfTime),
-                share: percent(tissues[i].share, 0)
+                risk: percent(tissues[i].share * probability, 2)
             });
         });
         $('.risk-altitude').hidden = !(dive.altitude > 0);
@@ -134,7 +134,16 @@ export function initRiskLab(root) {
         }
     };
 
-    function options(dive, y, last) {
+    /** Right edge of the charts and the distance of their vertical lines, minutes. */
+    function timeAxis(dive) {
+        const max = Math.ceil(dive.surfacing + AFTER_DIVE[state.range]);
+        return { max, step: { dive: gridStep(max, 7), hours: 60, day: 240 }[state.range] };
+    }
+
+    const timeLabel = minutes => (state.range === 'dive' ? `${fmtNum(minutes, 0)}${NBSP}min` : `${fmtNum(minutes / 60, 0)}${NBSP}h`);
+
+    function options(dive, unit, y, last) {
+        const time = timeAxis(dive);
         return {
             responsive: true,
             maintainAspectRatio: false,
@@ -148,18 +157,20 @@ export function initRiskLab(root) {
                 x: {
                     type: 'linear',
                     min: 0,
-                    max: Math.ceil(dive.surfacing + AFTER_DIVE[state.range]),
-                    grid: { display: false },
-                    title: { display: last, text: text(state.range === 'dive' ? 'axis.minutes' : 'axis.hours', 'Time') },
+                    max: time.max,
+                    grid: { z: unit === 'rate' ? 1 : 0 }, // over the areas, to count the squares
+                    title: { display: last, text: text('axis', 'Time since the start of the dive') },
                     ticks: {
-                        display: last,
                         maxRotation: 0,
-                        ...(state.range === 'dive' ? {} : { stepSize: state.range === 'day' ? 240 : 60, callback: v => fmtNum(v / 60, 0) })
+                        includeBounds: false,
+                        stepSize: time.step,
+                        callback: timeLabel
                     }
                 },
                 y: {
                     stacked: false,
                     beginAtZero: true,
+                    title: { display: true, text: text(`units.${unit}`, unit) },
                     afterFit: scale => { scale.width = AXIS_WIDTH; },
                     ...y
                 }
@@ -190,18 +201,18 @@ export function initRiskLab(root) {
                     line(profile.times, profile.ceilings, colors.ceiling, { fill: 'origin', backgroundColor: `${colors.ceiling}22`, borderWidth: 1.5 }),
                     line(profile.times, profile.depths, colors.depth)
                 ] },
-                options: options(dive, { reverse: true, ticks: { callback: v => fmtNum(v, 0) } }, false)
+                options: options(dive, 'depth', { reverse: true, ticks: { callback: v => fmtNum(v, 0) } }, false)
             },
             {
                 data: { datasets: areas },
-                options: options(dive, { max: scale.max, ticks: { maxTicksLimit: 5, callback: v => fmtNum(v, 1) } }, false)
+                options: options(dive, 'rate', { max: scale.max, grid: { z: 1 }, ticks: { stepSize: scale.step, callback: v => fmtNum(v, scale.step < 0.1 ? 2 : 1) } }, false)
             },
             {
                 data: { datasets: [
                     line(times, model.probabilities.map(p => p * 100), cssVar('--text')),
                     line(times, dive.models[other].probabilities.map(p => p * 100), cssVar('--text-subtle'), { borderDash: [5, 4], borderWidth: 1.5 })
                 ] },
-                options: options(dive, { ticks: { maxTicksLimit: 5, callback: v => fmtNum(v, Number.isInteger(v) ? 0 : 1) }, grace: '5%' }, true)
+                options: options(dive, 'total', { ticks: { maxTicksLimit: 5, callback: v => fmtNum(v, Number.isInteger(v) ? 0 : 1) }, grace: '5%' }, true)
             }
         ];
     }
@@ -211,6 +222,7 @@ export function initRiskLab(root) {
         const scale = rateScale(dive.models[state.model]);
         $('.risk-peak').hidden = !scale.cut;
         $('.risk-peak').textContent = fill(text('peak', 'The fast tissue briefly peaks at {value} % per hour, above the edge of the chart.'), { value: fmtNum(scale.peak, 1) });
+        renderArea(dive, scale);
         const other = RISK_MODELS.find(id => id !== state.model);
         $('[data-name=selected]').textContent = MODEL_NAMES[state.model];
         $('[data-name=other]').textContent = MODEL_NAMES[other];
@@ -224,6 +236,22 @@ export function initRiskLab(root) {
             return;
         }
         charts = [...root.querySelectorAll('canvas')].map((canvas, i) => new Chart(canvas, { type: 'line', plugins: [marks], ...configs[i] }));
+    }
+
+    /** How the area of the rate chart adds up to the risk of the dive, and how much of it the chart leaves out. */
+    function renderArea(dive, scale) {
+        const time = timeAxis(dive);
+        const { probabilities, probability } = dive.models[state.model];
+        const square = scale.step * time.step / 60;
+        const later = probability - valueAt(dive.times, probabilities, time.max);
+        const sentences = [fill(text('area', 'One square is {width} × {height} % per hour = {square} %. The whole area adds up to about {total}.'), {
+            width: timeLabel(time.step),
+            height: fmtNum(scale.step),
+            square: fmtNum(Math.round(square * 1000) / 1000),
+            total: percent(probability, 2)
+        })];
+        if (later >= 0.00005) sentences.push(fill(text('areaLater', '{later} of it comes beyond the right edge.'), { later: percent(later, 2) }));
+        $('.risk-area').textContent = sentences.join(' ');
     }
 
     function renderReadout() {

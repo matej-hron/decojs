@@ -4043,12 +4043,16 @@
             "ceiling": "ceiling",
             "surfacing": "surfacing"
         },
-        "axis": {
-            "minutes": "Time since the start of the dive (min)",
-            "hours": "Time since the start of the dive (h)"
+        "axis": "Time since the start of the dive",
+        "units": {
+            "depth": "Depth (m)",
+            "rate": "Risk (% / h)",
+            "total": "Total (%)"
         },
         "peak": "The fast tissue briefly peaks at {value} % per hour; the chart is cut off at the top.",
-        "tissue": "{name} (half-time {halfTime}): {share} of the risk",
+        "area": "The area is the risk. One square is {width} × {height} % per hour = {square} %. The whole area adds up to about {total}.",
+        "areaLater": "Of that, {later} comes beyond the right edge of the chart.",
+        "tissue": "{name} (half-time {halfTime}): {risk}",
         "tissues": {
             "fast": "Fast tissue",
             "middle": "Middle tissue",
