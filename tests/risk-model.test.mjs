@@ -10,8 +10,8 @@ import {
 
 const AIR = { id: 'air', name: 'Air', o2: 0.2098, n2: 0.7902, he: 0 };
 const EAN50 = { id: 'ean50', name: 'EAN50', o2: 0.5, n2: 0.5, he: 0 };
-const setup = ({ gases = [AIR], altitude = 0 } = {}) => {
-    const { waypoints } = generateDecoProfile(40, 30, gases, 30, 70, { enabled: true, depth: 5, time: 3 });
+const setup = ({ gases = [AIR], altitude = 0, depth = 40, time = 30 } = {}) => {
+    const { waypoints } = generateDecoProfile(depth, time, gases, 30, 70, { enabled: true, depth: 5, time: 3 });
     return { gases, gfLow: 30, gfHigh: 70, dives: [{ waypoints }], algorithm: 'ZH-L16C', environment: { altitude, waterType: 'standard' } };
 };
 const near = (a, b, tolerance) => assert.ok(Math.abs(a - b) <= tolerance, `${a} is not ${b} ± ${tolerance}`);
@@ -140,7 +140,7 @@ describe('the page', () => {
         }
     }));
 
-    it('says that the rate chart is cut off only when it is', () => withPage({ stored: setup() }, ({ window, click }) => {
+    it('says that the rate chart is cut off only when it is', () => withPage({ stored: setup({ depth: 30, time: 20 }) }, ({ window, click }) => {
         const cut = dive => {
             click(`[data-set=dive][data-value=${dive}]`);
             return !window.document.getElementById('cutNote').hidden;
