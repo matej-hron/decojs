@@ -7,7 +7,7 @@
 import {
     errorOf, expectedCases, followDive, forecastError, FSW, learningStep, MODELS, probabilityOf, squareDiveDoses, tissueAfter
 } from '../risk/riskModel.js';
-import { hasHelium, neduDive, setupDive } from '../risk/riskDive.js';
+import { hasHelium, neduDive, setupDive, valueAt } from '../risk/riskDive.js';
 import { getDiveSetupPressurePerMeter } from '../diveSetup.js';
 import { loadCurrentProfile, loadProfiles } from '../sandboxProfiles.js';
 import { fmtNum } from '../format.js';
@@ -67,7 +67,7 @@ const label = (x, y, text, anchor = 'middle') => `<text x="${px(x)}" y="${px(y)}
 const ruler = (x1, y1, x2, y2, more = 'opacity="0.5"') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--border-strong)" ${more}/>`;
 
 /** Plot area of an svg, with a scale for each axis. */
-function plot(svg, { x: [x0, x1], y: [y0, y1], left = 50, bottom = 40, top = 12, right = 12, log = false }) {
+function plot(svg, { x: [x0, x1], y: [y0, y1], left = 56, bottom = 40, top = 12, right = 12, log = false }) {
     const width = svg.clientWidth || 340;
     const height = Number(svg.getAttribute('height'));
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -84,15 +84,23 @@ function plot(svg, { x: [x0, x1], y: [y0, y1], left = 50, bottom = 40, top = 12,
     };
 }
 
-/** Grid, numbers and the name of the horizontal axis. Ticks are [value, text]. */
-function axes(p, xTicks, yTicks, title) {
+/** Grid, numbers and the name of each axis. Ticks are [value, text]. */
+function axes(p, xTicks, yTicks, xTitle, yTitle) {
+    const middle = (p.top + p.bottom) / 2;
     return xTicks.map(([value, text]) => ruler(p.x(value), p.top, p.x(value), p.bottom) + label(p.x(value), p.bottom + 17, text)).join('')
         + yTicks.map(([value, text]) => ruler(p.left, p.y(value), p.right, p.y(value)) + label(p.left - 7, p.y(value) + 4, text, 'end')).join('')
-        + label((p.left + p.right) / 2, p.bottom + 35, title);
+        + label((p.left + p.right) / 2, p.bottom + 35, xTitle)
+        + `<g class="y-title" transform="rotate(-90 12 ${middle})">${label(12, middle + 4, yTitle)}</g>`;
 }
 
 const ticks = (from, to, step, text) => Array.from({ length: Math.floor((to - from) / step + 1e-6) + 1 }, (_, i) => from + i * step).map(value => [value, text(value)]);
 const hourTicks = (max, narrow) => ticks(0, max, max > 720 ? 240 : narrow && max > 300 ? 120 : 60, value => `${value / 60}${NBSP}h`);
+/** Puts the handle of a slider under the place in the plot that it points to. The handle is 16 pixels wide. */
+function alignSlider(input, p) {
+    input.style.marginLeft = `${p.left - 8}px`;
+    input.style.width = `${p.right - p.left + 16}px`;
+}
+
 const pointer = (x, p) => `<line x1="${x}" x2="${x}" y1="${p.top - 6}" y2="${p.bottom + 5}" stroke="var(--text)" stroke-width="2"/>`;
 const dot = (x, y, color, radius = 7) => `<circle cx="${x}" cy="${y}" r="${radius}" fill="${color}" stroke="var(--surface)" stroke-width="2"/>`;
 
@@ -207,7 +215,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('lineEnds').textContent = lineEnds;
         $('origin').innerHTML = [
             ['Ponor: hloubka, čas, plyn', 'Z dat nic, to je vstup'],
-            ['Tři tkáně se plní a vyprazdňují', `Z dat: jak rychle (poločas) a při jakém přesycení přímka končí<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`konec přímky ${lineEnds}`, 1)}`],
+            ['Tři tkáně se plní a vyprazdňují', `Z dat: poločasy tří tkání a přesycení, při kterém střední tkáň přechází z přímky na křivku<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`přechod při ${lineEnds}`, 1)}`],
             ['Přetlak se vydělí okolním tlakem', threshold ? `Z dat: kolik přetlaku ještě nevadí<br>${chip(`${num(threshold * FSW, 3)} bar`, 2)}` : 'Z dat nic'],
             ['Krát váha, a je z toho riziko za minutu', `Z dat: tři váhy, v desetitisícinách<br>${model.gains.map((gain, i) => chip(num(gain * 1e4, 1), i)).join('')}`],
             ['Sečíst a převést na procento, 1 − e<sup>−<var>R</var></sup>', 'Z dat nic']
@@ -264,13 +272,13 @@ export function initRiskExplainer(root, trialsLoading) {
         }
 
         const deepest = Math.max(...dive.waypoints.map(point => point.depth));
-        const p = plot($('profile'), { x: [0, max], y: [0, deepest], bottom: 20 });
+        const p = plot($('profile'), { x: [0, max], y: [0, deepest] });
+        for (const input of root.querySelectorAll('[data-time]')) alignSlider(input, p);
         const points = dive.waypoints.map(({ time, depth }) => [p.x(time), p.y(depth)]);
         const depthNow = (run.ambient[moment] - dive.surfacePressure) / dive.pressurePerMetre;
-        $('profile').innerHTML = `<path d="${path(points)}Z" fill="var(--risk-middle)" opacity="0.16"/>
+        $('profile').innerHTML = `${axes(p, hourTicks(max, p.right < 480), [0, deepest].map(depth => [depth, `${Math.round(depth)}`]), 'Čas od začátku ponoru', 'Hloubka (m)')}<path d="${path(points)}Z" fill="var(--risk-middle)" opacity="0.16"/>
             <path d="${path([...points, [p.right, p.y(0)]])}" fill="none" stroke="var(--brand)" stroke-width="2"/>
-            ${label(p.left - 7, p.y(0) + 5, `0${NBSP}m`, 'end')}${label(p.left - 7, p.y(deepest) + 4, `${Math.round(deepest)}${NBSP}m`, 'end')}
-            ${ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"')}${label(p.x(run.surfacing) + 6, p.bottom + 2, 'vynoření', 'start')}
+            ${ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"')}${label(p.x(run.surfacing) + 6, p.bottom - 8, 'vynoření', 'start')}
             ${pointer(p.x(state.time), p)}${dot(p.x(state.time), p.y(depthNow), 'var(--text)', 6)}`;
 
         const ambient = run.ambient[moment];
@@ -286,13 +294,13 @@ export function initRiskExplainer(root, trialsLoading) {
                 <div class="tube-over">${over > 0.0005 ? `<strong>o${NBSP}${num(over, 2)}${NBSP}bar víc</strong>` : 'pod okolním tlakem'}</div></div>`;
         }).join('')}<p class="why-note">Okolní tlak ${num(ambient, 2)}${NBSP}bar. Pruh sahá do${NBSP}${num(highest, 1)}${NBSP}bar.</p>`;
 
-        drawRate(moment, max);
+        drawRate(max);
         const now = Math.round(probabilityOf(run.accumulated[moment]) * 1000);
         $('people').innerHTML = Array.from({ length: 1000 }, (_, i) => `<i${i < now ? ' class="ill"' : ''}></i>`).join('');
         write('peopleText', `Z 1000 takových ponorů by se příznaky do této chvíle objevily asi u <b>${now}</b>. Do 24 hodin po vynoření u ${Math.round(run.probability * 1000)}, tedy ${percent(run.probability)}. Je to odhad modelu, ne výsledek pokusu.`);
     }
 
-    function drawRate(moment, max) {
+    function drawRate(max) {
         const end = at(max);
         const perHour = run.hazards.slice(0, end + 1).map(hazard => hazard.map(value => value * 6000));
         const slower = perHour.reduce((high, [, middle, slow]) => Math.max(high, middle + slow), 0.05);
@@ -304,15 +312,19 @@ export function initRiskExplainer(root, trialsLoading) {
         const areas = [2, 1, 0].map(tissue => {
             const ceiling = floor.map((value, i) => value + perHour[i][tissue]);
             const area = until => {
-                const range = run.times.slice(0, until + 1);
-                return `${path([...range.map((time, i) => [p.x(time), y(ceiling[i])]), ...range.map((time, i) => [p.x(time), y(floor[i])]).reverse()])}Z`;
+                const range = run.times.slice(0, at(until) + 1);
+                const edge = values => {
+                    const points = range.map((time, i) => [p.x(time), y(values[i])]);
+                    return until > range.at(-1) ? [...points, [p.x(until), y(valueAt(run.times, values, until))]] : points;
+                };
+                return `${path([...edge(ceiling), ...edge(floor).reverse()])}Z`;
             };
-            const shapes = `<path d="${area(end)}" fill="${COLORS[tissue]}" opacity="0.22"/><path d="${area(Math.min(moment, end))}" fill="${COLORS[tissue]}"/>`;
+            const shapes = `<path d="${area(run.times[end])}" fill="${COLORS[tissue]}" opacity="0.22"/><path d="${area(Math.min(state.time, run.times[end]))}" fill="${COLORS[tissue]}"/>`;
             floor = ceiling;
             return shapes;
         });
         $('rate').innerHTML = areas.join('')
-            + axes(p, hourTicks(max, p.right < 480), ticks(0, top, step, value => num(value, step < 0.1 ? 2 : 1)), 'Čas od začátku ponoru. Svisle % za hodinu')
+            + axes(p, hourTicks(max, p.right < 480), ticks(0, top, step, value => num(value, step < 0.1 ? 2 : 1)), 'Čas od začátku ponoru', 'Riziko (% za hodinu)')
             + ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"') + pointer(p.x(state.time), p);
     }
 
@@ -344,15 +356,15 @@ export function initRiskExplainer(root, trialsLoading) {
         }
         const max = Math.min(Math.ceil((line.gone + 60) / 60) * 60, 1440);
         const top = Math.ceil(line.over[0] * 10 + 0.2) / 10;
-        const p = plot($('washout'), { x: [0, max], y: [top, 0], left: 58 });
+        const p = plot($('washout'), { x: [0, max], y: [top, 0] });
         const points = ({ over }) => over.slice(0, max / 2 + 1).map((value, i) => [p.x(i * 2), p.y(value)]);
         const chosen = state.curve === 'line' ? line : curve;
-        const valueAt = ({ over }, part) => over[Math.round(max * part / 2)];
-        $('washout').innerHTML = axes(p, hourTicks(max, p.right < 480), ticks(0, top, niceStep(top, 5), value => `${num(value, top < 0.3 ? 2 : 1)}${NBSP}bar`), 'Čas po vynoření')
+        const overAt = ({ over }, part) => over[Math.round(max * part / 2)];
+        $('washout').innerHTML = axes(p, hourTicks(max, p.right < 480), ticks(0, top, niceStep(top, 5), value => num(value, top < 0.3 ? 2 : 1)), 'Čas po vynoření', 'Přetlak (bar)')
             + `<path d="${path([[p.left, p.y(0)], ...points(chosen), [p.right, p.y(0)]])}Z" fill="var(--risk-middle)" opacity="0.26"/>
             <path d="${path(points(curve))}" fill="none" stroke="var(--risk-middle)" stroke-width="2.5" stroke-dasharray="6 5"/>
             <path d="${path(points(line))}" fill="none" stroke="var(--risk-middle)" stroke-width="3"/>`
-            + label(p.x(max * 0.42) + 6, p.y(valueAt(line, 0.42)) - 10, 'přímka', 'start') + label(p.x(max * 0.13) + 8, p.y(valueAt(curve, 0.13)) - 2, 'křivka', 'start');
+            + label(p.x(max * 0.42) + 6, p.y(overAt(line, 0.42)) - 10, 'přímka', 'start') + label(p.x(max * 0.13) + 8, p.y(overAt(curve, 0.13)) - 2, 'křivka', 'start');
         write('washoutFact', `${state.curve === 'line' ? 'Přímka' : 'Křivka'}: ${percent(chosen.risk, 2)} z této tkáně po vynoření`);
         write('washoutNote', `Na okolní tlak klesne po přímce za ${duration(line.gone)}, po křivce za ${duration(curve.gone)}. Křivku jsme jen vyměnili a ostatní čísla nechali, autoři by je pro ni nastavili znovu.`);
     }
@@ -397,13 +409,15 @@ export function initRiskExplainer(root, trialsLoading) {
         const { set, depth, bottomTime, surfacing, divers, outcome, fine, ill } = trials.records[state.record];
         const people = divers === 1 ? `1${NBSP}člověk` : divers < 5 ? `${divers}${NBSP}lidé` : `${divers}${NBSP}lidí`;
         const max = Math.max(surfacing * 1.15, ill ?? 0) * 1.05;
-        const p = plot($('record'), { x: [0, max], y: [0, depth], bottom: 24, top: 26 });
+        const p = plot($('record'), { x: [0, max], y: [0, depth], top: 26 });
+        const step = niceStep(max, 5);
+        const hours = max >= 150 ? 60 * Math.max(Math.round(niceStep(max / 60, 5)), 1) : 0;
+        const timeTicks = hours ? ticks(0, max, hours, value => `${value / 60}`) : ticks(0, max, step, value => num(value, step < 1 ? 1 : 0));
         const band = outcome === 1 ? `<rect x="${p.x(fine)}" y="${p.top - 8}" width="${Math.max(p.x(ill) - p.x(fine), 3)}" height="${p.bottom - p.top + 8}" fill="var(--case)" opacity="0.3"/>` : '';
-        $('record').innerHTML = `${band}<path d="${path([[p.x(0), p.y(0)], [p.x(0), p.y(depth)], [p.x(bottomTime), p.y(depth)]])}" fill="none" stroke="var(--brand)" stroke-width="3"/>
+        $('record').innerHTML = `${axes(p, timeTicks, [0, depth].map(value => [value, `${Math.round(value)}`]), `Čas od začátku ponoru (${hours ? 'h' : 'min'})`, 'Hloubka (m)')}${band}<path d="${path([[p.x(0), p.y(0)], [p.x(0), p.y(depth)], [p.x(bottomTime), p.y(depth)]])}" fill="none" stroke="var(--brand)" stroke-width="3"/>
             <path d="${path([[p.x(bottomTime), p.y(depth)], [p.x(surfacing), p.y(0)]])}" fill="none" stroke="var(--brand)" stroke-width="2" stroke-dasharray="5 5"/>
             <path d="${path([[p.x(surfacing), p.y(0)], [p.right, p.y(0)]])}" fill="none" stroke="var(--brand)" stroke-width="3"/>
-            ${label(p.left - 7, p.y(0) + 5, `0${NBSP}m`, 'end')}${label(p.left - 7, p.y(depth) + 4, `${Math.round(depth)}${NBSP}m`, 'end')}
-            ${label(p.left, p.bottom + 18, '0', 'start')}${label(p.right, p.bottom + 18, duration(max), 'end')}${outcome === 1 ? label(clamp((p.x(fine) + p.x(ill)) / 2, p.left + 30, p.right - 30), 12, 'příznaky') : ''}`;
+            ${outcome === 1 ? label(clamp((p.x(fine) + p.x(ill)) / 2, p.left + 30, p.right - 30), 12, 'příznaky') : ''}`;
         write('recordFact', `${people}, ${['bez příznaků', 'DCS', 'jen lehké příznaky'][outcome]}`);
         const time = minutes => (surfacing < 5 ? `${num(minutes, 1)}${NBSP}min` : duration(minutes));
         write('recordText', `${set}: ${Math.round(depth)} m, na dně do ${time(bottomTime)}, zpátky na hladině v čase ${time(surfacing)}.${outcome === 1 ? ` V čase ${time(fine)} ještě nic, v čase ${time(ill)} už příznaky.` : ''}`);
@@ -414,8 +428,8 @@ export function initRiskExplainer(root, trialsLoading) {
             .map(({ fine, ill, surfacing, divers }) => ({ from: fine - surfacing, to: ill - surfacing, divers }))
             .sort((a, b) => a.to - b.to);
         const narrow = $('onset').clientWidth < 480;
-        const p = plot($('onset'), { x: [-720, 1440], y: [0, cases.length], left: 26, right: 26 });
-        $('onset').innerHTML = axes(p, ticks(-720, 1440, narrow ? 720 : 360, value => `${value / 60}${NBSP}h`.replace('-', '−')), [], 'Čas od vynoření')
+        const p = plot($('onset'), { x: [-720, 1440], y: [0, cases.length], left: 38, right: 26 });
+        $('onset').innerHTML = axes(p, ticks(-720, 1440, narrow ? 720 : 360, value => `${value / 60}${NBSP}h`.replace('-', '−')), [], 'Čas od vynoření', `Záznamy s${NBSP}DCS`)
             + cases.map(({ from, to }, i) => `<line x1="${px(p.x(clamp(from, -720, 1440)))}" x2="${px(Math.max(p.x(clamp(to, -720, 1440)), p.x(clamp(from, -720, 1440)) + 2))}" y1="${px(p.y(i + 0.5))}" y2="${px(p.y(i + 0.5))}" stroke="var(--case)" stroke-width="1.6"/>`).join('')
             + `<line x1="${p.x(0)}" x2="${p.x(0)}" y1="${p.top - 6}" y2="${p.bottom}" stroke="var(--text)" stroke-width="2"/>` + label(p.x(0) - 6, p.bottom - 8, 'vynoření', 'end');
         const sick = total(cases, 'divers');
@@ -437,11 +451,12 @@ export function initRiskExplainer(root, trialsLoading) {
         const probability = forecastAt(Number($('forecast').value));
         const top = 62;
         const p = plot($('penalty'), { x: [0.001, 0.5], y: [top, 0], log: true });
+        alignSlider($('forecast'), p);
         const points = Array.from({ length: 101 }, (_, i) => forecastAt(i)).map(value => [p.x(value), p.y(forecastError(value, divers, cases))]);
         const now = forecastError(probability, divers, cases);
         const well = -Math.log1p(-probability);
         const ill = -Math.log(probability);
-        $('penalty').innerHTML = axes(p, [0.001, 0.003, 0.01, 0.03, 0.1, 0.3].map(value => [value, percent(value, value < 0.01 ? 1 : 0)]), ticks(0, 60, 20, value => `${value}`), 'Předpověď pro každého z 84 lidí. Svisle chyba')
+        $('penalty').innerHTML = axes(p, [0.001, 0.003, 0.01, 0.03, 0.1, 0.3].map(value => [value, percent(value, value < 0.01 ? 1 : 0)]), ticks(0, 60, 20, value => `${value}`), 'Předpověď pro každého z 84 lidí', 'Chyba')
             + `<path d="${path(points)}" fill="none" stroke="var(--brand)" stroke-width="3"/>` + dot(p.x(probability), p.y(now), 'var(--case)');
         $('forecastValue').textContent = percent(probability);
         $('forecast').setAttribute('aria-valuetext', percent(probability));
@@ -458,9 +473,10 @@ export function initRiskExplainer(root, trialsLoading) {
         const base = Math.floor((lowest - 4) / 10) * 10;
         const top = base + 50;
         const p = plot($('valley'), { x: [0, max], y: [top, base] });
+        alignSlider($('weight'), p);
         const now = errorOf(trials.squares, gains);
         const inside = valley.filter(([, error]) => error <= top);
-        $('valley').innerHTML = axes(p, ticks(0, max, 1e-4, value => num(value * 1e4, 0)), ticks(base, top, 10, value => `${value}`), 'Váha v desetitisícinách. Svisle součet chyb')
+        $('valley').innerHTML = axes(p, ticks(0, max, 1e-4, value => num(value * 1e4, 0)), ticks(base, top, 10, value => `${value}`), 'Váha střední tkáně (desetitisíciny)', 'Součet chyb')
             + `<path d="${path(inside.map(([weight, error]) => [p.x(weight), p.y(error)]))}" fill="none" stroke="var(--brand)" stroke-width="3"/>`
             + dot(p.x(Math.min(gains[1], max)), clamp(p.y(now), p.top, p.bottom), 'var(--case)');
         $('weight').value = gains[1] * 1e6;
@@ -504,7 +520,7 @@ export function initRiskExplainer(root, trialsLoading) {
         const circle = (row, size, look) => `<circle cx="${px(p.x(row.bottomTime))}" cy="${px(p.y(row.depth))}" r="${px(Math.sqrt(size) * 1.7)}" ${look}/>`;
         const times = wide ? [[5, 5], [15, 15], [60, '1 h'], [240, '4 h'], [1440, '1 den'], [7200, '5 dnů']] : [5, 10, 20, 40, 90, 180, 360].map(value => [value, value]);
         const box = [p.x(Math.max(state.bottomTime * 0.8, from)), p.x(state.bottomTime * 1.2)];
-        $('map').innerHTML = axes(p, times.map(([value, text]) => [value, `${text}`.replace(' ', NBSP)]), ticks(0, 80, 20, value => `${value}${NBSP}m`), wide ? 'Čas na dně (min, hodiny, dny)' : 'Čas na dně (min)')
+        $('map').innerHTML = axes(p, times.map(([value, text]) => [value, `${text}`.replace(' ', NBSP)]), ticks(0, 80, 20, value => `${value}`), wide ? 'Čas na dně (min, hodiny, dny)' : 'Čas na dně (min)', 'Hloubka (m)')
             + label(p.left + 8, p.y(5) + 4, 'Mělko a krátce:', 'start') + label(p.left + 8, p.y(5) + 21, 'skoro žádná data', 'start')
             + rows.map(row => circle(row, row.divers, 'fill="var(--soft)" fill-opacity="0.14" stroke="var(--soft)" stroke-opacity="0.7"')).join('')
             + rows.filter(({ cases }) => cases).map(row => circle(row, row.cases, 'fill="var(--case)"')).join('')
@@ -536,11 +552,12 @@ export function initRiskExplainer(root, trialsLoading) {
         const dive = dives[state.dive];
         const now = followDive(dive, model, state.metabolic).probability;
         const top = Math.max(...guesses.map(([, probability]) => probability)) * 1.06;
-        const p = plot($('guess'), { x: [0, 6], y: [top, 0], left: 56 });
+        const p = plot($('guess'), { x: [0, 6], y: [top, 0] });
+        alignSlider($('metabolic'), p);
         const step = niceStep(top * 100, 4);
         const band = [p.x(model.metabolic - 1.5), p.x(Math.min(model.metabolic + 1.5, 6))];
         $('guess').innerHTML = `<rect x="${band[0]}" y="${p.top}" width="${band[1] - band[0]}" height="${p.bottom - p.top}" fill="var(--risk-middle)" opacity="0.14"/>`
-            + axes(p, [0, 0.05, 0.1, 0.15].map(value => [value / FSW, `${num(value, 2)}${NBSP}bar`]), ticks(0, top * 100, step, value => num(value, step < 0.1 ? 2 : step < 1 ? 1 : 0)).map(([value, text]) => [value / 100, `${text}${NBSP}%`]), 'Doplněný tlak kyslíku a CO₂')
+            + axes(p, [0, 0.05, 0.1, 0.15].map(value => [value / FSW, num(value, 2)]), ticks(0, top * 100, step, value => num(value, step < 0.1 ? 2 : step < 1 ? 1 : 0)).map(([value, text]) => [value / 100, text]), 'Doplněný tlak kyslíku a CO₂ (bar)', 'Riziko DCS (%)')
             + `<path d="${path(guesses.map(([value, probability]) => [p.x(value), p.y(probability)]))}" fill="none" stroke="var(--brand)" stroke-width="3"/>`
             + `<circle cx="${p.x(model.metabolic)}" cy="${p.y(run.probability)}" r="6" fill="var(--surface)" stroke="var(--brand)" stroke-width="2.5"/>`
             + label(p.x(model.metabolic) - 10, p.y(run.probability) - 10, 'naše volba', 'end') + dot(p.x(state.metabolic), p.y(now), 'var(--case)');

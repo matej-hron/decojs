@@ -157,7 +157,7 @@ describe('the page', () => {
         for (const [id, pressure] of [['parker1992', '0,033\u00a0bar'], ['howle2017', '0,008\u00a0bar']]) {
             click(`[data-set=model][data-value=${id}]`);
             assert.equal(text('lineEnds'), pressure);
-            assert.ok(text('origin').includes(`konec přímky ${pressure}`));
+            assert.ok(text('origin').includes(`přechod při ${pressure}`));
         }
     }));
 
@@ -169,6 +169,13 @@ describe('the page', () => {
             assert.doesNotMatch(text('longestTissue'), /přímce/);
         });
     });
+
+    it('names both axes of every chart at the axis itself', () => withPage({}, ({ window }) => {
+        for (const svg of window.document.querySelectorAll('#why svg')) {
+            assert.ok(svg.querySelector('.y-title')?.textContent.length > 3, svg.id);
+            assert.doesNotMatch(svg.textContent, /Svisle/);
+        }
+    }));
 
     it('shows all 14 series and learns step by step', () => withPage({}, ({ window, text, click }) => {
         assert.equal(window.document.querySelectorAll('.trial').length, 14);
