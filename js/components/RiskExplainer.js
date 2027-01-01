@@ -187,25 +187,25 @@ export function initRiskExplainer(root, trialsLoading) {
         const back = new URLSearchParams({ dive: state.dive, model: state.model });
         $('back').href = `risk.html?${back}`;
         $('jumps').innerHTML = [
-            ['soucet', 'Celé procento', 'Jak se sečetlo?'],
+            ['soucet', 'Celé procento', 'Jak vzniklo?'],
             ...TISSUES.map((name, i) => [i === 1 ? 'primka' : 'tkane', `<span class="swatch" style="--key: ${COLORS[i]}"></span>${name}: ${share(i)}`, i === 1 ? 'Proč klesá po přímce?' : 'Co je to za tkáň?']),
             ['konstanty', 'Čísla v modelu', 'Odkud jsou?'],
             ['data', 'Pokusné ponory', 'Na čem se učil?'],
             ['chyba', 'Chyba a váhy', 'Jak se učil?'],
-            ['mapa', 'Podobné ponory', 'Je můj mezi nimi?'],
+            ['mapa', 'Podobné ponory', 'Je tvůj mezi nimi?'],
             ['nevi', 'Jistota', 'Co model neví?']
         ].map(([id, what, question]) => `<li><a href="#${id}"><span>${what}</span><span>${question}</span></a></li>`).join('');
 
         write('longestTissue', longestAnswer());
         const before = run.accumulated[at(run.surfacing)];
         const after = total > 0 ? 1 - (before[0] + before[1] + before[2]) / total : 0;
-        write('afterSurfacing', `U tohoto ponoru asi ${percent(after, 0)}. Plyn po vynoření ve tkáních ještě je a okolní tlak už níž neklesne. Přesné rozdělení v čase ale ber s rezervou. Model se učil z doby, kdy se příznaky ozvaly, ne kdy škoda vznikla.`);
+        write('afterSurfacing', `U tohoto ponoru asi ${percent(after, 0)}. V tkáních je i po vynoření plyn navíc a odchází z nich ještě hodiny. Přesné rozdělení v čase ale ber s rezervou. Model se učil z doby, kdy se příznaky ozvaly, ne kdy škoda vznikla.`);
 
         $('learned').textContent = `${model.learned}${NBSP}čísel`;
         const threshold = model.thresholds[2];
         $('origin').innerHTML = [
             ['Ponor: hloubka, čas, plyn', 'Z dat nic, to je vstup'],
-            ['Tři tkáně se plní a vyprazdňují', `Z dat: jak rychle (poločas) a kde se přímka láme<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`zlom ${num(model.crossover * FSW, 3)} bar`, 1)}`],
+            ['Tři tkáně se plní a vyprazdňují', `Z dat: jak rychle (poločas) a kde přímka přejde v křivku<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`zlom ${num(model.crossover * FSW, 3)} bar`, 1)}`],
             ['Přetlak se vydělí okolním tlakem', threshold ? `Z dat: kolik přetlaku ještě nevadí<br>${chip(`${num(threshold * FSW, 3)} bar`, 2)}` : 'Z dat nic'],
             ['Krát váha, a je z toho riziko za minutu', `Z dat: tři váhy, v desetitisícinách<br>${model.gains.map((gain, i) => chip(num(gain * 1e4, 1), i)).join('')}`],
             ['Sečíst a převést na procento, 1 − e<sup>−<var>R</var></sup>', 'Z dat nic']
@@ -281,13 +281,13 @@ export function initRiskExplainer(root, trialsLoading) {
             const over = pressures[i] - ambient;
             return `<div class="tube" style="--key: ${COLORS[i]}"><div><span class="swatch"></span>${name}<br><span class="why-note">poločas ${duration(model.timeConstants[i] * Math.LN2)}</span></div>
                 <div class="tube-gas"><i style="width: ${width(Math.min(pressures[i], ambient))}"></i><i style="left: ${width(ambient)}; width: ${width(Math.max(over, 0))}"></i><b style="left: ${width(ambient)}"></b></div>
-                <div class="tube-over">${over > 0.0005 ? `<strong>o${NBSP}${num(over, 2)}${NBSP}bar víc</strong>` : 'pod okolím'}</div></div>`;
+                <div class="tube-over">${over > 0.0005 ? `<strong>o${NBSP}${num(over, 2)}${NBSP}bar víc</strong>` : 'pod okolním tlakem'}</div></div>`;
         }).join('')}<p class="why-note">Okolní tlak ${num(ambient, 2)}${NBSP}bar. Pruh sahá do${NBSP}${num(highest, 1)}${NBSP}bar.</p>`;
 
         drawRate(moment, max);
         const now = Math.round(probabilityOf(run.accumulated[moment]) * 1000);
         $('people').innerHTML = Array.from({ length: 1000 }, (_, i) => `<i${i < now ? ' class="ill"' : ''}></i>`).join('');
-        write('peopleText', `Z 1000 takových ponorů by do této chvíle mělo příznaky asi <b>${now}</b>. Do dne po vynoření ${Math.round(run.probability * 1000)}, tedy ${percent(run.probability)}. Je to odhad modelu, ne výsledek pokusu.`);
+        write('peopleText', `Z 1000 takových ponorů by se příznaky do této chvíle objevily asi u <b>${now}</b>. Do 24 hodin po vynoření u ${Math.round(run.probability * 1000)}, tedy ${percent(run.probability)}. Je to odhad modelu, ne výsledek pokusu.`);
     }
 
     function drawRate(moment, max) {
@@ -381,7 +381,7 @@ export function initRiskExplainer(root, trialsLoading) {
             <div class="trial-cases"><strong>${cases} z${NBSP}${divers}</strong><br><span class="why-note">${percent(cases / divers, 0)}</span></div></div>`).join('');
         const saturated = sets.filter(({ code }) => SATURATION.includes(code));
         const share = key => percent(total(saturated, key) / total(sets, key), 0);
-        write('saturationText', `Ponory na celé dny, poslední tři řádky. Je jich ${share('divers')}, ale dodaly ${share('cases')} případů DCS. Na rekreační ponor se nepodobají, a přesto pomáhají určit jeho procento. Hlavně díky nim model ví, co dělá pomalá tkáň.`);
+        write('saturationText', `Ponory, které trvaly celé dny (poslední tři řádky). Je jich jen ${share('divers')}, ale patří k nim ${share('cases')} případů DCS. Rekreačním ponorům se nepodobají, a přesto ovlivňují i jejich procento. Hlavně podle nich se nastavila pomalá tkáň.`);
     }
 
     function nextRecord(onlyCases) {
@@ -420,7 +420,7 @@ export function initRiskExplainer(root, trialsLoading) {
         const under = total(cases.filter(({ to }) => to <= 0), 'divers');
         let passed = 0;
         const half = cases.find(({ divers }) => (passed += divers) >= sick / 2).to;
-        write('onsetText', `${under} ze ${sick} případů se ozvalo ještě před vynořením, polovina nejpozději ${duration(half)} po něm. Některé čárky jsou dlouhé, protože se na příznaky lékař ptal až po hodinách. I tohle je důvod, proč model dává většinu rizika až po vynoření. Čárky delší než graf jsou uříznuté.`);
+        write('onsetText', `U ${under} ze ${sick} případů přišly příznaky ještě před vynořením, u poloviny nejpozději ${duration(half)} po něm. Některé čárky jsou dlouhé, protože se lékař na příznaky ptal až po několika hodinách. I tohle je důvod, proč model dává většinu rizika až po vynoření. Čárky delší než graf jsou uříznuté.`);
     }
 
     // ---- Error and learning ------------------------------------------------------------------------------------
@@ -444,7 +444,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('forecastValue').textContent = percent(probability);
         $('forecast').setAttribute('aria-valuetext', percent(probability));
         write('penaltyFact', `Chyba ${num(now, 1)}`);
-        write('penaltyText', `${divers - cases} zdravých po ${num(well, 3)} dá ${num((divers - cases) * well, 1)}. ${cases} nemocní po ${num(ill, 2)} dají ${num(cases * ill, 1)}. Dohromady ${num(now, 1)}.`);
+        write('penaltyText', `Za ${divers - cases} lidí bez DCS po ${num(well, 3)} je to ${num((divers - cases) * well, 1)}, za ${cases} lidi s DCS po ${num(ill, 2)} je to ${num(cases * ill, 1)}. Dohromady ${num(now, 1)}.`);
     }
 
     const weightText = value => num(value * 1e4, 2);
@@ -464,7 +464,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('weight').value = gains[1] * 1e6;
         $('weightValue').textContent = weightText(gains[1]);
         write('learningFact', `Součet chyb ${num(now, 1)}`);
-        write('learningText', `Model čeká ${num(expectedCases(trials.squares, gains), 0)} případů DCS, doopravdy jich bylo 55. ${state.learning ?? 'Začínáme na Parkerových číslech.'}`);
+        write('learningText', `Model čeká ${num(expectedCases(trials.squares, gains), 0)} případů DCS, doopravdy jich bylo 55. ${state.learning ?? 'Začínáme s Parkerovými vahami.'}`);
         $('weights').innerHTML = TISSUES.map((name, i) => `<span class="chip" style="--key: ${COLORS[i]}">${name.replace(' tkáň', '')} ${weightText(gains[i])} <span class="why-note">Parker ${weightText(parker.gains[i])}</span></span>`).join(' ');
     }
 
@@ -521,11 +521,11 @@ export function initRiskExplainer(root, trialsLoading) {
         $('mapDepthValue').textContent = `${Math.round(state.depth)}${NBSP}m ± 3`;
         $('mapTime').value = Math.log(state.bottomTime / 5) / Math.log(72) * 100;
         $('mapTimeValue').textContent = `${Math.round(state.bottomTime)}${NBSP}min ± 20${NBSP}%`;
-        write('nearFact', divers ? `${cases} DCS z ${divers} ponorů` : 'Nikdo. Tady data nejsou.');
+        write('nearFact', divers ? `${cases} DCS z ${divers} ponorů` : 'Tady žádné pokusné ponory nejsou.');
         const [low, high] = divers ? shareRange(cases, divers) : [];
         write('nearText', `${divers ? `${divers < 30 ? 'To je málo na jakýkoli závěr. ' : ''}Skutečný podíl může být zhruba od ${percent(low)} do ${percent(high)}.` : 'Model procento klidně spočítá, ale opírá se jen o to, co se děje v jiných hloubkách a časech.'} ${
             wide ? 'Jsou tu ponory se zastávkami i bez nich, na vzduch i na nitrox, takže podobná hloubka a čas ještě neznamenají stejný ponor.' : 'Všechny jsou bez zastávek. Pokud tvůj ponor zastávky má, není to stejný ponor.'}`);
-        write('mapText', `${wide ? 'Přesně tyhle ponory naučily Parkerův model. 58 úniků z ponorky se do mapy nevešlo.' : 'Pokusné ponory na vzduch bez zastávek. Na nich jsme nahoře otáčeli váhou. 26 z 55 případů pochází z jediné tvrdé série.'} Čím větší kolečko, tím víc lidí. Červený střed ukazuje, kolik z nich dostalo DCS. Klepni do mapy nebo posuň rámeček.`);
+        write('mapText', `${wide ? 'Přesně na těchhle ponorech se učil Parkerův model. 58 úniků z ponorky se do mapy nevešlo.' : 'Pokusné ponory na vzduch bez zastávek. Na nich jsme nahoře upravovali váhy. 26 z 55 případů pochází z jediné náročné série.'} Čím větší kolečko, tím víc lidí. Červený střed ukazuje, kolik z nich dostalo DCS. Klepni do mapy nebo posuň rámeček.`);
     }
 
     // ---- The guessed pressure ---------------------------------------------------------------------------------

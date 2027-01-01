@@ -108,7 +108,7 @@
 
     <header class="hero hero-compact">
         <h1 lang="cs">Jak funguje model rizika</h1>
-        <p class="hero-subtitle" lang="cs">Kde se vezme procento na stránce Riziko DCS v čase, z jakých dat vzniklo a co v něm chybí.</p>
+        <p class="hero-subtitle" lang="cs">Odkud se bere procento na stránce Riziko DCS v&nbsp;čase, z&nbsp;jakých dat vychází a&nbsp;co nezahrnuje.</p>
         <p class="language-notice" data-i18n="risk.explain.czechOnly">This page is only in Czech so far.</p>
     </header>
 
@@ -126,7 +126,7 @@
 
         <section id="tkane">
             <h2>Tři tkáně a&nbsp;tlak kolem nich</h2>
-            <p>Model nemá 16 tkání jako Bühlmann, stačí mu tři. Nejsou to orgány, jen tři různě rychlé nádoby na plyn. Riziko dělá jen to, co přečnívá přes okolní tlak, tedy přes svislou čáru.</p>
+            <p>Bühlmann počítá s&nbsp;16 tkáněmi, tenhle model jen se třemi: rychlou, střední a&nbsp;pomalou. Nejsou to skutečné orgány, jen zjednodušení pro výpočet. Riziko je dáno tím, jak moc je tkáň přesycená proti okolnímu tlaku a&nbsp;jak dlouho to trvá. Přesycení je v&nbsp;grafu část pruhu vpravo od svislé čáry.</p>
             <svg id="profile" height="120" role="img" aria-label="Profil ponoru a zvolený okamžik"></svg>
             <div class="now"><label for="time1">Posuň čas</label><span data-moment></span></div>
             <input type="range" id="time1" data-time min="0" max="1000" step="1">
@@ -136,17 +136,17 @@
 
         <section id="primka">
             <h2>Jedna tkáň se vyprazdňuje po přímce</h2>
-            <p>Plní se exponenciálně všechny tři. Rychlá a&nbsp;pomalá se tak i&nbsp;vyprazdňují. Střední tkáň ale jde dolů po přímce, dokud je v&nbsp;ní o&nbsp;dost víc plynu než kolem.</p>
+            <p>Všechny tři tkáně se plní po exponenciální křivce. Rychlá a&nbsp;pomalá se po ní i&nbsp;vyprazdňují. Ve střední tkáni ale tlak plynu klesá po přímce, a&nbsp;to skoro až na okolní tlak.</p>
             <div class="row" data-choices="curve" role="group" aria-label="Vyprazdňování střední tkáně"></div>
             <svg id="washout" height="250" role="img" aria-label="Přetlak ve střední tkáni po vynoření"></svg>
             <p class="fact" id="washoutFact"></p>
             <p class="why-note" id="washoutNote"></p>
-            <details><summary>Proč to autoři udělali?</summary><p>Chtěli, aby plyn odcházel pomaleji a&nbsp;riziko se sčítalo déle. Data to ospravedlnila jen v&nbsp;jedné tkáni. Je to tedy volba, která líp sedí na výsledky pokusů, ne něco, co by někdo v&nbsp;tkáni naměřil.</p></details>
+            <details><summary>Proč to autoři udělali?</summary><p>Chtěli, aby plyn odcházel pomaleji a&nbsp;riziko se sčítalo déle. Výsledkům pokusů to ale odpovídalo líp jen u&nbsp;jedné tkáně. Přímka je tedy volba podle dat, v&nbsp;těle ji nikdo nenaměřil.</p></details>
         </section>
 
         <section id="soucet">
             <h2>Plocha je riziko</h2>
-            <p>Výška grafu říká, jak rychle riziko právě přibývá. Kolik ho je celkem, říká až plocha. Oranžové špičky jsou ve skutečnosti vyšší, graf je nahoře uříznutý.</p>
+            <p>Výška grafu říká, jak rychle riziko právě přibývá. Kolik ho je celkem, ukazuje plocha pod křivkou. Oranžové špičky jsou ve skutečnosti vyšší, graf je nahoře uříznutý.</p>
             <svg id="rate" height="230" role="img" aria-label="Kdy riziko vzniká"></svg>
             <div class="now"><label for="time2">Posuň čas</label><span data-moment></span></div>
             <input type="range" id="time2" data-time min="0" max="1000" step="1">
@@ -156,8 +156,8 @@
         </section>
 
         <section id="konstanty">
-            <h2>Co dala fyzika a&nbsp;co data</h2>
-            <p>Tvar modelu dali autoři: tkáně, přetlak, součet. Z&nbsp;pokusných ponorů se pak nastavilo jen <b id="learned"></b>. Nikdo je v&nbsp;těle nenaměřil, vybraly se tak, aby model co nejlíp seděl na to, jak ponory dopadly.</p>
+            <h2>Co je z&nbsp;fyziky a&nbsp;co z&nbsp;dat</h2>
+            <p>Stavbu modelu navrhli autoři: tři tkáně, přetlak a&nbsp;jeho součet v&nbsp;čase. Podle pokusných ponorů se pak nastavilo jen <b id="learned"></b>. V&nbsp;těle je nikdo nenaměřil. Jsou vybraná tak, aby model co nejlíp odpovídal tomu, jak ponory dopadly.</p>
             <ol class="origin" id="origin"></ol>
             <p id="trainedOn"></p>
         </section>
@@ -169,15 +169,15 @@
             <p class="fact" id="recordFact"></p>
             <p id="recordText"></p>
             <div class="row"><button type="button" id="nextRecord">Další záznam</button><button type="button" id="nextCase">Další s&nbsp;DCS</button></div>
-            <p class="why-note">Autoři měli navíc celý průběh hloubky a&nbsp;dýchané plyny. V&nbsp;seznamu, ze kterého čteme my, zbyly jen tyhle údaje, proto je výstup čárkovaný. Věk ani kondice tu nejsou.</p>
+            <p class="why-note">Autoři měli navíc celý průběh hloubky a&nbsp;dýchané plyny. Náš seznam obsahuje jen tyhle údaje, proto je výstup nakreslený čárkovaně. Věk ani kondici neuvádí.</p>
             <h3>Čtrnáct sérií pokusů</h3>
             <p>Délka pruhu je počet ponorů, červená část jsou případy DCS.</p>
             <div id="trials"></div>
-            <details><summary>Tipni si: která skupina naučila model nejvíc na jeden ponor?</summary><p id="saturationText"></p></details>
+            <details><summary>Tipni si: které ponory ovlivnily model víc, než odpovídá jejich počtu?</summary><p id="saturationText"></p></details>
         </section>
 
         <section id="priznaky">
-            <h2>Kdy se příznaky ozvaly</h2>
+            <h2>Kdy přišly příznaky</h2>
             <p>Model se neučil jen z&nbsp;toho, jestli DCS přišla, ale i&nbsp;kdy. Každá čárka je jeden záznam s&nbsp;DCS. Začíná chvílí, kdy byl člověk ještě v&nbsp;pořádku, a&nbsp;končí, když už příznaky měl.</p>
             <svg id="onset" height="330" role="img" aria-labelledby="onsetText"></svg>
             <p id="onsetText"></p>
@@ -185,19 +185,19 @@
 
         <section id="chyba">
             <h2>Jak se měří chyba</h2>
-            <p>Model je jako meteorolog. Kdo řekl, že na 1&nbsp;% bude pršet, a&nbsp;pršelo, dostane velkou pokutu. Kdo řekl 50&nbsp;%, dostane menší. Pokuta je logaritmus pravděpodobnosti, kterou dal tomu, co se opravdu stalo.</p>
+            <p>Je to jako hodnotit předpověď počasí. Když meteorolog řekne, že bude pršet s&nbsp;pravděpodobností 1&nbsp;%, a&nbsp;pak prší, dostane velkou pokutu. Když řekne 50&nbsp;%, dostane menší. Pokuta je záporný logaritmus pravděpodobnosti, kterou předpověď dala tomu, co se opravdu stalo.</p>
             <p>Vezmi jeden skutečný záznam: 40&nbsp;m, 20&nbsp;minut, 84&nbsp;lidí, 2&nbsp;případy DCS. Jakou předpověď jim má model dát?</p>
             <svg id="penalty" height="240" role="img" aria-label="Chyba podle předpovědi"></svg>
             <div class="now"><label for="forecast">Předpověď pro každého</label><span id="forecastValue"></span></div>
             <input type="range" id="forecast" min="0" max="100" step="0.5">
             <p class="fact" id="penaltyFact"></p>
             <p id="penaltyText"></p>
-            <details><summary>Tipni si: při jaké předpovědi je chyba nejmenší?</summary><p>Při 2&nbsp;z&nbsp;84, tedy 2,4&nbsp;%. Jeden ponor sám by se uhodl snadno. Model ale musí stejnými čísly trefit stovky různých ponorů najednou, a&nbsp;proto se u&nbsp;každého trochu splete. Hledá se nejmenší součet.</p></details>
+            <details><summary>Tipni si: při jaké předpovědi je chyba nejmenší?</summary><p>Při 2&nbsp;z&nbsp;84, tedy 2,4&nbsp;%. U&nbsp;jednoho záznamu je to snadné. Model ale musí stejnými čísly vystihnout stovky různých ponorů, a&nbsp;proto se u&nbsp;každého trochu splete. Hledá se nejmenší součet.</p></details>
         </section>
 
         <section id="uceni">
             <h2>Jak se váhy upravují</h2>
-            <p>Teď totéž pro 1629 ponorů najednou. Otoč váhou střední tkáně. Model pro každý ponor spočítá novou předpověď a&nbsp;všechny chyby se sečtou. Vznikne údolí a&nbsp;hledá se jeho dno.</p>
+            <p>Teď totéž pro 1629 ponorů najednou. Změň váhu střední tkáně. Model pro každý ponor spočítá novou předpověď a&nbsp;všechny chyby se sečtou. Křivka má tvar údolí a&nbsp;hledá se jeho dno.</p>
             <svg id="valley" height="250" role="img" aria-label="Součet chyb podle váhy střední tkáně"></svg>
             <div class="now"><label for="weight">Váha střední tkáně</label><span id="weightValue"></span></div>
             <input type="range" id="weight" min="0" max="400" step="1">
@@ -206,13 +206,13 @@
             <div class="row">
                 <button type="button" id="oneStep">Udělej jeden krok</button>
                 <button type="button" id="toBottom">Dojdi na dno</button>
-                <button type="button" id="allWeights">Uvolni všechny tři váhy</button>
-                <button type="button" id="parkerWeights">Zpět na Parkera</button>
+                <button type="button" id="allWeights">Uprav všechny tři váhy</button>
+                <button type="button" id="parkerWeights">Zpět na Parkerovy váhy</button>
             </div>
             <div id="weights"></div>
             <p>Algoritmus se v&nbsp;každém kroku zeptá na sklon: když váhu kousek zvýším, chyba klesne, nebo vzroste? Jde dolů a&nbsp;podle toho, jak se údolí zakřivuje, odhadne, jak daleko je dno. U&nbsp;dna se kroky samy zkrátí. Tahle metoda se jmenuje Marquardtova a&nbsp;použil ji i&nbsp;Parker.</p>
-            <details><summary>Proč tu nevyjdou Parkerova čísla?</summary><p>Učíme jeho model na jiných datech. Tahle sbírka má jen ponory na vzduch bez zastávek, u&nbsp;kterých známe celý profil. Chybí v&nbsp;ní ponory na celé dny, které u&nbsp;Parkera drží pomalou tkáň, i&nbsp;rychlé úniky z&nbsp;ponorky, které nejspíš drží tu rychlou. Jiná data, jiné váhy.</p><p>Zjednodušili jsme i&nbsp;učení: počítá se, jestli DCS přišla, ne kdy. Lehké příznaky bereme jako žádné, Parker je počítal jako desetinu případu. Parker hýbal i&nbsp;rychlostí tkání, my jen třemi váhami.</p></details>
-            <details><summary>Tipni si: proč nedat modelu 40 takových čísel, když by seděl ještě líp?</summary><p>Naučil by se nazpaměť náhody v&nbsp;těch pár desítkách případů a&nbsp;na nových ponorech by střílel vedle. Říká se tomu přeučení. Parker proto přidal další číslo, jen když se chyba zmenšila dost na to, aby to nebyla náhoda.</p></details>
+            <details><summary>Proč tu nevyjdou Parkerova čísla?</summary><p>Učíme jeho model na jiných datech. Tahle sbírka má jen ponory na vzduch bez zastávek, u&nbsp;kterých známe celý profil. Chybí v&nbsp;ní ponory na celé dny, podle kterých se u&nbsp;Parkera nastavila hlavně pomalá tkáň. Chybí i&nbsp;úniky z&nbsp;ponorky, podle kterých se nejspíš nastavila rychlá. Z&nbsp;jiných dat vyjdou jiné váhy.</p><p>Zjednodušili jsme i&nbsp;učení: počítá se, jestli DCS přišla, ne kdy. Lehké příznaky bereme jako žádné, Parker je počítal jako desetinu případu. Parker nastavoval i&nbsp;rychlost tkání, my jen tři váhy.</p></details>
+            <details><summary>Tipni si: proč nedat modelu 40 takových čísel, když by výsledkům odpovídal ještě líp?</summary><p>Naučil by se nazpaměť náhody v&nbsp;těch pár desítkách případů a&nbsp;u&nbsp;nových ponorů by se pletl. Říká se tomu přeučení. Parker proto přidal další číslo, jen když se chyba zmenšila dost na to, aby to nebyla náhoda.</p></details>
         </section>
 
         <section id="mapa">
@@ -231,16 +231,16 @@
 
         <section id="nevi">
             <h2>Co model neví</h2>
-            <p>Největší díra je nenápadná. Ve tkáni není jen dusík, trochu tlaku přidá i&nbsp;kyslík a&nbsp;oxid uhličitý. Kolik přesně, to články nepíšou. Doplnili jsme ji podle hodnot, se kterými počítalo námořnictvo. Zkus s&nbsp;ní pohnout.</p>
+            <p>Největší nejistota není na první pohled vidět. V&nbsp;tkáni není jen dusík, trochu tlaku přidává i&nbsp;kyslík a&nbsp;oxid uhličitý. Kolik přesně, články neuvádějí. Doplnili jsme to podle hodnot, se kterými počítalo americké námořnictvo. Zkus tu hodnotu změnit.</p>
             <svg id="guess" height="230" role="img" aria-label="Jak procento závisí na doplněném tlaku"></svg>
             <div class="now"><label for="metabolic">Tlak, který jsme doplnili</label><span id="metabolicValue"></span></div>
             <input type="range" id="metabolic" min="0" max="6" step="0.1">
             <p class="fact" id="guessFact"></p>
             <p class="why-note">Hodnoty, které jsme zvolili pro Parkera a&nbsp;pro Howlea, se samy liší o&nbsp;0,046&nbsp;baru. Tak velký krok je v&nbsp;grafu vyznačený na obě strany.</p>
             <ul>
-                <li><b>Není to tvoje riziko.</b> Je to podíl ve velké skupině takových ponorů. Věk, kondici, zimu ani námahu model nevidí.</li>
-                <li><b>Čas nesedí přesně.</b> Howle s&nbsp;kolegy píšou, že jejich model před vynořením čeká příznaků málo a&nbsp;zhruba po třech hodinách moc.</li>
-                <li><b>Nezná helium</b> a&nbsp;pro jezero v&nbsp;horách je to jen dohad.</li>
+                <li><b>Není to tvoje riziko.</b> Je to podíl ve velké skupině takových ponorů. Věk, kondici, zimu ani námahu model nezná.</li>
+                <li><b>Načasování není přesné.</b> Howle s&nbsp;kolegy píšou, že jejich model před vynořením čeká příznaků málo a&nbsp;zhruba po třech hodinách moc.</li>
+                <li><b>Nezná helium</b> a&nbsp;pro ponory ve vyšší nadmořské výšce je výsledek jen hrubý odhad.</li>
                 <li><b>Plánovat se podle něj nemá.</b> Howle s&nbsp;kolegy před tím varují, dokud ho neověří další pokusy s&nbsp;lidmi.</li>
             </ul>
             <p class="why-note"><strong>Zdroje</strong>:
