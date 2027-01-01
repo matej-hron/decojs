@@ -203,9 +203,11 @@ export function initRiskExplainer(root, trialsLoading) {
 
         $('learned').textContent = `${model.learned}${NBSP}čísel`;
         const threshold = model.thresholds[2];
+        const lineEnds = `${num(model.crossover * FSW, 3)}${NBSP}bar`;
+        $('lineEnds').textContent = lineEnds;
         $('origin').innerHTML = [
             ['Ponor: hloubka, čas, plyn', 'Z dat nic, to je vstup'],
-            ['Tři tkáně se plní a vyprazdňují', `Z dat: jak rychle (poločas) a kde přímka přejde v křivku<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`zlom ${num(model.crossover * FSW, 3)} bar`, 1)}`],
+            ['Tři tkáně se plní a vyprazdňují', `Z dat: jak rychle (poločas) a při jakém přesycení přímka končí<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`konec přímky ${lineEnds}`, 1)}`],
             ['Přetlak se vydělí okolním tlakem', threshold ? `Z dat: kolik přetlaku ještě nevadí<br>${chip(`${num(threshold * FSW, 3)} bar`, 2)}` : 'Z dat nic'],
             ['Krát váha, a je z toho riziko za minutu', `Z dat: tři váhy, v desetitisícinách<br>${model.gains.map((gain, i) => chip(num(gain * 1e4, 1), i)).join('')}`],
             ['Sečíst a převést na procento, 1 − e<sup>−<var>R</var></sup>', 'Z dat nic']
