@@ -83,6 +83,8 @@
         .why-math { padding-left: var(--space-4); border-left: 3px solid var(--border-strong); font-size: var(--text-lg); line-height: 1.7; }
         .why-math .term { white-space: nowrap; }
         @media (max-width: 480px) { .why-math { padding-left: var(--space-3); font-size: var(--text-base); } }
+        .why-sum { display: grid; grid-template-columns: repeat(3, max-content); column-gap: var(--space-2); width: max-content; max-width: 100%; margin: 0 0 var(--space-4); }
+        .why-sum > :nth-last-child(-n + 3) { border-top: 1px solid var(--border-strong); margin-right: calc(-1 * var(--space-2)); font-weight: 600; }
         .why-terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-4); }
         .why-terms dd { margin: 0; }
         .why h3 + .row { margin-top: var(--space-3); }
@@ -137,7 +139,7 @@
         <div class="why-bar"><span id="barText"></span><a id="back" href="risk.html">Zpět ke grafům</a></div>
 
         <section id="tkane">
-            <h2>Tři tkáně a&nbsp;tlak kolem nich</h2>
+            <h2>Tři tkáně a&nbsp;okolní tlak</h2>
             <p>Bühlmann počítá s&nbsp;16 tkáněmi, tenhle model jen se třemi: rychlou, střední a&nbsp;pomalou. Nejsou to skutečné orgány, jen zjednodušení pro výpočet. Riziko je dáno tím, jak moc je tkáň přesycená proti okolnímu tlaku a&nbsp;jak dlouho to trvá. Přesycení je v&nbsp;grafu část pruhu vpravo od svislé čáry.</p>
             <svg id="profile" height="170" role="img" aria-label="Profil ponoru a zvolený okamžik"></svg>
             <div class="now"><label for="time1">Posuň čas</label><span data-moment></span></div>
@@ -147,13 +149,16 @@
         </section>
 
         <section id="primka">
-            <h2>Jedna tkáň se vyprazdňuje po přímce</h2>
-            <p>Všechny tři tkáně se plní exponenciálně a&nbsp;rychlá a&nbsp;pomalá se tak i&nbsp;vyprazdňují. Střední tkáň se vyprazdňuje po přímce, dokud je její přesycení větší než <span data-line-ends></span>. Pod touto hranicí už i&nbsp;ona klesá exponenciálně.</p>
+            <h2>Jedna tkáň se vysycuje po přímce</h2>
+            <p>Všechny tři tkáně se sytí exponenciálně a&nbsp;rychlá a&nbsp;pomalá se tak i&nbsp;vysycují. Střední tkáň se vysycuje po přímce, dokud je její přesycení větší než <span data-line-ends></span>. Pod touto hranicí už i&nbsp;ona klesá exponenciálně.</p>
             <h3>Během ponoru a&nbsp;při výstupu</h3>
             <p>Rychlost, jakou tkáň po přímce ztrácí plyn, nezávisí na tom, kolik ho v&nbsp;ní je. Rozhoduje jen mezera mezi hranicí a&nbsp;dýchaným tlakem. Hranice je okolní tlak plus <span data-line-ends></span>, takže se při výstupu s&nbsp;každým metrem mění, a&nbsp;s&nbsp;ní i&nbsp;sklon přímky.</p>
             <p class="why-formula">sklon přímky = (hranice − dýchaný tlak) / časová konstanta</p>
             <p id="slopeTerms"></p>
+            <p><b>Proč je mezera v&nbsp;hloubce větší?</b> Hranice roste s&nbsp;celým okolním tlakem, dýchaný tlak jen s&nbsp;jeho dusíkem, a&nbsp;toho je ve vzduchu 79&nbsp;%. Mezera je rozdíl obou, v&nbsp;grafu šedý pás. Na vzduchu:</p>
+            <div class="why-math why-sum" id="gapSum"></div>
             <p id="gapText"></p>
+            <p id="gapGas"></p>
             <p>Sklon se mezi zastávkami mění málo. Tečkovaná čára proto ukazuje, kudy by tlak pokračoval, kdyby rychlost ze zvoleného času zůstala stejná.</p>
             <ul class="why-legend">
                 <li><i style="border-top: 3px solid var(--risk-middle)"></i>střední tkáň, po přímce</li>
@@ -168,10 +173,10 @@
             <p class="fact" id="slopeFact"></p>
             <p id="slopeText"></p>
             <p class="why-note" id="slopeNote"></p>
-            <details><summary>Tipni si: kde se tkáň vyprazdňuje rychleji, na zastávce, nebo na hladině?</summary><p>Na zastávce, pokud je tkáň nad hranicí. Mezera mezi hranicí a&nbsp;dýchaným tlakem je tam větší než na hladině. Takhle to vychází u&nbsp;tohoto ponoru:</p><div id="slopeTable"></div></details>
+            <details><summary>Tipni si: kde se tkáň vysycuje rychleji, na zastávce, nebo na hladině?</summary><p>Na zastávce, pokud je tkáň nad hranicí. Mezera mezi hranicí a&nbsp;dýchaným tlakem je tam větší než na hladině. Takhle to vychází u&nbsp;tohoto ponoru:</p><div id="slopeTable"></div></details>
             <h3>Po vynoření: přímka proti křivce</h3>
-            <div class="row" data-choices="curve" role="group" aria-label="Vyprazdňování střední tkáně"></div>
-            <svg id="washout" height="250" role="img" aria-label="Přetlak ve střední tkáni po vynoření"></svg>
+            <div class="row" data-choices="curve" role="group" aria-label="Vysycování střední tkáně"></div>
+            <svg id="washout" height="250" role="img" aria-label="Přesycení střední tkáně po vynoření"></svg>
             <p class="fact" id="washoutFact"></p>
             <p class="why-note" id="washoutNote"></p>
             <h3>Vzorec pro tlak v&nbsp;tkáni</h3>
@@ -179,7 +184,7 @@
             <p class="why-math"><span class="term"><var>p</var><sub>tk</sub></span> = <span class="term"><var>p</var><sub>tk,0</sub></span> − <var>t</var> · (<span class="term"><var>p</var><sub>hranice</sub></span> − <span class="term"><var>p</var><sub>dýchaný</sub></span>) / <var>τ</var></p>
             <p>Po křivce, jako u&nbsp;Bühlmanna:</p>
             <p class="why-math"><span class="term"><var>p</var><sub>tk</sub></span> = <span class="term"><var>p</var><sub>dýchaný</sub></span> + (<span class="term"><var>p</var><sub>tk,0</sub></span> − <span class="term"><var>p</var><sub>dýchaný</sub></span>) · e<sup>−<var>t</var>/<var>τ</var></sup></p>
-            <p>Dosazeno pro střední tkáň hned po vynoření z&nbsp;tohoto ponoru:</p>
+            <p>Jak se počítá hranice a&nbsp;dýchaný tlak, je <a href="#gapSum">u&nbsp;grafu výš</a>. Dosazeno pro střední tkáň hned po vynoření z&nbsp;tohoto ponoru:</p>
             <dl class="why-terms" id="lineTerms"></dl>
             <p id="lineExample"></p>
             <details><summary>Proč to autoři udělali?</summary><p>Chtěli, aby plyn odcházel pomaleji a&nbsp;riziko se sčítalo déle. Výsledkům pokusů to ale odpovídalo líp jen u&nbsp;jedné tkáně. Přímka je tedy volba podle dat, v&nbsp;těle ji nikdo nenaměřil.</p></details>
@@ -208,7 +213,7 @@
 
         <section id="konstanty">
             <h2>Co je z&nbsp;fyziky a&nbsp;co z&nbsp;dat</h2>
-            <p>Stavbu modelu navrhli autoři: tři tkáně, přetlak a&nbsp;jeho součet v&nbsp;čase. Podle pokusných ponorů se pak nastavilo jen <b id="learned"></b>. V&nbsp;těle je nikdo nenaměřil. Jsou vybraná tak, aby model co nejlíp odpovídal tomu, jak ponory dopadly.</p>
+            <p>Stavbu modelu navrhli autoři: tři tkáně, přesycení a&nbsp;jeho součet v&nbsp;čase. Podle pokusných ponorů se pak nastavilo jen <b id="learned"></b>. V&nbsp;těle je nikdo nenaměřil. Jsou vybraná tak, aby model co nejlíp odpovídal tomu, jak ponory dopadly.</p>
             <ol class="origin" id="origin"></ol>
             <p id="trainedOn"></p>
         </section>
@@ -287,7 +292,7 @@
             <div class="now"><label for="metabolic">Tlak, který jsme doplnili</label><span id="metabolicValue"></span></div>
             <input type="range" id="metabolic" min="0" max="6" step="0.1">
             <p class="fact" id="guessFact"></p>
-            <p class="why-note">Hodnoty, které jsme zvolili pro Parkera a&nbsp;pro Howlea, se samy liší o&nbsp;0,046&nbsp;baru. Tak velký krok je v&nbsp;grafu vyznačený na obě strany.</p>
+            <p class="why-note">Hodnoty, které jsme zvolili pro Parkera a&nbsp;pro Howlea, se samy liší o&nbsp;0,046&nbsp;bar. Tak velký krok je v&nbsp;grafu vyznačený na obě strany.</p>
             <ul>
                 <li><b>Není to tvoje riziko.</b> Je to podíl ve velké skupině takových ponorů. Věk, kondici, zimu ani námahu model nezná.</li>
                 <li><b>Načasování není přesné.</b> Howle s&nbsp;kolegy píšou, že jejich model před vynořením čeká příznaků málo a&nbsp;zhruba po třech hodinách moc.</li>

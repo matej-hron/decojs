@@ -222,7 +222,7 @@ export function initRiskExplainer(root, trialsLoading) {
         for (const element of root.querySelectorAll('[data-line-ends]')) element.textContent = lineEnds;
         $('origin').innerHTML = [
             ['Ponor: hloubka, čas, plyn', 'Z dat nic, to je vstup'],
-            ['Tři tkáně se plní a vyprazdňují', `Z dat: poločasy tří tkání a přesycení, při kterém střední tkáň přechází z přímky na křivku<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`přechod při ${lineEnds}`, 1)}`],
+            ['Tři tkáně se sytí a vysycují', `Z dat: poločasy tří tkání a přesycení, při kterém střední tkáň přechází z přímky na křivku<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`přechod při ${lineEnds}`, 1)}`],
             ['Přesycení se vydělí okolním tlakem', threshold ? `Z dat: od jakého přesycení se riziko začne počítat, jen u pomalé tkáně<br>${chip(`${num(threshold * FSW, 3)} bar`, 2)}` : 'Z dat nic'],
             ['Krát váha, a je z toho riziko za minutu', `Z dat: tři váhy, v desetitisícinách<br>${model.gains.map((gain, i) => chip(num(gain * 1e4, 1), i)).join('')}`],
             ['Sečíst a převést na procento, 1 − e<sup>−<var>R</var></sup>', 'Z dat nic']
@@ -258,10 +258,9 @@ export function initRiskExplainer(root, trialsLoading) {
         const constant = model.timeConstants[1];
         const perMinute = (boundary - breathed) / constant;
         terms('lineTerms', [
-            [pressure('tk,0'), `tlak v tkáni na začátku, ${num(start, 2)} bar`],
-            [pressure('dýchaný'), `0,79 · ${pressure('okol')} + ${num(model.metabolic * FSW, 3)} = ${num(breathed, 3)} bar. Číslo 0,79 je podíl dusíku ve vzduchu, u EAN50 by tam bylo 0,50. Zbytek jsou plyny z látkové výměny.`],
-            [pressure('hranice'), `${pressure('okol')} + ${num(crossover, 3)} = ${num(boundary, 3)} bar`],
-            [pressure('okol'), `okolní tlak, na hladině ${num(surfacePressure, 3)} bar`],
+            [pressure('tk,0'), `tlak inertního plynu v tkáni na začátku, ${num(start, 2)} bar`],
+            [pressure('dýchaný'), `dýchaný tlak na hladině, ${num(breathed, 3)} bar`],
+            [pressure('hranice'), `hranice na hladině, ${num(boundary, 3)} bar`],
             ['<var>τ</var>', `časová konstanta, ${num(constant * Math.LN2, 0)} min / 0,693 = ${num(constant, 1)} min`],
             ['<var>t</var>', 'čas v minutách']
         ]);
@@ -279,7 +278,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('rateFormula').innerHTML = `<var>r</var> = <var>w</var> · (${term('tk')} − ${term('okol')}${threshold ? ` − ${term('práh')}` : ''}) / ${term('okol')}`;
         terms('riskTerms', [
             ['<var>r</var>', 'riziko, které přibude za minutu'],
-            [pressure('tk'), 'tlak v tkáni'],
+            [pressure('tk'), 'tlak inertního plynu v tkáni'],
             [pressure('okol'), 'okolní tlak'],
             ...(threshold ? [[pressure('práh'), `přesycení, od kterého se riziko začne počítat: pomalá tkáň ${num(threshold, 3)} bar, ostatní 0`]] : []),
             ['<var>w</var>', `váha za minutu: ${model.gains.map((gain, i) => `${TISSUES[i].split(' ')[0].toLowerCase()} ${significant(gain)}`).join(', ')}`]
@@ -312,12 +311,12 @@ export function initRiskExplainer(root, trialsLoading) {
         if (times[1] > curve && longest === 1) {
             const next = times[2] > times[0] ? 2 : 0;
             reason = times[next] > curve
-                ? ` Hlavní důvod je, že se jako jediná vyprazdňuje ${line}. Po křivce by na okolní tlak klesla už za ${duration(curve)} a nejdéle by vydržela ${TISSUES[next].toLowerCase()}, ${duration(times[next])}.`
-                : ` Tak dlouho proto, že se jako jediná vyprazdňuje ${line}. Po křivce by byla taky poslední, ale už za ${duration(curve)}.`;
+                ? ` Hlavní důvod je, že se jako jediná vysycuje ${line}. Po křivce by na okolní tlak klesla už za ${duration(curve)} a nejdéle by vydržela ${TISSUES[next].toLowerCase()}, ${duration(times[next])}.`
+                : ` Tak dlouho proto, že se jako jediná vysycuje ${line}. Po křivce by byla taky poslední, ale už za ${duration(curve)}.`;
         } else if (times[1] > curve) {
-            reason = ` Střední vydrží ${duration(times[1])}, a to hlavně proto, že se jako jediná vyprazdňuje ${line}. Po křivce by to bylo jen ${duration(curve)}.`;
+            reason = ` Střední vydrží ${duration(times[1])}, a to hlavně proto, že se jako jediná vysycuje ${line}. Po křivce by to bylo jen ${duration(curve)}.`;
         }
-        return `${first}${reason} Pozor, pod okolním tlakem ještě neznamená odsycená. Úplné odsycení trvá nejdéle pomalé tkáni.`;
+        return `${first}${reason} Pozor, pod okolním tlakem ještě neznamená vysycená. Úplné vysycení trvá nejdéle pomalé tkáni.`;
     }
 
     // ---- One moment of the dive ------------------------------------------------------------------------------
@@ -471,18 +470,38 @@ export function initRiskExplainer(root, trialsLoading) {
             write('slopeText', `Po křivce je změna za minutu (dýchaný tlak − tlak v tkáni) / časová konstanta, a tak se zpomaluje, jak se k sobě oba tlaky blíží. V tkáni je ${num(now.gas, 2)}${NBSP}bar a hranice je ${num(now.boundary, 2)}${NBSP}bar. Tkáň je pod ní, takže přímka teď neplatí.`);
         }
         const peak = Math.max(...all.map(({ boundary }) => boundary));
-        write('slopeTerms', `Dýchaný tlak je tlak dusíku ve vdechovaném plynu a k němu plyny z látkové výměny. Časová konstanta střední tkáně je ${num(model.timeConstants[1], 1)}${NBSP}min, tedy její poločas vydělený 0,693.`);
-        const gapAt = (depth, n2) => (1 - n2) * (dive.surfacePressure + depth * dive.pressurePerMetre) + (model.crossover - model.metabolic) * FSW;
-        const deeper = part => num(10 * dive.pressurePerMetre * part, 2);
-        const [first] = restingPlaces();
-        write('gapText', `<b>Proč je mezera v hloubce větší?</b> Hranice roste s celým okolním tlakem, ale dýchaný tlak jen s dusíkem, a toho je ve vzduchu 79${NBSP}%. O 10 m hlouběji je tak hranice vyšší o ${deeper(1)} bar, dýchaný tlak jen o ${deeper(0.79)} bar a mezera se zvětší o ${deeper(0.21)} bar. V grafu je to šedý pás.`
-            + (first.depth ? ` U tohoto ponoru má na první zastávce (${num(first.depth, Math.abs(first.depth - Math.round(first.depth)) < 0.05 ? 0 : 1)} m, ${first.gas}) ${num(slopeAt(at(first.time)).boundary - slopeAt(at(first.time)).breathed, 2)} bar a na hladině ${num(gapAt(0, 0.7902), 2)} bar.` : '')
-            + ` Méně dusíku v plynu mezeru také zvětší: v 6 m je na vzduchu ${num(gapAt(6, 0.7902), 2)} bar, s EAN50 ${num(gapAt(6, 0.5), 2)} bar.`);
+        write('slopeTerms', `Dýchaný tlak je tlak dusíku ve vdechovaném plynu a k němu plyny z látkové výměny. Časová konstanta střední tkáně je ${num(model.timeConstants[1], 1)}${NBSP}min, tedy její poločas vydělený 0,693. U Bühlmanna má úlohu dýchaného tlaku alveolární tlak ${pressure('alv')}. Ten plyny z látkové výměny neobsahuje a počítá s vodní párou.`);
+        drawGap();
         write('slopeNote', [bottom ? `Osa tlaku začíná na ${scale(bottom)}${NBSP}bar, aby byly vidět i malé změny sklonu.` : '', peak > top ? `Na dně je hranice mimo graf, nejvýš ${num(peak, 2)}${NBSP}bar.` : ''].join(' ').trim());
         $('slopeTable').innerHTML = `<table><thead><tr><th scope="col">Hloubka a${NBSP}plyn</th><th scope="col">Mezera</th><th scope="col">Úbytek za hodinu</th></tr></thead><tbody>${restingPlaces().map(({ depth: level, gas: name, time }) => {
             const { boundary, breathed, perMinute, straight: applies } = slopeAt(at(time));
             return `<tr><td>${level ? `${num(level, Math.abs(level - Math.round(level)) < 0.05 ? 0 : 1)}${NBSP}m` : 'hladina'}, ${name}</td><td>${num(boundary - breathed, 2)}${NBSP}bar</td><td>${applies ? `${num(perMinute * 60, 2)}${NBSP}bar` : 'tkáň je pod hranicí'}</td></tr>`;
         }).join('')}</tbody></table>`;
+    }
+
+    /** The gap as boundary minus breathed pressure, so that the share of ambient pressure left in it is seen. */
+    function drawGap() {
+        const { surfacePressure, pressurePerMetre, gases } = dives[state.dive];
+        const [crossover, metabolic] = [model.crossover * FSW, model.metabolic * FSW];
+        const around = pressure('okol');
+        const signed = value => `${value < 0 ? '−' : '+'} ${num(Math.abs(value), 3)}`;
+        const row = (name, share, constant) => `<span>${name}</span><span>= ${num(share, 2)} · ${around}</span><span>${signed(constant)}</span>`;
+        $('gapSum').innerHTML = row(pressure('hranice'), 1, crossover) + row(pressure('dýchaný'), 0.79, metabolic) + row('mezera', 0.21, crossover - metabolic);
+
+        const worked = (depth, n2) => {
+            const ambient = surfacePressure + depth * pressurePerMetre;
+            return `${num(1 - n2, 2)} · ${num(ambient, 2)} ${signed(crossover - metabolic)} = ${num((1 - n2) * ambient + crossover - metabolic, 2)} bar`;
+        };
+        const nitrogenOf = name => gases.find(gas => gasName(gas) === name)?.n2 ?? 0.7902;
+        const stops = restingPlaces().slice(0, -1);
+        const metres = depth => num(depth, Math.abs(depth - Math.round(depth)) < 0.05 ? 0 : 1);
+        const nitrogen = '<var>f</var><sub>N₂</sub>';
+        write('gapText', `Číslo 0,79 je objemový zlomek dusíku ${nitrogen} ve vzduchu a 0,21 je zbytek, 1,00 − 0,79, tedy hlavně kyslík. Kyslík z vdechovaného plynu model do dýchaného tlaku nepočítá, a proto mezera s hloubkou roste.`
+            + (stops.length ? ` Na první zastávce (${metres(stops[0].depth)} m, ${stops[0].gas}) je ${worked(stops[0].depth, nitrogenOf(stops[0].gas))}, na` : ' Na') + ` hladině ${worked(0, 0.7902)}.`);
+        const other = [...new Set(stops.map(({ gas }) => gas))].filter(name => name !== 'vzduch').map(name => [name, nitrogenOf(name)]);
+        const atSix = n2 => `${num((1 - n2) * (surfacePressure + 6 * pressurePerMetre) + crossover - metabolic, 2)} bar`;
+        write('gapGas', `Pro jiný plyn platí mezera = (1 − ${nitrogen}) · ${around} ${signed(crossover - metabolic)}. ${(other.length ? other : [['EAN50', 0.5]]).map(([name, n2]) =>
+            `${name} má ${nitrogen} = ${num(n2, 2)}, a tak je mezera v 6 m ${atSix(n2)}, na vzduchu jen ${atSix(0.7902)}.`).join(' ')}`);
     }
 
     // ---- The middle tissue after surfacing -------------------------------------------------------------------
@@ -508,7 +527,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('washout').style.display = nothing ? 'none' : '';
         $('washoutFact').hidden = nothing;
         if (nothing) {
-            write('washoutNote', 'U tohoto ponoru střední tkáň po vynoření nemá skoro žádný přetlak, není tedy co kreslit. Zkus jeden z pokusných ponorů nahoře.');
+            write('washoutNote', 'U tohoto ponoru střední tkáň po vynoření nemá skoro žádné přesycení, není tedy co kreslit. Zkus jeden z pokusných ponorů nahoře.');
             return;
         }
         const max = Math.min(Math.ceil((line.gone + 60) / 60) * 60, 1440);
@@ -517,7 +536,7 @@ export function initRiskExplainer(root, trialsLoading) {
         const points = ({ over }) => over.slice(0, max / 2 + 1).map((value, i) => [p.x(i * 2), p.y(value)]);
         const chosen = state.curve === 'line' ? line : curve;
         const overAt = ({ over }, part) => over[Math.round(max * part / 2)];
-        $('washout').innerHTML = axes(p, hourTicks(max, p.right < 480), ticks(0, top, niceStep(top, 5), value => num(value, top < 0.3 ? 2 : 1)), 'Čas po vynoření', 'Přetlak (bar)')
+        $('washout').innerHTML = axes(p, hourTicks(max, p.right < 480), ticks(0, top, niceStep(top, 5), value => num(value, top < 0.3 ? 2 : 1)), 'Čas po vynoření', 'Přesycení (bar)')
             + `<path d="${path([[p.left, p.y(0)], ...points(chosen), [p.right, p.y(0)]])}Z" fill="var(--risk-middle)" opacity="0.26"/>
             <path d="${path(points(curve))}" fill="none" stroke="var(--risk-middle)" stroke-width="2.5" stroke-dasharray="6 5"/>
             <path d="${path(points(line))}" fill="none" stroke="var(--risk-middle)" stroke-width="3"/>`

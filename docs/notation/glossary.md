@@ -170,7 +170,7 @@ jdou přes `locales/*.json` a řídí se stejným pravidlem.
 | *p*<sub>anchor</sub> | kotevní tlak rampy GF | anchor pressure | bar | DecoJS | `pAnchor` | — | 87 × |
 | *τ* | časová konstanta tkáně, *τ* = *t*<sub>1/2</sub> / ln 2 | tissue time constant | min | Parker 1992 | `timeConstants` | — | — |
 | *p*<sub>crossover</sub> | hranice, nad kterou se tkáň vyprazdňuje po přímce | crossover pressure | bar | Parker 1992 | `crossover` (nad okolním tlakem) | — | — |
-| *p*<sub>breathed</sub> | dusík ve vdechovaném plynu a plyny z látkové výměny | inspired nitrogen plus metabolic gases | bar | Parker 1992 | `breathed` | — | — |
+| *p*<sub>breathed</sub> | dýchaný tlak: dusík ve vdechovaném plynu a plyny z látkové výměny; v modelech rizika má úlohu *p*<sub>alv</sub> | inspired nitrogen plus metabolic gases | bar | Parker 1992 | `breathed` | — | — |
 | *p*<sub>threshold</sub> | přesycení, od kterého se počítá riziko | supersaturation above which risk counts | bar | Parker 1992 | `thresholds` | — | — |
 | *w* | váha tkáně v modelu rizika | tissue gain | min⁻¹ | Parker 1992 | `gains` | — | — |
 | *r* | rychlost, jakou v tkáni přibývá riziko | instantaneous risk (hazard) | min⁻¹ | Parker 1992 | `hazards` | — | — |
@@ -183,6 +183,10 @@ jdou přes `locales/*.json` a řídí se stejným pravidlem.
 > (J·K⁻¹·mol⁻¹); zde, ve Schreinerově rovnici, je *R* rychlost změny tlaku
 > (bar·min⁻¹); v modelech rizika DCS je *R* sečtené riziko bez jednotky. Rozlišuje je jen kontext, nikdy značka — každý vzorec s *R* musí mít
 > kontext jednoznačný.
+
+> *r* **znamená dvě různé veličiny.** V §2 je *r* poloměr bubliny (μm); v modelech
+> rizika DCS je *r* rychlost, jakou přibývá riziko (min⁻¹). *p*<sub>t</sub> v těchto
+> modelech kromě inertního plynu zahrnuje i plyny z látkové výměny.
 
 ## 6. Zkratky
 
