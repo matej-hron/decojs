@@ -776,7 +776,7 @@ The page takes `?dive=own|shallow|deep` and `?model=parker1992|howle2017` from t
 | Name | Description |
 |---|---|
 | `MODELS` | Published constants of both models |
-| `followDive(dive, model, metabolic)` | Pressure, rate and summed risk per tissue at every moment, and the probability |
+| `followDive(dive, model, metabolic)` | Ambient and breathed pressure at every moment, pressure, rate and summed risk per tissue, and the probability |
 | `tissueAfter(...)` | One tissue after some minutes, with or without the straight-line part |
 | `squareDiveDoses(dive, model)` | What the gains multiply in the risk of a no-stop dive |
 | `forecastError(probability, divers, cases)`, `errorOf(dives, gains)` | Error of one forecast and of all dives, minus the logarithm of the likelihood |

@@ -42,7 +42,8 @@ export function tissueAfter(before, breathed, ambient, minutes, timeConstant, cr
 }
 
 /**
- * Follows a dive and the day after it. Every list of the result has one entry per moment, and the last three
+ * Follows a dive and the day after it. Every list of the result has one entry per moment (`breathed` is the
+ * pressure the tissues head for: inspired nitrogen plus the metabolic gases), and the last three
  * hold one number per tissue.
  * @param {{waypoints: Array, gases: Array, surfacePressure?: number, pressurePerMetre?: number}} dive
  * @param {number} [metabolic] - fsw of oxygen and carbon dioxide in the tissues
@@ -74,7 +75,7 @@ export function followDive({ waypoints, gases, surfacePressure = 1.01325, pressu
     let pressures = [0, 0, 0].fill(AIR_N2 * surfacePressure + extra);
     let hazards = [0, 0, 0];
     let accumulated = [0, 0, 0];
-    const result = { surfacing, times: [0], ambient: [ambient], pressures: [pressures], hazards: [hazards], accumulated: [accumulated] };
+    const result = { surfacing, times: [0], ambient: [ambient], breathed: [gas.n2 * ambient + extra], pressures: [pressures], hazards: [hazards], accumulated: [accumulated] };
     while (time < end) {
         const next = Math.min(time + (time - surfacing < 15 ? 0.1 : 5), waypoints[reached]?.time ?? Infinity, end);
         const minutes = next - time;
@@ -92,6 +93,7 @@ export function followDive({ waypoints, gases, surfacePressure = 1.01325, pressu
         reach(time);
         result.times.push(time);
         result.ambient.push(ambient);
+        result.breathed.push((time > surfacing ? AIR_N2 : gas.n2) * ambient + extra);
         result.pressures.push(pressures);
         result.hazards.push(hazards);
         result.accumulated.push(accumulated);
