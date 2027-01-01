@@ -110,6 +110,9 @@ ve vzorci se sázejí stojatě a překládají stejně jako zkratky.
 | počáteční tlak | start | poč | *p*<sub>poč</sub> |
 | rezerva | reserve | rez | *p*<sub>rez</sub> |
 | průměrný | avg | prům | *p*<sub>prům</sub> |
+| hranice přímky (modely rizika) | crossover | hranice | *p*<sub>hranice</sub> |
+| dýchaný, k němuž tkáň směřuje (modely rizika) | breathed | dýchaný | *p*<sub>dýchaný</sub> |
+| práh rizika | threshold | práh | *p*<sub>práh</sub> |
 
 **Zkratky se nepřekládají** (§5): `SAC`, `MOD`, `OTU`, `NDL`, `GF` zůstávají ve všech
 jazycích stejné — ve vzorci ale musí být stojatě (`\mathrm{SAC}`), jinak je KaTeX
@@ -165,13 +168,20 @@ jdou přes `locales/*.json` a řídí se stejným pravidlem.
 | GF<sub>inst</sub> | okamžitý GF | instantaneous GF | % | DecoJS | — | — | — |
 | *p*<sub>ceiling</sub> | tlak stropu | ceiling pressure | bar | DecoJS | `ceiling` | — | 49 × |
 | *p*<sub>anchor</sub> | kotevní tlak rampy GF | anchor pressure | bar | DecoJS | `pAnchor` | — | 87 × |
+| *τ* | časová konstanta tkáně, *τ* = *t*<sub>1/2</sub> / ln 2 | tissue time constant | min | Parker 1992 | `timeConstants` | — | — |
+| *p*<sub>crossover</sub> | hranice, nad kterou se tkáň vyprazdňuje po přímce | crossover pressure | bar | Parker 1992 | `crossover` (nad okolním tlakem) | — | — |
+| *p*<sub>breathed</sub> | dusík ve vdechovaném plynu a plyny z látkové výměny | inspired nitrogen plus metabolic gases | bar | Parker 1992 | `breathed` | — | — |
+| *p*<sub>threshold</sub> | přesycení, od kterého se počítá riziko | supersaturation above which risk counts | bar | Parker 1992 | `thresholds` | — | — |
+| *w* | váha tkáně v modelu rizika | tissue gain | min⁻¹ | Parker 1992 | `gains` | — | — |
+| *r* | rychlost, jakou v tkáni přibývá riziko | instantaneous risk (hazard) | min⁻¹ | Parker 1992 | `hazards` | — | — |
+| *R* | riziko sečtené přes čas a tkáně, *P*(DCS) = 1 − e<sup>−*R*</sup> | integrated risk | — | Parker 1992 | `accumulated` | — | — |
 
 > *τ* **není totéž.** Časová konstanta *τ* se váže vztahem *t*<sub>1/2</sub> = *τ* · ln 2.
 > Wiki dnes používá *T*<sub>1/2</sub> — sjednotit na *t*<sub>1/2</sub>.
 
-> *R* **znamená dvě různé veličiny.** V §2 je *R* molární plynová konstanta
+> *R* **znamená tři různé veličiny.** V §2 je *R* molární plynová konstanta
 > (J·K⁻¹·mol⁻¹); zde, ve Schreinerově rovnici, je *R* rychlost změny tlaku
-> (bar·min⁻¹). Rozlišuje je jen kontext, nikdy značka — každý vzorec s *R* musí mít
+> (bar·min⁻¹); v modelech rizika DCS je *R* sečtené riziko bez jednotky. Rozlišuje je jen kontext, nikdy značka — každý vzorec s *R* musí mít
 > kontext jednoznačný.
 
 ## 6. Zkratky

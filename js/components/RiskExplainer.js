@@ -40,6 +40,8 @@ const TRIALS = {
 
 const num = (value, decimals = 1) => fmtNum(value, decimals, 'cs');
 const percent = (share, decimals = 1) => `${num(share * 100, decimals)}${NBSP}%`;
+/** Two significant digits, for the small gains. */
+const significant = value => num(value, 1 - Math.floor(Math.log10(value)));
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 /** No line may end with a one-letter preposition. */
 const tidy = text => text.replace(/(?<=[\s(>„]|^)([kKsSvVzZoOuUaAiI]) /g, `$1${NBSP}`).replace(/(\d) (?=(m|min|minut|h|bar|baru|lidí|ponorů)\b)/g, `$1${NBSP}`);
@@ -186,6 +188,8 @@ export function initRiskExplainer(root, trialsLoading) {
     // ---- Texts that depend on the dive and the model ---------------------------------------------------------
 
     function drawTexts() {
+        drawLineFormula();
+        drawRiskFormula();
         const dive = dives[state.dive];
         const last = run.accumulated.at(-1);
         const total = last[0] + last[1] + last[2];
@@ -218,7 +222,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('origin').innerHTML = [
             ['Ponor: hloubka, čas, plyn', 'Z dat nic, to je vstup'],
             ['Tři tkáně se plní a vyprazdňují', `Z dat: poločasy tří tkání a přesycení, při kterém střední tkáň přechází z přímky na křivku<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`přechod při ${lineEnds}`, 1)}`],
-            ['Přetlak se vydělí okolním tlakem', threshold ? `Z dat: kolik přetlaku ještě nevadí<br>${chip(`${num(threshold * FSW, 3)} bar`, 2)}` : 'Z dat nic'],
+            ['Přesycení se vydělí okolním tlakem', threshold ? `Z dat: od jakého přesycení se riziko začne počítat, jen u pomalé tkáně<br>${chip(`${num(threshold * FSW, 3)} bar`, 2)}` : 'Z dat nic'],
             ['Krát váha, a je z toho riziko za minutu', `Z dat: tři váhy, v desetitisícinách<br>${model.gains.map((gain, i) => chip(num(gain * 1e4, 1), i)).join('')}`],
             ['Sečíst a převést na procento, 1 − e<sup>−<var>R</var></sup>', 'Z dat nic']
         ].map(([physics, data]) => `<li><div>${tidy(physics)}</div><div>${tidy(data)}</div></li>`).join('');
@@ -239,6 +243,61 @@ export function initRiskExplainer(root, trialsLoading) {
     }
 
     const breathedAtSurface = () => 0.7902 * dives[state.dive].surfacePressure + model.metabolic * FSW;
+
+    const pressure = index => `<var>p</var><sub>${index}</sub>`;
+    const terms = (id, rows) => { $(id).innerHTML = rows.map(([symbol, meaning]) => `<dt>${symbol}</dt><dd>${tidy(meaning)}</dd>`).join(''); };
+
+    /** Gas pressure along the line and along the curve, with the numbers of this dive at the surface. */
+    function drawLineFormula() {
+        const { surfacePressure } = dives[state.dive];
+        const start = run.pressures[at(run.surfacing)][1];
+        const breathed = breathedAtSurface();
+        const crossover = model.crossover * FSW;
+        const boundary = surfacePressure + crossover;
+        const constant = model.timeConstants[1];
+        const perMinute = (boundary - breathed) / constant;
+        terms('lineTerms', [
+            [pressure('tk,0'), `tlak v tkáni na začátku, ${num(start, 2)} bar`],
+            [pressure('dýchaný'), `0,79 · ${pressure('okol')} + ${num(model.metabolic * FSW, 3)} = ${num(breathed, 3)} bar. Číslo 0,79 je podíl dusíku ve vzduchu, u EAN50 by tam bylo 0,50. Zbytek jsou plyny z látkové výměny.`],
+            [pressure('hranice'), `${pressure('okol')} + ${num(crossover, 3)} = ${num(boundary, 3)} bar`],
+            [pressure('okol'), `okolní tlak, na hladině ${num(surfacePressure, 3)} bar`],
+            ['<var>τ</var>', `časová konstanta, ${num(constant * Math.LN2, 0)} min / 0,693 = ${num(constant, 1)} min`],
+            ['<var>t</var>', 'čas v minutách']
+        ]);
+        const hour = limit => `${num(tissueAfter(start, breathed, surfacePressure, 60, constant, limit), 2)} bar`;
+        write('lineExample', start > boundary
+            ? `Přímka: ${pressure('tk')} = ${num(start, 2)} − ${num(perMinute, 5)} · <var>t</var>. Za hodinu klesne na ${hour(crossover)}, po křivce by to bylo ${hour(null)}. Hranici přímka protne za (${num(start, 2)} − ${num(boundary, 3)}) / ${num(perMinute, 5)} ≈ ${duration((start - boundary) / perMinute)}. Zbytek jde po křivce.`
+            : 'U tohoto ponoru je tkáň po vynoření pod hranicí, takže klesá po křivce od začátku.');
+    }
+
+    /** From gas pressure to the percentage, with the middle tissue after surfacing worked out. */
+    function drawRiskFormula() {
+        const { surfacePressure } = dives[state.dive];
+        const threshold = model.thresholds[2] * FSW;
+        const term = index => `<span class="term">${pressure(index)}</span>`;
+        $('rateFormula').innerHTML = `<var>r</var> = <var>w</var> · (${term('tk')} − ${term('okol')}${threshold ? ` − ${term('práh')}` : ''}) / ${term('okol')}`;
+        terms('riskTerms', [
+            ['<var>r</var>', 'riziko, které přibude za minutu'],
+            [pressure('tk'), 'tlak v tkáni'],
+            [pressure('okol'), 'okolní tlak'],
+            ...(threshold ? [[pressure('práh'), `přesycení, od kterého se riziko začne počítat: pomalá tkáň ${num(threshold, 3)} bar, ostatní 0`]] : []),
+            ['<var>w</var>', `váha za minutu: ${model.gains.map((gain, i) => `${TISSUES[i].split(' ')[0].toLowerCase()} ${significant(gain)}`).join(', ')}`]
+        ]);
+        const surfaced = at(run.surfacing);
+        const last = run.accumulated.at(-1);
+        const summed = last[1] - run.accumulated[surfaced][1];
+        const area = summed * surfacePressure / model.gains[1];
+        const over = run.pressures[surfaced][1] - surfacePressure;
+        const gone = timeAbove(1, model.crossover * FSW);
+        const triangle = over * gone / 2;
+        const shape = Math.abs(triangle / area - 1) < 0.02
+            ? `Přesycení klesne z ${num(over, 2)} bar na nulu za ${num(gone, 0)} min. Plocha pod ním je skoro trojúhelník: ${num(over, 2)} · ${num(gone, 0)} / 2 ≈ ${num(area, 0)} bar·min.`
+            : `Plocha pod přesycením je ${num(area, 0)} bar·min.`;
+        write('riskExample', area < 1
+            ? 'U tohoto ponoru střední tkáň po vynoření nemá skoro žádné přesycení.'
+            : `Příklad, střední tkáň po vynoření z tohoto ponoru. ${shape} Z toho <var>R</var> = ${significant(model.gains[1])} · ${num(area, 0)} / ${num(surfacePressure, 3)} ≈ ${num(summed, 4)} a riziko je ${percent(-Math.expm1(-summed), 2)}.`);
+        write('riskTotal', `Celý ponor a všechny tkáně: <var>R</var> = ${last.map(value => num(value, 4)).join(' + ')} ≈ ${num(last[0] + last[1] + last[2], 4)} a riziko je <b>${percent(run.probability)}</b>.`);
+    }
 
     /** Which tissue stays above ambient pressure the longest, and how much of that is the straight line. */
     function longestAnswer() {
