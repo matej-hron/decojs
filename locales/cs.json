@@ -840,9 +840,10 @@
                 "shallowValue": "3 DCS ze 192 ponorů",
                 "shallowDesc": "První zastávka ve 40 fsw (12 m)",
                 "deepLabel": "Hluboké zastávky",
-                "deepValue": "11 DCS ze 198 ponorů",
+                "deepValue": "10 DCS ze 198 ponorů",
                 "deepDesc": "První zastávka v 70 fsw (21 m)",
-                "result": "Plán s hlubokými zastávkami vedl k <span style=\"color: var(--danger-color);\">významně vyššímu výskytu DCS: 11 případů při 198 ponorech oproti 3 při 192</span>.",
+                "result": "Plán s hlubokými zastávkami vedl k <span style=\"color: var(--danger-color);\">významně vyššímu výskytu DCS: 10 případů při 198 ponorech oproti 3 při 192</span>.",
+                "count": "Někde najdeš 11 případů místo 10. Tolik jich bylo, když pokus ukončili. Jeden případ s příznaky až 27 hodin po vynoření pak zpráva při kontrole vyřadila. I s deseti je rozdíl statisticky významný, ale jen těsně: i kdyby byly oba plány stejně rizikové, vyšly by hluboké zastávky o tolik hůř náhodou asi v 5 % pokusů.",
                 "scope": "Výsledek nedokazuje, že je každá krátká hlubší zastávka škodlivá. Ukazuje, že přesunutí podstatné části stejného dekompresního času do větší hloubky zhoršilo výsledky u tohoto vzduchového profilu; nelze jej automaticky zobecnit na každý trimixový profil.",
                 "aftermath": "NEDU a následné odborné přehledy posunuly doporučení i praxi od agresivně hlubokých dekompresních profilů, zejména u vzduchu a nitroxu. Šlo o ústup od představy, že hlouběji automaticky znamená bezpečněji, nikoli o důkaz škodlivosti každé hlubší první zastávky.",
                 "linkText": "📄 Přečíst původní zprávu NEDU TR 11‑06 →"
@@ -4084,7 +4085,7 @@
         },
         "compare": {
             "title": "Kdo měl pravdu?",
-            "text": "Podle GF vypadají hluboké zastávky šetrněji. Oba modely rizika říkají opak a v pokusu taky dopadly hůř. Rozdíl 3 ze 192 proti 10 ze 198 ale může být zčásti náhoda a počet případů modely přeceňují, hlavně Howle u hlubokých zastávek.",
+            "text": "Podle GF vypadají hluboké zastávky šetrněji. Oba modely rizika říkají opak a v pokusu taky dopadly hůř. Rozdíl 3 ze 192 proti 10 ze 198 je ale statisticky významný jen těsně, zčásti může jít o náhodu, a počet případů modely přeceňují, hlavně Howle u hlubokých zastávek.",
             "dive": "Ponor",
             "gf": "Nejvyšší GF",
             "real": "DCS v pokusu"
