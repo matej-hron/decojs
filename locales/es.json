@@ -4021,15 +4021,8 @@
             "own": "Tu inmersión"
         },
         "trialNote": "Las paradas someras y profundas son dos perfiles que comparó la Marina de EE. UU.: 52 m (170 pies), 30 min de fondo, aire y los mismos 174 min de paradas.",
-        "form": {
-            "depth": "Profundidad (m)",
-            "bottomTime": "Tiempo de fondo (min)",
-            "gas": "Gas",
-            "decoGas": "Gas de descompresión",
-            "none": "ninguno",
-            "air": "aire",
-            "extraStop": "Alargar la última parada (min)"
-        },
+        "setupNote": "Es la misma inmersión y la misma configuración que en el <a href=\"../sandbox/index.html\">Sandbox</a>. Lo que cambies aquí cambia también allí.",
+        "extraStop": "Alargar la última parada (min)",
         "model": "Modelo de riesgo",
         "range": "Eje de tiempo",
         "ranges": {
@@ -4070,9 +4063,10 @@
         "hint": "Pasa sobre un gráfico para ver los valores en un momento.",
         "chartLabel": "Gráficos de la inmersión y su riesgo en un mismo eje. Usa las flechas para moverte en el tiempo.",
         "oxygen": "La presión parcial de oxígeno en el fondo es de {value} bar, por encima del límite habitual de 1,4 bar.",
+        "altitude": "Los modelos proceden de inmersiones a nivel del mar. Para un lago en altitud, el porcentaje es solo una conjetura.",
         "errors": {
-            "badInput": "Algún valor está fuera de rango. Revisa profundidad, tiempo y GF.",
-            "badGf": "GF Low no puede ser mayor que GF High.",
+            "badInput": "Algún valor está fuera de rango. La profundidad puede ser de 1 a 100 m y el tiempo de fondo de 1 a 120 min.",
+            "helium": "La inmersión usa helio y los modelos de riesgo solo conocen el nitrógeno y el oxígeno, así que no calculamos el riesgo del trimix. Elige aire o nitrox.",
             "tooLong": "Una parada duraría más de 5 horas. Prueba una inmersión más corta o menos profunda."
         },
         "compare": {

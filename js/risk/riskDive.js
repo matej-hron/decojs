@@ -3,20 +3,16 @@
  * statistical risk models. All calculations are in the Rust library; this module only asks and reshapes.
  */
 
-import { plan, risk, simulate } from '../deco/library/start.js';
+import { getDiveSetupPressurePerMeter, getDiveSetupSurfacePressure } from '../diveSetup.js';
+import { waterOf } from '../deco/library.js';
+import { risk, simulate } from '../deco/library/start.js';
 
 /** Trial schedules are in feet of sea water, 33 to an atmosphere; the library takes metres of 0.1 bar. */
 const METRES_PER_FSW = 10.1325 / 33;
 
 export const RISK_MODELS = ['parker1992', 'howle2017'];
 
-/** Nitrogen and oxygen only: the risk models don't know helium. */
-export const RISK_GASES = [
-    { id: 'air', name: 'Air', o2: 0.21, n2: 0.79 },
-    { id: 'ean32', name: 'EAN32', o2: 0.32, n2: 0.68 },
-    { id: 'ean50', name: 'EAN50', o2: 0.5, n2: 0.5 },
-    { id: 'o2', name: 'O₂', o2: 1, n2: 0 }
-];
+const AIR = { id: 'air', name: 'Air', o2: 0.21, n2: 0.79 };
 
 /**
  * The two schedules the US Navy compared in NEDU TR 11-06: 170 fsw for 30 minutes on air and the same
@@ -42,21 +38,34 @@ export function neduDive(which) {
     points.push([time + from / up, 0]);
     return {
         waypoints: points.map(([t, fsw]) => ({ time: t, depth: fsw * METRES_PER_FSW })),
-        gases: [RISK_GASES[0]],
+        gases: [AIR],
         gfLow: 100,
         gfHigh: 100
     };
 }
 
-/**
- * A dive as the decompression planner would do it, with `extraStop` more minutes at the last stop.
- * Throws what the library throws: `InvalidRequest` or `StopTooLong`.
- */
-export function plannedDive({ depth, bottomTime, gas, decoGas, gfLow, gfHigh, extraStop = 0 }) {
-    const gases = [gas, decoGas].filter(Boolean).map(id => RISK_GASES.find(g => g.id === id));
-    const settings = { gfLow, gfHigh, safetyStop: { depth: 5, time: 3 } };
-    const { waypoints } = plan({ depth, bottomTime, gases, settings });
-    return { waypoints: lengthenLastStop(waypoints, extraStop), gases, gfLow, gfHigh };
+/** The risk models know only nitrogen and oxygen. */
+export const hasHelium = setup => setup.gases.some(gas => gas.he > 0);
+
+/** The first dive of a setup from DiveSetupEditor, with `extraStop` more minutes at the last stop. */
+export function setupDive({ gases, dives, gfLow, gfHigh, algorithm, environment }, extraStop = 0) {
+    return {
+        waypoints: lengthenLastStop(dives[0].waypoints, extraStop),
+        gases: gases.map(({ id, name, o2, n2 }) => ({ id, name, o2, n2 })),
+        gfLow,
+        gfHigh,
+        variant: algorithm?.at(-1),
+        environment: {
+            surfacePressure: getDiveSetupSurfacePressure({ environment }),
+            ...waterOf(getDiveSetupPressurePerMeter({ environment }))
+        }
+    };
+}
+
+/** Partial pressure of oxygen in the first gas at the deepest point, bar. */
+export function oxygenAtDepth(setup) {
+    const depth = Math.max(...setup.dives[0].waypoints.map(point => point.depth));
+    return setup.gases[0].o2 * (getDiveSetupSurfacePressure(setup) + depth * getDiveSetupPressurePerMeter(setup));
 }
 
 /** @returns {Array} the same waypoints when there is no stop to lengthen */
@@ -68,9 +77,9 @@ export function lengthenLastStop(waypoints, minutes) {
 }
 
 /** Everything the page draws about one dive. Probabilities from 0 to 1, rates in percent per hour. */
-export function analyseDive({ waypoints, gases, gfLow, gfHigh }) {
-    const buhlmann = simulate({ waypoints, gases, settings: { gfLow, gfHigh } });
-    const answer = risk({ waypoints, gases });
+export function analyseDive({ waypoints, gases, gfLow, gfHigh, variant, environment }) {
+    const buhlmann = simulate({ waypoints, gases, settings: { gfLow, gfHigh, variant, environment } });
+    const answer = risk({ waypoints, gases, environment });
     const surfacing = waypoints.at(-1).time;
     const atSurface = answer.times.findIndex(time => time >= surfacing - 1e-9);
     return {

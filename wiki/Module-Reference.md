@@ -534,7 +534,7 @@ Small helper (~100 lines) that adds a toggle button to lock/unlock Chart.js zoom
 
 `class DiveSetupEditor extends EventTarget` (line 115; ~1700 lines). Embeddable form editor that produces the `diveSetup` JSON consumed by the three chart components.
 
-Default export at line 1674. Emits `change` events with `detail.diveSetup` when the form mutates (configurable via `options.emitOnInput`). `options.autoGenerateProfile` regenerates quick-setup waypoints after a debounced 250 ms delay; the main Sandbox enables it, while embedded editors keep the default `false`. Sections: gas management (library + custom), waypoint editor with drag-reorder, gradient-factor sliders with presets (Bühlmann, Conservative, Deco Planner), safety stop, SAC rates, import/export JSON textarea. Re-renders on `languagechange`.
+Default export at line 1674. Emits `change` events with `detail.diveSetup` when the form mutates (configurable via `options.emitOnInput`), and a cancelable `generatefailed` with `detail.reason` when the inputs give no profile; `preventDefault()` suppresses the editor's own alert. `options.autoGenerateProfile` regenerates quick-setup waypoints after a debounced 250 ms delay; the main Sandbox enables it, while embedded editors keep the default `false`. Sections: gas management (library + custom), waypoint editor with drag-reorder, gradient-factor sliders with presets (Bühlmann, Conservative, Deco Planner), safety stop, SAC rates, import/export JSON textarea. Re-renders on `languagechange`.
 
 Multi-dive toggle (`showMultiDive`) exists but only `dives[0]` is rendered by the chart components; see the note in `CLAUDE.md`.
 
@@ -750,12 +750,13 @@ Imported by: the repetitive-dive detail view (sandbox).
 
 The experiment `lab/risk.html` (menu item Experiments): one dive seen by Bühlmann and, on the same time axis, by two statistical models of DCS risk. `initRiskLab(root)` wires the controls, three Chart.js charts with a shared crosshair and the comparison table.
 
-Its data come from `js/risk/riskDive.js`, which asks the library's `plan`, `simulate` and `risk`:
+Its data come from `js/risk/riskDive.js`, which asks the library's `simulate` and `risk`. Your own dive is set up in `DiveSetupEditor` with the sandbox's options and is the dive the sandbox has open (`js/sandboxProfiles.js`). A dive with helium gets an explanation instead of a percentage:
 
 | Name | Description |
 |---|---|
 | `neduDive(which)` | The `'shallow'` or `'deep'` schedule of the NEDU TR 11-06 trial |
-| `plannedDive(options)` | A planned dive with GF, a decompression gas and a longer last stop |
+| `setupDive(setup, extraStop)` | The first dive of a `DiveSetupEditor` setup, with a longer last stop |
+| `hasHelium(setup)`, `oxygenAtDepth(setup)` | What the page has to warn about |
 | `analyseDive(dive)` | Ceiling, highest GF and, for each risk model, the rate per tissue and the probability over time |
 | `rateScale(model)` | Top of the rate chart: the short peak of the fastest tissue is cut off |
 

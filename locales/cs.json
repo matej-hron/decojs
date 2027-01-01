@@ -4021,15 +4021,8 @@
             "own": "Vlastní ponor"
         },
         "trialNote": "Mělké a hluboké zastávky jsou dva plány, které porovnávalo americké námořnictvo: 52 m (170 stop), 30 min na dně, vzduch, stejných 174 min zastávek.",
-        "form": {
-            "depth": "Hloubka (m)",
-            "bottomTime": "Čas na dně (min)",
-            "gas": "Plyn",
-            "decoGas": "Dekompresní plyn",
-            "none": "žádný",
-            "air": "vzduch",
-            "extraStop": "Prodloužit poslední zastávku (min)"
-        },
+        "setupNote": "Tohle je stejný ponor a stejné nastavení jako v <a href=\"../sandbox/index.html\">Pískovišti</a>. Co změníš tady, změní se i tam.",
+        "extraStop": "Prodloužit poslední zastávku (min)",
         "model": "Model rizika",
         "range": "Časová osa",
         "ranges": {
@@ -4070,9 +4063,10 @@
         "hint": "Přejeď přes graf a uvidíš hodnoty v jednom okamžiku.",
         "chartLabel": "Grafy ponoru a rizika na společné časové ose. Šipkami se posouváš v čase.",
         "oxygen": "Parciální tlak kyslíku na dně je {value} bar, nad obvyklou mezí 1,4 bar.",
+        "altitude": "Modely vznikly z ponorů u hladiny moře. Pro jezero v nadmořské výšce je procento jen dohad.",
         "errors": {
-            "badInput": "Některá hodnota je mimo rozsah. Zkontroluj hloubku, čas a GF.",
-            "badGf": "GF Low nesmí být vyšší než GF High.",
+            "badInput": "Některá hodnota je mimo rozsah. Hloubka může být 1 až 100 m a čas na dně 1 až 120 min.",
+            "helium": "Ponor používá helium a modely rizika znají jen dusík a kyslík. Riziko pro trimix proto nepočítáme. Vyber vzduch nebo nitrox.",
             "tooLong": "Jedna zastávka by trvala přes 5 hodin. Zkus kratší nebo mělčí ponor."
         },
         "compare": {
