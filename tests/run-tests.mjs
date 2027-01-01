@@ -7524,7 +7524,7 @@ describe('Gradient-factors theory page follows the glossary', () => {
     }
 
     test('formula and GF limit symbols use the glossary notation', () => {
-        expect(visibleKeys).toHaveLength(164);
+        expect(visibleKeys).toHaveLength(165);
         expect(pageMarkup.includes(
             'data-i18n="gradientFactors.chartFormula.adjustedSymbol"'
         )).toBe(true);

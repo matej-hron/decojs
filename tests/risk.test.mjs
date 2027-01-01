@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import {
-    analyseDive, gridStep, hasHelium, lengthenLastStop, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, setupDive, valueAt
+    analyseDive, gridStep, hasHelium, lengthenLastStop, NEDU_TRIAL, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, setupDive, valueAt
 } from '../js/risk/riskDive.js';
 import { generateDecoProfile } from '../js/diveSetup.js';
 import { NAV_ITEMS } from '../js/nav.js';
@@ -129,6 +129,17 @@ describe('texts', () => {
             const other = locale(lang).risk;
             assert.deepEqual(keys(other), keys(english));
             for (const path of keys(english)) assert.deepEqual(holes(at(other, path)), holes(at(english, path)), path);
+        }
+    });
+
+    it('say the same DCS counts as the page about gradient factors', () => {
+        const { shallow, deep } = NEDU_TRIAL;
+        for (const lang of ['cs', 'en', 'es']) {
+            const { gradientFactors: { controversy: { nedu } }, risk } = locale(lang);
+            for (const text of [nedu.shallowValue + nedu.deepValue, nedu.result, risk.compare.text]) {
+                const counts = text.replace(/<[^>]+>/g, '').match(/\d+/g).map(Number).sort((a, b) => a - b);
+                assert.deepEqual(counts, [shallow.dcs, deep.dcs, shallow.divers, deep.divers], `${lang}: ${text}`);
+            }
         }
     });
 

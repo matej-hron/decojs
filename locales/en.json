@@ -840,9 +840,10 @@
                 "shallowValue": "3 DCS in 192 dives",
                 "shallowDesc": "First stop at 40 fsw (12 m)",
                 "deepLabel": "Deep Stops",
-                "deepValue": "11 DCS in 198 dives",
+                "deepValue": "10 DCS in 198 dives",
                 "deepDesc": "First stop at 70 fsw (21 m)",
-                "result": "The deep-stop schedule produced <span style=\"color: var(--danger-color);\">significantly more DCS: 11 cases in 198 dives versus 3 in 192</span>.",
+                "result": "The deep-stop schedule produced <span style=\"color: var(--danger-color);\">significantly more DCS: 10 cases in 198 dives versus 3 in 192</span>.",
+                "count": "Some sources say 11 cases instead of 10. That was the count when the trial was stopped. On review, the report excluded one case whose symptoms came 27 hours after surfacing. With ten, the difference is still statistically significant, but only just: even if both schedules were equally risky, deep stops would come out this much worse by chance in about 5 % of trials.",
                 "scope": "This result does not prove that every brief deep stop is harmful. It shows that shifting a substantial share of the same decompression time deeper worsened outcomes on this air profile; it cannot automatically be generalized to every trimix profile.",
                 "aftermath": "NEDU and later reviews shifted guidance and practice away from aggressively deep-skewed decompression, especially for air and nitrox. This was a retreat from the assumption that deeper is automatically safer, not proof that every deeper first stop is harmful.",
                 "linkText": "📄 Read the primary NEDU TR 11‑06 report →"
@@ -4084,7 +4085,7 @@
         },
         "compare": {
             "title": "Who was right?",
-            "text": "By gradient factor, deep stops look gentler. Both risk models say the opposite, and in the trial they did turn out worse. But 3 in 192 against 10 in 198 may be partly chance, and the models expect too many cases, Howle most of all for the deep stops.",
+            "text": "By gradient factor, deep stops look gentler. Both risk models say the opposite, and in the trial they did turn out worse. But 3 in 192 against 10 in 198 is only just statistically significant, so part of it may be chance, and the models expect too many cases, Howle most of all for the deep stops.",
             "dive": "Dive",
             "gf": "Highest GF",
             "real": "DCS in the trial"

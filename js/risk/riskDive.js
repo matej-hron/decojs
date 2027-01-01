@@ -16,7 +16,8 @@ const AIR = { id: 'air', name: 'Air', o2: 0.21, n2: 0.79 };
 
 /**
  * The two schedules the US Navy compared in NEDU TR 11-06: 170 fsw for 30 minutes on air and the same
- * 174 minutes of stops, once shallow and once deep. Stops are [fsw, minutes].
+ * 174 minutes of stops, once shallow and once deep. Stops are [fsw, minutes]. The trial was stopped at 11 DCS
+ * on the deep stops; the report's review excluded one and counts 10.
  */
 export const NEDU_TRIAL = {
     shallow: { stops: [[40, 9], [30, 20], [20, 52], [10, 93]], divers: 192, dcs: 3 },

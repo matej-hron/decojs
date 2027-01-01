@@ -840,9 +840,10 @@
                 "shallowValue": "3 DCS en 192 inmersiones",
                 "shallowDesc": "1.ª parada a 40 fsw (12 m)",
                 "deepLabel": "Paradas profundas",
-                "deepValue": "11 DCS en 198 inmersiones",
+                "deepValue": "10 DCS en 198 inmersiones",
                 "deepDesc": "1.ª parada a 70 fsw (21 m)",
-                "result": "El programa de paradas profundas produjo <span style=\"color: var(--danger-color);\">significativamente más DCS: 11 casos en 198 inmersiones frente a 3 en 192</span>.",
+                "result": "El programa de paradas profundas produjo <span style=\"color: var(--danger-color);\">significativamente más DCS: 10 casos en 198 inmersiones frente a 3 en 192</span>.",
+                "count": "Algunas fuentes dan 11 casos en lugar de 10. Eran los que había cuando se detuvo el ensayo. En la revisión, el informe excluyó un caso con síntomas 27 horas después de salir a superficie. Con diez, la diferencia sigue siendo estadísticamente significativa, pero por poco: aunque ambos programas tuvieran el mismo riesgo, las paradas profundas saldrían así de peor por azar en cerca del 5 % de los ensayos.",
                 "scope": "El resultado no demuestra que toda parada profunda breve sea perjudicial. Muestra que desplazar a mayor profundidad una parte considerable del mismo tiempo de descompresión empeoró los resultados en este perfil con aire; no puede generalizarse automáticamente a todos los perfiles con trimix.",
                 "aftermath": "NEDU y las revisiones posteriores alejaron las recomendaciones y la práctica de una descompresión excesivamente concentrada en profundidad, especialmente con aire y nitrox. Fue un retroceso frente a la idea de que una parada más profunda es automáticamente más segura, no la demostración de que toda primera parada más profunda sea perjudicial.",
                 "linkText": "📄 Leer el informe primario NEDU TR 11‑06 →"
@@ -4084,7 +4085,7 @@
         },
         "compare": {
             "title": "¿Quién tenía razón?",
-            "text": "Según el GF, las paradas profundas parecen más suaves. Ambos modelos de riesgo dicen lo contrario y en el ensayo también salieron peor. Pero 3 de 192 frente a 10 de 198 puede deberse en parte al azar, y los modelos esperan demasiados casos, sobre todo Howle en las profundas.",
+            "text": "Según el GF, las paradas profundas parecen más suaves. Ambos modelos de riesgo dicen lo contrario y en el ensayo también salieron peor. Pero 3 de 192 frente a 10 de 198 es estadísticamente significativo solo por poco, así que en parte puede ser azar, y los modelos esperan demasiados casos, sobre todo Howle en las profundas.",
             "dive": "Inmersión",
             "gf": "GF máximo",
             "real": "ED en el ensayo"
