@@ -4081,12 +4081,12 @@
         "totals": {
             "model": "riziko podle modelu",
             "gf": "nejvyšší dosažený GF",
-            "after": "rizika přijde až po vynoření"
+            "after": "dávky rizika přijde až po vynoření"
         },
         "charts": {
             "profile": "Bühlmann: hloubka a strop (m)",
-            "rate": "Kdy riziko vzniká (% za hodinu)",
-            "total": "Kolik se ho nasčítalo (%)",
+            "rate": "Jak rychle přibývá dávka rizika (% za hodinu)",
+            "total": "Pravděpodobnost DCS do této chvíle (%)",
             "depth": "hloubka",
             "ceiling": "strop",
             "surfacing": "vynoření"
@@ -4094,11 +4094,11 @@
         "axis": "Čas od začátku ponoru",
         "units": {
             "depth": "Hloubka (m)",
-            "rate": "Riziko (% / h)",
+            "rate": "Dávka rizika (% / h)",
             "total": "Celkem (%)"
         },
         "peak": "Rychlá tkáň na okamžik vyletí až na {value} % za hodinu, graf je nahoře uříznutý.",
-        "area": "Plocha je riziko. Jedno políčko je {width} × {height} % za hodinu = {square} %. Celá plocha dá asi {total}.",
+        "area": "Plocha je dávka rizika. Jedno políčko je {width} × {height} % za hodinu = {square} %. Celá plocha znamená pravděpodobnost DCS asi {total}.",
         "areaLater": "Z toho {later} přijde až za pravým okrajem grafu.",
         "tissue": "{name} (poločas {halfTime}): {risk}",
         "tissues": {
@@ -4109,7 +4109,7 @@
         "atSurfacing": "Při vynoření",
         "afterSurfacing": "{time} po vynoření",
         "readout": {
-            "rate": "riziko vzniká",
+            "rate": "dávka rizika přibývá",
             "total": "zatím celkem"
         },
         "hint": "Přejeď přes graf a uvidíš hodnoty v jednom okamžiku.",
@@ -4138,7 +4138,7 @@
         "trialResult": "{dcs} z {divers} ({percent})",
         "about": {
             "title": "Co za tím je",
-            "how": "Každá ze tří tkání přidává riziko, dokud je v ní víc plynu, než odpovídá okolnímu tlaku. Riziko se sčítá od začátku ponoru do 24 h po vynoření.",
+            "how": "Každá ze tří tkání přidává dávku rizika, dokud je v ní víc plynu, než odpovídá okolnímu tlaku. Dávka se sčítá od začátku ponoru do 24 h po vynoření a nakonec se <a href=\"risk-model.html#soucet\">převede na pravděpodobnost DCS</a>.",
             "trust": "Oba modely vznikly z pokusných ponorů amerického námořnictva. Na 1629 bezzastávkových ponorech na vzduch s 55 případy DCS čeká Parker 52 a Howle 44. Část těch ponorů ale posloužila i k jejich výpočtu.",
             "unsure": "Články neuvádějí, kolik k tlaku ve tkáni přidají kyslík a oxid uhličitý, a procenta na tom hodně závisí. Použili jsme hodnoty, se kterými počítalo námořnictvo. U Howlea pak vychází 2% mez lehkých příznaků v 18 m zhruba jako v článku, mez vážných případů ale ne.",
             "sources": "Zdroje",
@@ -4154,20 +4154,20 @@
         "intro": {
             "title": "Co model počítá a odkud je",
             "what": "Model odhaduje, s jakou pravděpodobností po ponoru přijde dekompresní nemoc (DCS). Bühlmannův model s GF na to neodpovídá. Ten počítá mez, kterou tlak v tkáních nemá překročit, a neříká, jak velké riziko zbývá, když ji dodržíš.",
-            "how": "Postup má tři kroky. Spočítá se tlak plynů ve třech tkáních, z přesycení se určí, jak rychle riziko právě přibývá, a to se sečte za celý ponor a 24 hodin po něm.",
+            "how": "Postup má tři kroky. Spočítá se tlak plynů ve třech tkáních. Z přesycení se určí, jak rychle právě přibývá dávka rizika, a ta se sečte za celý ponor a 24 hodin po něm. Nakonec se dávka převede na pravděpodobnost DCS.",
             "origin": "Čísla v modelu nastavili autoři podle pokusných ponorů, u kterých se ví, kdo DCS dostal. Shromáždilo je americké námořnictvo. My jsme čísla převzali z článků a neměnili je, jen jednu hodnotu, kterou články neuvádějí, jsme <a href=\"#nevi\">doplnili</a>.",
             "planning": "Ponor podle toho neplánuj. Stránka je na pochopení modelu a všechno v ní ukazuje na jednom ponoru, který si vybereš níž.",
             "modelsTitle": "Parker 1992 a Howle 2017",
             "models": "Je to stejný typ modelu: tři tkáně, ze kterých se střední vysycuje po přímce. Parker s kolegy ho popsali v roce 1992. Howle s kolegy ho v roce 2017 nastavili znovu a tři věci mají jinak:",
             "dives": "<b>Víc ponorů.</b> Mají 3322 ponorů a 190 případů DCS, Parker měl 2383 a 131.",
             "marginal": "<b>Hraniční příznaky neberou jako DCS.</b> Po některých ponorech měl potápěč jen hraniční příznaky, hlavně mírnou a krátkou bolest, která se neléčila v komoře. Když se model nastavuje podle dat, musí se určit, jestli takový ponor skončil DCS, nebo ne. Parker zvolil kompromis a počítal ho jako 0,1 případu, tedy deset takových ponorů jako jeden s DCS a devět bez ní. Howle s kolegy v roce 2009 spočítali, jaká váha je nejvhodnější, a vyšla jim nula: s jinou model hůř odpovídá skutečným případům DCS. Novější model proto tyto ponory bere jako ponory bez DCS.",
-            "threshold": "<b>Pomalá tkáň nemá práh.</b> Parker u pomalé tkáně malé přesycení, do 0,054 bar, nepočítá jako riziko. Počítá až tu část, která je nad tímto prahem. Howle práh nemá, takže riziko přidává každé přesycení pomalé tkáně, i malé.",
+            "threshold": "<b>Pomalá tkáň nemá práh.</b> Parker u pomalé tkáně malé přesycení, do 0,054 bar, do dávky rizika nepočítá. Počítá až tu část, která je nad tímto prahem. Howle práh nemá, takže dávku zvyšuje každé přesycení pomalé tkáně, i malé.",
             "why": "<b>Proč se k tomu po tolika letech vrátili?</b> Parkerův model řekne jen, jak pravděpodobná je DCS, ale ne, jak bude vážná. Americké námořnictvo přitom připouští lehkou DCS nejvýš u 2 % ponorů, ale vážnou jen u 0,1 %. Howle s kolegy proto chtěli odhadovat lehkou a vážnou DCS zvlášť.",
             "used": "<b>Co z toho používáme my?</b> Howle s kolegy mají v článku dvě verze modelu. Binomická zná dva výsledky ponoru: DCS ano, nebo ne. Má 7 čísel nastavených podle pokusných ponorů: tři časové konstanty, tři váhy a přesycení, nad kterým platí přímka. Trinomická zná tři výsledky: žádná, lehká, nebo vážná DCS, a má o jedno číslo víc. My počítáme binomickou se všemi sedmi čísly z tabulky 2 v článku. Její procento je tedy pravděpodobnost jakékoli DCS, lehké i vážné dohromady."
         },
         "tissues": {
             "title": "Tři tkáně a okolní tlak",
-            "text": "Bühlmann počítá s 16 tkáněmi, tenhle model jen se třemi: rychlou, střední a pomalou. Nejsou to skutečné orgány, jen zjednodušení pro výpočet. Riziko je dáno tím, jak moc je tkáň přesycená proti okolnímu tlaku a jak dlouho to trvá. Přesycení je v grafu část pruhu vpravo od svislé čáry.",
+            "text": "Bühlmann počítá s 16 tkáněmi, tenhle model jen se třemi: rychlou, střední a pomalou. Nejsou to skutečné orgány, jen zjednodušení pro výpočet. Dávka rizika je dána tím, jak moc je tkáň přesycená proti okolnímu tlaku a jak dlouho to trvá. Přesycení je v grafu část pruhu vpravo od svislé čáry.",
             "ask": "Tipni si: která tkáň zůstane nad okolním tlakem nejdéle?"
         },
         "line": {
@@ -4186,7 +4186,7 @@
             "formulaCurve": "Po křivce, jako u Bühlmanna:",
             "formulaNumbers": "Jak se počítá hranice a dýchaný tlak, je <a href=\"#gapSum\">u grafu výš</a>. Dosazeno pro střední tkáň hned po vynoření z tohoto ponoru:",
             "whyAsk": "Proč to autoři udělali?",
-            "whyAnswer": "Chtěli, aby plyn odcházel pomaleji a riziko se sčítalo déle. Výsledkům pokusů to ale odpovídalo líp jen u jedné tkáně. Přímka je tedy volba podle dat, v těle ji nikdo nenaměřil."
+            "whyAnswer": "Chtěli, aby plyn odcházel pomaleji a dávka rizika se sčítala déle. Výsledkům pokusů to ale odpovídalo líp jen u jedné tkáně. Přímka je tedy volba podle dat, v těle ji nikdo nenaměřil."
         },
         "legend": {
             "line": "střední tkáň, po přímce",
@@ -4196,15 +4196,15 @@
             "breathed": "dýchaný tlak"
         },
         "area": {
-            "title": "Plocha je riziko",
-            "text": "Výška grafu říká, jak rychle riziko právě přibývá. Kolik ho je celkem, ukazuje plocha pod křivkou. Oranžové špičky jsou ve skutečnosti vyšší, graf je nahoře uříznutý.",
-            "formulaTitle": "Vzorec pro riziko",
-            "formulaRate": "Nejdřív, jak rychle riziko přibývá v jedné tkáni. Když vyjde záporně, počítá se nula:",
-            "formulaSum": "Pak se to sečte přes celý čas a všechny tři tkáně:",
-            "formulaShare": "A součet se převede na pravděpodobnost:",
-            "formulaWhy": "Číslo e<sup>−<var>R</var></sup> je pravděpodobnost, že DCS nepřijde. Nesmí přijít v žádném okamžiku, a proto se pravděpodobnosti jednotlivých okamžiků násobí. Co zbývá do 1, je riziko.",
-            "formulaWhyNot": "Proč nestačí samotný součet <var>R</var>? U malého <var>R</var> by stačil, <var>R</var> = 0,02 dá riziko 1,98 %. U velkého už ne: <var>R</var> = 1 by znamenalo 100 %, tedy jistou DCS. Pravděpodobnost, že nepřijde, je ale e<sup>−1</sup> ≈ 0,37, takže riziko je 63 %.",
-            "ask": "Tipni si: kolik rizika přijde až po vynoření?"
+            "title": "Plocha je dávka rizika",
+            "text": "Výška grafu říká, jak rychle dávka rizika právě přibývá. Kolik jí je celkem, ukazuje plocha pod křivkou. Oranžové špičky jsou ve skutečnosti vyšší, graf je nahoře uříznutý.",
+            "formulaTitle": "Vzorce pro dávku rizika a pravděpodobnost DCS",
+            "formulaRate": "Nejdřív, jak rychle dávka rizika přibývá v jedné tkáni. Když vyjde záporně, počítá se nula:",
+            "formulaSum": "Pak se to sečte přes celý čas a všechny tři tkáně. Vyjde celková dávka rizika <var>R</var> (ve statistice kumulativní riziko, anglicky <i>cumulative hazard</i>):",
+            "formulaShare": "Dávku stačilo sečíst. Pravděpodobnost DCS se z ní musí složit:",
+            "formulaWhy": "Co znamená složit? Představ si jednoho potápěče a jeden ponor rozdělený na tři úseky, každý s dávkou 0,1. Jedním úsekem projde bez DCS s pravděpodobností e<sup>−0,1</sup> ≈ 0,905. Bez DCS zůstane, jen když tak projde všemi třemi, a proto se pravděpodobnosti násobí: 0,905 · 0,905 · 0,905 ≈ 0,74. Mocnina dá totéž ze sečtené dávky: e<sup>−(0,1 + 0,1 + 0,1)</sup> = e<sup>−0,3</sup> ≈ 0,74. Zbytek do 1 je pravděpodobnost DCS, tedy 26 %.",
+            "formulaWhyNot": "Proč nestačí samotná dávka? Když je malá, vyjde pravděpodobnost skoro stejně: <var>R</var> = 0,02 dá 1,98 %. U velké už ne: <var>R</var> = 1 dá 63 %, ne 100 %. Dávka může růst bez omezení, pravděpodobnost přes 100 % nikdy.",
+            "ask": "Tipni si: jaká část dávky rizika přijde až po vynoření?"
         },
         "origin": {
             "title": "Co je z fyziky a co z dat",
@@ -4216,9 +4216,9 @@
             "tissuesData": "Z dat: poločasy tří tkání a přesycení, při kterém střední tkáň přechází z přímky na křivku",
             "crossover": "přechod při {pressure}",
             "ratio": "Přesycení se vydělí okolním tlakem",
-            "threshold": "Z dat: od jakého přesycení se riziko začne počítat, jen u pomalé tkáně",
+            "threshold": "Z dat: od jakého přesycení se dávka rizika začne počítat, jen u pomalé tkáně",
             "nothing": "Z dat nic",
-            "weight": "Krát váha, a je z toho riziko za minutu",
+            "weight": "Krát váha, a je z toho dávka rizika za minutu",
             "weightData": "Z dat: tři váhy, v desetitisícinách",
             "sum": "Sečíst a převést na procento, 1 − e<sup>−<var>R</var></sup>"
         },
@@ -4284,7 +4284,7 @@
             "slope": "Tlak ve střední tkáni, hranice a dýchaný tlak během ponoru",
             "curve": "Vysycování střední tkáně",
             "washout": "Přesycení střední tkáně po vynoření",
-            "rate": "Kdy riziko vzniká",
+            "rate": "Jak rychle přibývá dávka rizika",
             "penalty": "Chyba podle předpovědi",
             "valley": "Součet chyb podle váhy střední tkáně",
             "collection": "Sbírka ponorů",
@@ -4336,7 +4336,7 @@
             "breathed": "dýchaný",
             "threshold": "práh"
         },
-        "risk": "riziko",
+        "risk": "pravděpodobnost DCS",
         "gap": "mezera",
         "days": "{n} dne",
         "axis": {
@@ -4347,7 +4347,7 @@
             "depth": "Hloubka (m)",
             "pressure": "Tlak (bar)",
             "supersaturation": "Přesycení (bar)",
-            "rate": "Riziko (% za hodinu)",
+            "rate": "Dávka rizika (% za hodinu)",
             "records": "Záznamy s DCS",
             "forecast": "Předpověď pro každého z 84 lidí",
             "error": "Chyba",
@@ -4396,19 +4396,19 @@
             "curve": "U tohoto ponoru je tkáň po vynoření pod hranicí, takže klesá po křivce od začátku."
         },
         "riskTerm": {
-            "rate": "riziko, které přibude za minutu",
-            "sum": "riziko sečtené přes celý čas a všechny tkáně",
+            "rate": "dávka rizika, která přibude za minutu",
+            "sum": "celková dávka rizika, za celý čas a všechny tkáně",
             "tissue": "tlak dusíku a plynů z látkové výměny v tkáni",
             "ambient": "okolní tlak",
-            "threshold": "přesycení, od kterého se riziko začne počítat: pomalá tkáň {value} bar, ostatní 0",
+            "threshold": "přesycení, od kterého se dávka rizika začne počítat: pomalá tkáň {value} bar, ostatní 0",
             "weight": "váha za minutu: {list}"
         },
         "riskExample": {
             "triangle": "Přesycení klesne z {over} bar na nulu za {minutes} min. Plocha pod ním je skoro trojúhelník: {over} · {minutes} / 2 ≈ {area} bar·min.",
             "area": "Plocha pod přesycením je {area} bar·min.",
-            "text": "Příklad, střední tkáň po vynoření z tohoto ponoru. {shape} Z toho {formula} a riziko je {risk}.",
+            "text": "Příklad, střední tkáň po vynoření z tohoto ponoru. {shape} Z toho {formula} a pravděpodobnost DCS je {risk}.",
             "nothing": "U tohoto ponoru střední tkáň po vynoření nemá skoro žádné přesycení.",
-            "total": "Celý ponor a všechny tkáně: {formula}. Riziko je {share}, tedy <b>{risk}</b>."
+            "total": "Celý ponor a všechny tkáně: {formula}. Pravděpodobnost DCS je {share}, tedy <b>{risk}</b>."
         },
         "longest": {
             "none": "U tohoto ponoru žádná, po vynoření už nad okolním tlakem není ani jedna.",
@@ -4486,7 +4486,7 @@
             "onset": "V čase {fine} ještě nic, v čase {ill} už příznaky.",
             "failed": "Data o pokusných ponorech se nenačetla. Zkus stránku obnovit."
         },
-        "onsetText": "U {under} ze {sick} případů přišly příznaky ještě před vynořením, u poloviny nejpozději {half} po něm. Některé čárky jsou dlouhé, protože se lékař na příznaky ptal až po několika hodinách. I tohle je důvod, proč model dává většinu rizika až po vynoření. Čárky delší než graf jsou uříznuté.",
+        "onsetText": "U {under} ze {sick} případů přišly příznaky ještě před vynořením, u poloviny nejpozději {half} po něm. Některé čárky jsou dlouhé, protože se lékař na příznaky ptal až po několika hodinách. I tohle je důvod, proč model dává většinu dávky rizika až po vynoření. Čárky delší než graf jsou uříznuté.",
         "penalty": {
             "fact": "Chyba {error}",
             "text": "Za {well} lidí bez DCS po {perWell} je to {sumWell}, za {ill} lidi s DCS po {perIll} je to {sumIll}. Dohromady {error}."

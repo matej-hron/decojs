@@ -268,7 +268,7 @@ export function initRiskLab(root) {
         const { probabilities, probability } = dive.models[state.model];
         const square = scale.step * time.step / 60;
         const later = probability - valueAt(dive.times, probabilities, time.max);
-        const sentences = [fill(text('area', 'One square is {width} × {height} % per hour = {square} %. The whole area adds up to about {total}.'), {
+        const sentences = [fill(text('area', 'One square is {width} × {height} % per hour = {square} %. The whole area means a probability of DCS of about {total}.'), {
             width: timeLabel(time.step),
             height: fmtNum(scale.step),
             square: fmtNum(Math.round(square * 1000) / 1000),

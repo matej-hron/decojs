@@ -129,7 +129,7 @@
         <section id="uvod">
             <h2 data-i18n="riskModel.intro.title">What the model calculates and where it comes from</h2>
             <p data-i18n="riskModel.intro.what">The model estimates how likely decompression sickness (DCS) is after a dive. Bühlmann's model with GF doesn't answer that. It calculates a limit that the pressure in the tissues should not exceed, and doesn't say how much risk is left when you keep to it.</p>
-            <p data-i18n="riskModel.intro.how">It works in three steps. The pressure of the gases in three tissues is calculated, supersaturation gives how fast risk is being added at that moment, and that is summed over the whole dive and 24 hours after it.</p>
+            <p data-i18n="riskModel.intro.how">It works in three steps. The pressure of the gases in three tissues is calculated. Supersaturation gives how fast the risk dose is growing at that moment, and the dose is summed over the whole dive and 24&nbsp;hours after it. In the end the dose is turned into a probability of DCS.</p>
             <p data-i18n="riskModel.intro.origin">The authors set the numbers in the model by trial dives for which it is known who got DCS. The US Navy had collected them. We took the numbers over from the papers and didn't change them, we only <a href="#nevi">filled in</a> one value that the papers don't give.</p>
             <p data-i18n="riskModel.intro.planning">Don't plan a dive with it. The page is for understanding the model and shows everything on one dive that you choose below.</p>
             <h3 data-i18n="riskModel.intro.modelsTitle">Parker 1992 and Howle 2017</h3>
@@ -137,7 +137,7 @@
             <ul>
                 <li data-i18n="riskModel.intro.dives"><b>More dives.</b> They have 3322 dives and 190 cases of DCS, Parker had 2383 and 131.</li>
                 <li data-i18n="riskModel.intro.marginal"><b>Marginal symptoms are not taken as DCS.</b> After some dives the diver had only marginal symptoms, mostly a mild, short pain that was not treated in a chamber. When a model is set from data, someone has to decide whether such a dive led to DCS or not. Parker chose a compromise and counted it as 0.1&nbsp;of a case, so ten such dives count as one with DCS and nine without. In 2009 Howle and colleagues worked out which weight is best, and it came out as zero: with any other, the model fits the real DCS cases less well. That is why the newer model takes these dives as dives without DCS.</li>
-                <li data-i18n="riskModel.intro.threshold"><b>The slow tissue has no threshold.</b> In the slow tissue, Parker does not count a small supersaturation, up to 0.054&nbsp;bar, as a risk. Only the part above this threshold counts. Howle has no threshold, so every supersaturation of the slow tissue adds risk, even a small one.</li>
+                <li data-i18n="riskModel.intro.threshold"><b>The slow tissue has no threshold.</b> In the slow tissue, Parker does not count a small supersaturation, up to 0.054&nbsp;bar, into the risk dose. Only the part above this threshold counts. Howle has no threshold, so every supersaturation of the slow tissue adds to the dose, even a small one.</li>
             </ul>
             <p data-i18n="riskModel.intro.why"><b>Why did they return to it after so many years?</b> Parker's model only says how likely DCS is, not how serious it will be. Yet the US Navy accepts mild DCS in at most 2&nbsp;% of dives, but serious DCS in only 0.1&nbsp;%. So Howle and colleagues wanted to estimate mild and serious DCS separately.</p>
             <p data-i18n="riskModel.intro.used"><b>What do we use from it?</b> Howle and colleagues have two versions of the model in the paper. The binomial one knows two outcomes of a dive: DCS or no DCS. It has 7&nbsp;numbers set by the trial dives: three time constants, three weights and the supersaturation above which the straight line applies. The trinomial one knows three outcomes: no, mild or serious DCS, and has one number more. We calculate with the binomial one and all seven numbers from table 2 of the paper. So its percentage is the probability of any DCS, mild and serious together.</p>
@@ -157,7 +157,7 @@
 
         <section id="tkane">
             <h2 data-i18n="riskModel.tissues.title">Three tissues and ambient pressure</h2>
-            <p data-i18n="riskModel.tissues.text">Bühlmann works with 16 tissues, this model with only three: fast, middle and slow. They are not real organs, just a simplification for the calculation. The risk depends on how supersaturated a tissue is against ambient pressure and for how long. In the chart, supersaturation is the part of the bar to the right of the vertical line.</p>
+            <p data-i18n="riskModel.tissues.text">Bühlmann works with 16 tissues, this model with only three: fast, middle and slow. They are not real organs, just a simplification for the calculation. The risk dose depends on how supersaturated a tissue is against ambient pressure and for how long. In the chart, supersaturation is the part of the bar to the right of the vertical line.</p>
             <svg id="profile" height="170" role="img" aria-label="Dive profile and the chosen moment" data-aria="profile"></svg>
             <div class="now"><label for="time1" data-i18n="riskModel.moveTime">Move the time</label><span data-moment></span></div>
             <input type="range" id="time1" data-time min="0" max="1000" step="1">
@@ -207,30 +207,30 @@
             <p data-i18n="riskModel.line.formulaNumbers">How the crossover and breathed pressures are calculated is shown <a href="#gapSum">at the chart above</a>. With the numbers of the middle tissue right after surfacing from this dive:</p>
             <dl class="why-terms" id="lineTerms"></dl>
             <p id="lineExample"></p>
-            <details><summary data-i18n="riskModel.line.whyAsk">Why did the authors do this?</summary><p data-i18n="riskModel.line.whyAnswer">They wanted the gas to leave more slowly and the risk to add up for longer. But it matched the results of the trials better in only one tissue. So the straight line is a choice based on data, nobody has measured it in the body.</p></details>
+            <details><summary data-i18n="riskModel.line.whyAsk">Why did the authors do this?</summary><p data-i18n="riskModel.line.whyAnswer">They wanted the gas to leave more slowly and the risk dose to add up for longer. But it matched the results of the trials better in only one tissue. So the straight line is a choice based on data, nobody has measured it in the body.</p></details>
         </section>
 
         <section id="soucet">
-            <h2 data-i18n="riskModel.area.title">The area is the risk</h2>
-            <p data-i18n="riskModel.area.text">The height of the chart says how fast risk is being added at that moment. How much there is in total is the area under the curve. The orange peaks are really higher, the chart is cut off at the top.</p>
-            <svg id="rate" height="230" role="img" aria-label="When the risk arises" data-aria="rate"></svg>
+            <h2 data-i18n="riskModel.area.title">The area is the risk dose</h2>
+            <p data-i18n="riskModel.area.text">The height of the chart says how fast the risk dose is growing at that moment. How much there is in total is the area under the curve. The orange peaks are really higher, the chart is cut off at the top.</p>
+            <svg id="rate" height="230" role="img" aria-label="How fast the risk dose grows" data-aria="rate"></svg>
             <div class="now"><label for="time2" data-i18n="riskModel.moveTime">Move the time</label><span data-moment></span></div>
             <input type="range" id="time2" data-time min="0" max="1000" step="1">
             <div class="people" id="people" aria-hidden="true"></div>
             <p id="peopleText"></p>
-            <h3 data-i18n="riskModel.area.formulaTitle">Formula for the risk</h3>
-            <p data-i18n="riskModel.area.formulaRate">First, how fast risk is added in one tissue. If it comes out negative, it counts as zero:</p>
+            <h3 data-i18n="riskModel.area.formulaTitle">Formulas for the risk dose and the probability of DCS</h3>
+            <p data-i18n="riskModel.area.formulaRate">First, how fast the risk dose grows in one tissue. If it comes out negative, it counts as zero:</p>
             <p class="why-math" id="rateFormula"></p>
-            <p data-i18n="riskModel.area.formulaSum">Then it is summed over the whole time and all three tissues:</p>
+            <p data-i18n="riskModel.area.formulaSum">Then it is summed over the whole time and all three tissues. That gives the total risk dose <var>R</var> (in statistics, the <i>cumulative hazard</i>):</p>
             <p class="why-math"><var>R</var> = ∫<var>r</var><sub data-i18n="riskModel.short.fast">fast</sub>&nbsp;d<var>t</var> + ∫<var>r</var><sub data-i18n="riskModel.short.middle">middle</sub>&nbsp;d<var>t</var> + ∫<var>r</var><sub data-i18n="riskModel.short.slow">slow</sub>&nbsp;d<var>t</var></p>
-            <p data-i18n="riskModel.area.formulaShare">And the sum is turned into a probability:</p>
-            <p class="why-math"><span data-i18n="riskModel.risk">risk</span> = 1 − e<sup>−<var>R</var></sup></p>
-            <p data-i18n="riskModel.area.formulaWhy">The number e<sup>−<var>R</var></sup> is the probability that DCS does not come. It must not come at any moment, so the probabilities of the single moments are multiplied. What is left up to 1 is the risk.</p>
-            <p data-i18n="riskModel.area.formulaWhyNot">Why is the sum <var>R</var> not enough? For a small <var>R</var> it would be, <var>R</var>&nbsp;=&nbsp;0.02 gives a risk of 1.98&nbsp;%. For a large one it is not: <var>R</var>&nbsp;=&nbsp;1 would mean 100&nbsp;%, certain DCS. But the probability that it does not come is e<sup>−1</sup>&nbsp;≈&nbsp;0.37, so the risk is 63&nbsp;%.</p>
+            <p data-i18n="riskModel.area.formulaShare">The dose only had to be added up. The probability of DCS has to be compounded from it:</p>
+            <p class="why-math"><span data-i18n="riskModel.risk">probability of DCS</span> = 1 − e<sup>−<var>R</var></sup></p>
+            <p data-i18n="riskModel.area.formulaWhy">What does compounding mean? Imagine one diver and one dive split into three parts, each with a dose of 0.1. The diver gets through one part without DCS with a probability of e<sup>−0.1</sup>&nbsp;≈&nbsp;0.905. To stay without DCS they must get through all three, so the probabilities are multiplied: 0.905&nbsp;· 0.905&nbsp;· 0.905&nbsp;≈&nbsp;0.74. The power gives the same from the summed dose: e<sup>−(0.1&nbsp;+&nbsp;0.1&nbsp;+&nbsp;0.1)</sup>&nbsp;=&nbsp;e<sup>−0.3</sup>&nbsp;≈&nbsp;0.74. What is left up to&nbsp;1 is the probability of DCS, 26&nbsp;%.</p>
+            <p data-i18n="riskModel.area.formulaWhyNot">Why is the dose alone not enough? When it is small, the probability comes out almost the same: <var>R</var>&nbsp;=&nbsp;0.02 gives 1.98&nbsp;%. For a large one it does not: <var>R</var>&nbsp;=&nbsp;1 gives 63&nbsp;%, not 100&nbsp;%. The dose can grow without limit, the probability never above 100&nbsp;%.</p>
             <dl class="why-terms" id="riskTerms"></dl>
             <p id="riskExample"></p>
             <p id="riskTotal"></p>
-            <details><summary data-i18n="riskModel.area.ask">Take a guess: how much of the risk comes only after surfacing?</summary><p id="afterSurfacing"></p></details>
+            <details><summary data-i18n="riskModel.area.ask">Take a guess: how much of the risk dose comes only after surfacing?</summary><p id="afterSurfacing"></p></details>
         </section>
 
         <section id="konstanty">
