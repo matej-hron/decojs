@@ -4154,7 +4154,7 @@
         "intro": {
             "title": "Qué calcula el modelo y de dónde viene",
             "what": "El modelo estima la probabilidad de enfermedad descompresiva (ED) tras una inmersión. El modelo de Bühlmann con GF no responde a eso. Calcula un límite que la presión en los tejidos no debe superar y no dice cuánto riesgo queda si lo respetas.",
-            "how": "Funciona en tres pasos. Se calcula la presión del gas inerte en tres tejidos, la sobresaturación indica a qué ritmo aumenta el riesgo en cada momento y eso se suma durante toda la inmersión y las 24 horas siguientes.",
+            "how": "Funciona en tres pasos. Se calcula la presión de los gases en tres tejidos, la sobresaturación indica a qué ritmo aumenta el riesgo en cada momento y eso se suma durante toda la inmersión y las 24 horas siguientes.",
             "origin": "Los autores ajustaron los números del modelo con inmersiones de ensayo de las que se sabe quién sufrió ED. Las había reunido la Marina de EE. UU. Tomamos los números de los artículos sin cambiarlos; solo <a href=\"#nevi\">añadimos</a> un valor que los artículos no dan.",
             "planning": "No planifiques una inmersión con ello. La página sirve para entender el modelo y lo muestra todo con una inmersión que eliges más abajo.",
             "modelsTitle": "Parker 1992 y Howle 2017",
@@ -4202,6 +4202,8 @@
             "formulaRate": "Primero, a qué ritmo aumenta el riesgo en un tejido. Si sale negativo, cuenta como cero:",
             "formulaSum": "Después se suma a lo largo de todo el tiempo y en los tres tejidos:",
             "formulaShare": "Y la suma se convierte en una probabilidad:",
+            "formulaWhy": "El número e<sup>−<var>R</var></sup> es la probabilidad de que no haya ED. No debe haberla en ningún momento, y por eso las probabilidades de los distintos momentos se multiplican. Lo que falta hasta 1 es el riesgo.",
+            "formulaWhyNot": "¿Por qué no basta la suma <var>R</var>? Con un <var>R</var> pequeño bastaría: <var>R</var> = 0,02 da un riesgo del 1,98 %. Con uno grande ya no: <var>R</var> = 1 significaría un 100 %, una ED segura. Pero la probabilidad de que no la haya es e<sup>−1</sup> ≈ 0,37, así que el riesgo es del 63 %.",
             "ask": "Adivina: ¿cuánto riesgo llega después de salir a superficie?"
         },
         "origin": {
@@ -4383,7 +4385,7 @@
             "howle": "No tenemos su lista de inmersiones. Por eso más abajo mostramos la de Parker."
         },
         "lineTerm": {
-            "start": "presión del gas inerte en el tejido al principio, {value} bar",
+            "start": "presión de los gases en el tejido al principio, {value} bar",
             "breathed": "presión respirada en la superficie, {value} bar",
             "crossover": "presión de transición en la superficie, {value} bar",
             "constant": "constante de tiempo, {halfTime} min / {ln2} = {value} min",
@@ -4395,7 +4397,8 @@
         },
         "riskTerm": {
             "rate": "riesgo que se añade por minuto",
-            "tissue": "presión del gas inerte en el tejido",
+            "sum": "riesgo sumado a lo largo de todo el tiempo y en todos los tejidos",
+            "tissue": "presión del nitrógeno y de los gases metabólicos en el tejido",
             "ambient": "presión ambiente",
             "threshold": "sobresaturación a partir de la cual empieza a contar el riesgo: tejido lento {value} bar, los demás 0",
             "weight": "peso por minuto: {list}"
@@ -4405,7 +4408,7 @@
             "area": "El área bajo la sobresaturación es de {area} bar·min.",
             "text": "Un ejemplo, el tejido medio tras salir de esta inmersión. {shape} De ahí, {formula} y el riesgo es del {risk}.",
             "nothing": "Tras esta inmersión, el tejido medio casi no tiene sobresaturación al salir.",
-            "total": "Toda la inmersión y todos los tejidos: {formula} y el riesgo es del <b>{risk}</b>."
+            "total": "Toda la inmersión y todos los tejidos: {formula}. El riesgo es {share}, es decir, <b>{risk}</b>."
         },
         "longest": {
             "none": "Tras esta inmersión, ninguno: al salir ya no hay ninguno por encima de la presión ambiente.",

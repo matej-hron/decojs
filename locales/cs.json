@@ -4154,7 +4154,7 @@
         "intro": {
             "title": "Co model počítá a odkud je",
             "what": "Model odhaduje, s jakou pravděpodobností po ponoru přijde dekompresní nemoc (DCS). Bühlmannův model s GF na to neodpovídá. Ten počítá mez, kterou tlak v tkáních nemá překročit, a neříká, jak velké riziko zbývá, když ji dodržíš.",
-            "how": "Postup má tři kroky. Spočítá se tlak inertního plynu ve třech tkáních, z přesycení se určí, jak rychle riziko právě přibývá, a to se sečte za celý ponor a 24 hodin po něm.",
+            "how": "Postup má tři kroky. Spočítá se tlak plynů ve třech tkáních, z přesycení se určí, jak rychle riziko právě přibývá, a to se sečte za celý ponor a 24 hodin po něm.",
             "origin": "Čísla v modelu nastavili autoři podle pokusných ponorů, u kterých se ví, kdo DCS dostal. Shromáždilo je americké námořnictvo. My jsme čísla převzali z článků a neměnili je, jen jednu hodnotu, kterou články neuvádějí, jsme <a href=\"#nevi\">doplnili</a>.",
             "planning": "Ponor podle toho neplánuj. Stránka je na pochopení modelu a všechno v ní ukazuje na jednom ponoru, který si vybereš níž.",
             "modelsTitle": "Parker 1992 a Howle 2017",
@@ -4202,6 +4202,8 @@
             "formulaRate": "Nejdřív, jak rychle riziko přibývá v jedné tkáni. Když vyjde záporně, počítá se nula:",
             "formulaSum": "Pak se to sečte přes celý čas a všechny tři tkáně:",
             "formulaShare": "A součet se převede na pravděpodobnost:",
+            "formulaWhy": "Číslo e<sup>−<var>R</var></sup> je pravděpodobnost, že DCS nepřijde. Nesmí přijít v žádném okamžiku, a proto se pravděpodobnosti jednotlivých okamžiků násobí. Co zbývá do 1, je riziko.",
+            "formulaWhyNot": "Proč nestačí samotný součet <var>R</var>? U malého <var>R</var> by stačil, <var>R</var> = 0,02 dá riziko 1,98 %. U velkého už ne: <var>R</var> = 1 by znamenalo 100 %, tedy jistou DCS. Pravděpodobnost, že nepřijde, je ale e<sup>−1</sup> ≈ 0,37, takže riziko je 63 %.",
             "ask": "Tipni si: kolik rizika přijde až po vynoření?"
         },
         "origin": {
@@ -4383,7 +4385,7 @@
             "howle": "Jeho seznam ponorů nemáme. Níž proto ukazujeme Parkerův."
         },
         "lineTerm": {
-            "start": "tlak inertního plynu v tkáni na začátku, {value} bar",
+            "start": "tlak plynů v tkáni na začátku, {value} bar",
             "breathed": "dýchaný tlak na hladině, {value} bar",
             "crossover": "hranice na hladině, {value} bar",
             "constant": "časová konstanta, {halfTime} min / {ln2} = {value} min",
@@ -4395,7 +4397,8 @@
         },
         "riskTerm": {
             "rate": "riziko, které přibude za minutu",
-            "tissue": "tlak inertního plynu v tkáni",
+            "sum": "riziko sečtené přes celý čas a všechny tkáně",
+            "tissue": "tlak dusíku a plynů z látkové výměny v tkáni",
             "ambient": "okolní tlak",
             "threshold": "přesycení, od kterého se riziko začne počítat: pomalá tkáň {value} bar, ostatní 0",
             "weight": "váha za minutu: {list}"
@@ -4405,7 +4408,7 @@
             "area": "Plocha pod přesycením je {area} bar·min.",
             "text": "Příklad, střední tkáň po vynoření z tohoto ponoru. {shape} Z toho {formula} a riziko je {risk}.",
             "nothing": "U tohoto ponoru střední tkáň po vynoření nemá skoro žádné přesycení.",
-            "total": "Celý ponor a všechny tkáně: {formula} a riziko je <b>{risk}</b>."
+            "total": "Celý ponor a všechny tkáně: {formula}. Riziko je {share}, tedy <b>{risk}</b>."
         },
         "longest": {
             "none": "U tohoto ponoru žádná, po vynoření už nad okolním tlakem není ani jedna.",

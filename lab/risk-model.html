@@ -129,7 +129,7 @@
         <section id="uvod">
             <h2 data-i18n="riskModel.intro.title">What the model calculates and where it comes from</h2>
             <p data-i18n="riskModel.intro.what">The model estimates how likely decompression sickness (DCS) is after a dive. Bühlmann's model with GF doesn't answer that. It calculates a limit that the pressure in the tissues should not exceed, and doesn't say how much risk is left when you keep to it.</p>
-            <p data-i18n="riskModel.intro.how">It works in three steps. The inert gas pressure in three tissues is calculated, supersaturation gives how fast risk is being added at that moment, and that is summed over the whole dive and 24 hours after it.</p>
+            <p data-i18n="riskModel.intro.how">It works in three steps. The pressure of the gases in three tissues is calculated, supersaturation gives how fast risk is being added at that moment, and that is summed over the whole dive and 24 hours after it.</p>
             <p data-i18n="riskModel.intro.origin">The authors set the numbers in the model by trial dives for which it is known who got DCS. The US Navy had collected them. We took the numbers over from the papers and didn't change them, we only <a href="#nevi">filled in</a> one value that the papers don't give.</p>
             <p data-i18n="riskModel.intro.planning">Don't plan a dive with it. The page is for understanding the model and shows everything on one dive that you choose below.</p>
             <h3 data-i18n="riskModel.intro.modelsTitle">Parker 1992 and Howle 2017</h3>
@@ -225,6 +225,8 @@
             <p class="why-math"><var>R</var> = ∫<var>r</var><sub data-i18n="riskModel.short.fast">fast</sub>&nbsp;d<var>t</var> + ∫<var>r</var><sub data-i18n="riskModel.short.middle">middle</sub>&nbsp;d<var>t</var> + ∫<var>r</var><sub data-i18n="riskModel.short.slow">slow</sub>&nbsp;d<var>t</var></p>
             <p data-i18n="riskModel.area.formulaShare">And the sum is turned into a probability:</p>
             <p class="why-math"><span data-i18n="riskModel.risk">risk</span> = 1 − e<sup>−<var>R</var></sup></p>
+            <p data-i18n="riskModel.area.formulaWhy">The number e<sup>−<var>R</var></sup> is the probability that DCS does not come. It must not come at any moment, so the probabilities of the single moments are multiplied. What is left up to 1 is the risk.</p>
+            <p data-i18n="riskModel.area.formulaWhyNot">Why is the sum <var>R</var> not enough? For a small <var>R</var> it would be, <var>R</var>&nbsp;=&nbsp;0.02 gives a risk of 1.98&nbsp;%. For a large one it is not: <var>R</var>&nbsp;=&nbsp;1 would mean 100&nbsp;%, certain DCS. But the probability that it does not come is e<sup>−1</sup>&nbsp;≈&nbsp;0.37, so the risk is 63&nbsp;%.</p>
             <dl class="why-terms" id="riskTerms"></dl>
             <p id="riskExample"></p>
             <p id="riskTotal"></p>

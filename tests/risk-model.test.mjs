@@ -164,6 +164,8 @@ describe('the page', () => {
             const [, share] = text('washoutFact').match(/([\d,]+)\u00a0%/);
             assert.ok(text('riskExample').endsWith(`riziko je ${share}\u00a0%.`), text('riskExample'));
             assert.ok(text('riskTotal').endsWith(`${text('total')}.`), text('riskTotal'));
+            const [, total, share4] = text('riskTotal').match(/1 − e−([\d,]+) ≈ ([\d,]+), tedy/).map((part, i) => (i ? value(part) : part));
+            near(1 - Math.exp(-total), share4, 0.00011);
             const [, gain, area, ambient, summed] = text('riskExample').match(/R = ([\d,]+) · (\d+) \/ ([\d,]+) ≈ ([\d,]+)/).map((part, i) => (i ? value(part) : part));
             near(gain * area / ambient, summed, summed * 0.02);
             const [, start, slope, hour] = text('lineExample').match(/= ([\d,]+) − ([\d,]+) · t\. Za hodinu klesne na ([\d,]+)/).map((part, i) => (i ? value(part) : part));
