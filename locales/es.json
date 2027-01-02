@@ -844,6 +844,20 @@
                 "deepValue": "10 DCS en 198 inmersiones",
                 "deepDesc": "1.ª parada a 70 fsw (21 m)",
                 "result": "El programa de paradas profundas produjo <span style=\"color: var(--danger-color);\">significativamente más DCS: 10 casos en 198 inmersiones frente a 3 en 192</span>.",
+                "howTitle": "Cómo se hizo el ensayo",
+                "how": "Los buceadores estuvieron todo el tiempo sumergidos en agua a unos 30 °C, en una cámara cuya presión seguía el programa, hasta la presión que hay a 170 fsw (pies de agua de mar), es decir, 52 m. Respiraban aire y llevaban solo camiseta y pantalón corto. En el fondo pedaleaban a unos 130 W; durante la descompresión descansaban y al final la mayoría tenía frío. Participaron 81 buceadores, la mayoría varias veces y en ambos programas.",
+                "schedule": "El tiempo de fondo fue de 30 min, descenso incluido, y la velocidad de ascenso de 30 fsw/min (9 m/min). Solo cambiaba el reparto de los mismos 174 min de paradas:",
+                "tableDepth": "Parada",
+                "tableShallow": "Paradas someras (min)",
+                "tableDeep": "Paradas profundas (min)",
+                "tableTotal": "Total de paradas",
+                "tableDives": "Inmersiones",
+                "tableCases": "Casos de DCS",
+                "shallowCases": "3 (1,6 %)",
+                "deepCases": "10 (5,1 %)",
+                "why": "El programa somero lo calculó el algoritmo de Thalmann (VVal‑18), base de las tablas de la Marina de EE. UU. Controla cuánto gas hay disuelto en los tejidos. El programa profundo reparte el mismo tiempo de modo que el riesgo sea mínimo según el modelo de burbujas BVM(3). Ese modelo predecía un 6,2 % de DCS con las paradas someras y un 3,7 % con las profundas. El modelo NMRI98, que trabaja con el gas disuelto, decía lo contrario: 4,4 % y 5,9 %. El ensayo debía mostrar en qué tipo de modelo confiar. El resultado real fue 1,6 % y 5,1 %.",
+                "stop": "Estaban previstas 375 inmersiones por programa. En el control fijado de antemano para la mitad, las paradas profundas tenían significativamente más DCS, y el ensayo terminó.",
+                "riskLink": "Ambas inmersiones en el gráfico de riesgo →",
                 "count": "Algunas fuentes dan 11 casos en lugar de 10. Eran los que había cuando se detuvo el ensayo. En la revisión, el informe excluyó un caso con síntomas 27 horas después de salir a superficie. Con diez, la diferencia sigue siendo estadísticamente significativa, pero por poco: aunque ambos programas tuvieran el mismo riesgo, las paradas profundas saldrían así de peor por azar en cerca del 5 % de los ensayos.",
                 "scope": "El resultado no demuestra que toda parada profunda breve sea perjudicial. Muestra que desplazar a mayor profundidad una parte considerable del mismo tiempo de descompresión empeoró los resultados en este perfil con aire; no puede generalizarse automáticamente a todos los perfiles con trimix.",
                 "aftermath": "NEDU y las revisiones posteriores alejaron las recomendaciones y la práctica de una descompresión excesivamente concentrada en profundidad, especialmente con aire y nitrox. Fue un retroceso frente a la idea de que una parada más profunda es automáticamente más segura, no la demostración de que toda primera parada más profunda sea perjudicial.",
@@ -4029,7 +4043,7 @@
             "deep": "Paradas profundas",
             "own": "Tu inmersión"
         },
-        "trialNote": "Las paradas someras y profundas son dos perfiles que comparó la Marina de EE. UU.: 52 m (170 pies), 30 min de fondo, aire y los mismos 174 min de paradas.",
+        "trialNote": "Las paradas someras y profundas son dos perfiles que comparó la Marina de EE. UU.: 52 m (170 pies), 30 min de fondo, aire y los mismos 174 min de paradas. <a href=\"../gradient-factors.html#nedu-trial\">Las paradas y cómo se hizo el ensayo</a>",
         "setupNote": "Es la misma inmersión y la misma configuración que en el <a href=\"../sandbox/index.html\">Sandbox</a>. Lo que cambies aquí cambia también allí.",
         "extraStop": "Alargar la última parada (min)",
         "model": "Modelo de riesgo",
@@ -4102,7 +4116,9 @@
             "how": "Cada uno de los tres tejidos añade riesgo mientras contiene más gas del que corresponde a la presión ambiente. El riesgo se suma desde el inicio hasta 24 h después de salir.",
             "trust": "Ambos modelos provienen de inmersiones de ensayo de la Marina de EE. UU. En 1629 inmersiones con aire sin paradas y 55 casos de ED, Parker espera 52 y Howle 44. Parte de ellas también sirvió para crear los modelos.",
             "unsure": "Los artículos no dicen cuánto añaden el oxígeno y el dióxido de carbono a la presión del tejido, y los porcentajes dependen mucho de ello. Usamos los valores con que trabajaba la Marina. En Howle, el límite del 2 % de casos leves a 18 m sale aproximadamente como en el artículo, pero el de casos graves no.",
-            "sources": "Fuentes"
+            "sources": "Fuentes",
+            "copy": "copia",
+            "copyNote": "Los informes en PDF están en la web del Departamento de Defensa de EE. UU. (DTIC). Si no funciona, abre la copia en Internet Archive."
         }
     },
     "riskModel": {
@@ -4231,7 +4247,7 @@
             "timing": "<b>El momento no es exacto.</b> Howle y sus colegas escriben que su modelo espera pocos síntomas antes de salir y demasiados a partir de unas tres horas.",
             "helium": "<b>No conoce el helio</b>, y para inmersiones en altitud el resultado es solo una estimación aproximada.",
             "planning": "<b>No sirve para planificar.</b> Howle y sus colegas lo desaconsejan hasta que otros ensayos con personas lo confirmen.",
-            "sources": "<strong>Fuentes</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (modelo), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (modelo), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (síntomas marginales), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (lista de las inmersiones de Parker, leída de un escaneo; las últimas cifras son dudosas en algunos casos), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (inmersiones sin paradas), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (paradas someras y profundas)"
+            "sources": "<strong>Fuentes</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (modelo; <a href=\"https://archive.org/details/DTIC_ADA257613\">copia</a>), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (modelo), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (síntomas marginales), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (lista de las inmersiones de Parker, leída de un escaneo; las últimas cifras son dudosas en algunos casos; <a href=\"https://archive.org/details/DTIC_ADA259090\">copia</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (inmersiones sin paradas; <a href=\"https://archive.org/details/DTIC_ADA540674\">copia</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (paradas someras y profundas; <a href=\"https://archive.org/details/DTIC_ADA561618\">copia</a>). Los informes en PDF están en la web del Departamento de Defensa de EE. UU. (DTIC). Si no funciona, abre la copia en Internet Archive."
         },
         "aria": {
             "dive": "Inmersión",

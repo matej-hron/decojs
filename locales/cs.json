@@ -844,6 +844,20 @@
                 "deepValue": "10 DCS ze 198 ponorů",
                 "deepDesc": "První zastávka v 70 fsw (21 m)",
                 "result": "Plán s hlubokými zastávkami vedl k <span style=\"color: var(--danger-color);\">významně vyššímu výskytu DCS: 10 případů při 198 ponorech oproti 3 při 192</span>.",
+                "howTitle": "Jak pokus probíhal",
+                "how": "Potápěči byli celou dobu ponoření ve vodě teplé asi 30 °C v komoře, ve které se tlak nastavoval podle plánu, až na tlak odpovídající 170 fsw (stop mořské vody), tedy 52 m. Dýchali vzduch a měli na sobě jen tričko a kraťasy. Na dně šlapali na kole s výkonem asi 130 W, při dekompresi odpočívali a ke konci jim většinou byla zima. Zúčastnilo se 81 potápěčů, většina z nich opakovaně a v obou plánech.",
+                "schedule": "Čas na dně byl 30 min včetně sestupu, výstup 30 fsw/min (9 m/min). Lišilo se jen rozdělení stejných 174 min zastávek:",
+                "tableDepth": "Zastávka",
+                "tableShallow": "Mělké zastávky (min)",
+                "tableDeep": "Hluboké zastávky (min)",
+                "tableTotal": "Zastávky celkem",
+                "tableDives": "Počet ponorů",
+                "tableCases": "Případy DCS",
+                "shallowCases": "3 (1,6 %)",
+                "deepCases": "10 (5,1 %)",
+                "why": "Mělký plán vypočítal Thalmannův algoritmus (VVal‑18), ze kterého vycházejí tabulky amerického námořnictva. Hlídá, kolik plynu je rozpuštěno ve tkáních. Hluboký plán rozděluje stejný čas tak, aby vyšlo nejmenší riziko podle bublinového modelu BVM(3). Ten předpovídal 6,2 % DCS u mělkých zastávek a 3,7 % u hlubokých. Model NMRI98, který počítá s rozpuštěným plynem, říkal opak: 4,4 % a 5,9 %. Pokus měl ukázat, kterému typu modelu věřit. Skutečný výsledek byl 1,6 % a 5,1 %.",
+                "stop": "Plánovalo se 375 ponorů na každý plán. Při předem dané kontrole v polovině měly hluboké zastávky významně víc DCS, a pokus proto skončil.",
+                "riskLink": "Oba ponory v grafu rizika →",
                 "count": "Někde najdeš 11 případů místo 10. Tolik jich bylo, když pokus ukončili. Jeden případ s příznaky až 27 hodin po vynoření pak zpráva při kontrole vyřadila. I s deseti je rozdíl statisticky významný, ale jen těsně: i kdyby byly oba plány stejně rizikové, vyšly by hluboké zastávky o tolik hůř náhodou asi v 5 % pokusů.",
                 "scope": "Výsledek nedokazuje, že je každá krátká hlubší zastávka škodlivá. Ukazuje, že přesunutí podstatné části stejného dekompresního času do větší hloubky zhoršilo výsledky u tohoto vzduchového profilu; nelze jej automaticky zobecnit na každý trimixový profil.",
                 "aftermath": "NEDU a následné odborné přehledy posunuly doporučení i praxi od agresivně hlubokých dekompresních profilů, zejména u vzduchu a nitroxu. Šlo o ústup od představy, že hlouběji automaticky znamená bezpečněji, nikoli o důkaz škodlivosti každé hlubší první zastávky.",
@@ -4029,7 +4043,7 @@
             "deep": "Hluboké zastávky",
             "own": "Vlastní ponor"
         },
-        "trialNote": "Mělké a hluboké zastávky jsou dva plány, které porovnávalo americké námořnictvo: 52 m (170 stop), 30 min na dně, vzduch, stejných 174 min zastávek.",
+        "trialNote": "Mělké a hluboké zastávky jsou dva plány, které porovnávalo americké námořnictvo: 52 m (170 stop), 30 min na dně, vzduch, stejných 174 min zastávek. <a href=\"../gradient-factors.html#nedu-trial\">Rozpis zastávek a průběh pokusu</a>",
         "setupNote": "Tohle je stejný ponor a stejné nastavení jako v <a href=\"../sandbox/index.html\">Pískovišti</a>. Co změníš tady, změní se i tam.",
         "extraStop": "Prodloužit poslední zastávku (min)",
         "model": "Model rizika",
@@ -4102,7 +4116,9 @@
             "how": "Každá ze tří tkání přidává riziko, dokud je v ní víc plynu, než odpovídá okolnímu tlaku. Riziko se sčítá od začátku ponoru do 24 h po vynoření.",
             "trust": "Oba modely vznikly z pokusných ponorů amerického námořnictva. Na 1629 bezzastávkových ponorech na vzduch s 55 případy DCS čeká Parker 52 a Howle 44. Část těch ponorů ale posloužila i k jejich výpočtu.",
             "unsure": "Články neuvádějí, kolik k tlaku ve tkáni přidají kyslík a oxid uhličitý, a procenta na tom hodně závisí. Použili jsme hodnoty, se kterými počítalo námořnictvo. U Howlea pak vychází 2% mez lehkých příznaků v 18 m zhruba jako v článku, mez vážných případů ale ne.",
-            "sources": "Zdroje"
+            "sources": "Zdroje",
+            "copy": "kopie",
+            "copyNote": "Zprávy v PDF jsou na webu amerického ministerstva obrany (DTIC). Když nefunguje, otevři kopii v Internet Archive."
         }
     },
     "riskModel": {
@@ -4231,7 +4247,7 @@
             "timing": "<b>Načasování není přesné.</b> Howle s kolegy píšou, že jejich model před vynořením čeká příznaků málo a zhruba po třech hodinách moc.",
             "helium": "<b>Nezná helium</b> a pro ponory ve vyšší nadmořské výšce je výsledek jen hrubý odhad.",
             "planning": "<b>Plánovat se podle něj nemá.</b> Howle s kolegy před tím varují, dokud ho neověří další pokusy s lidmi.",
-            "sources": "<strong>Zdroje</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (hraniční příznaky), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (seznam Parkerových ponorů, čtený ze skenu, poslední číslice jsou místy nejisté), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (ponory bez zastávek), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (mělké a hluboké zastávky)"
+            "sources": "<strong>Zdroje</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model; <a href=\"https://archive.org/details/DTIC_ADA257613\">kopie</a>), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (hraniční příznaky), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (seznam Parkerových ponorů, čtený ze skenu, poslední číslice jsou místy nejisté; <a href=\"https://archive.org/details/DTIC_ADA259090\">kopie</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (ponory bez zastávek; <a href=\"https://archive.org/details/DTIC_ADA540674\">kopie</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (mělké a hluboké zastávky; <a href=\"https://archive.org/details/DTIC_ADA561618\">kopie</a>). Zprávy v PDF jsou na webu amerického ministerstva obrany (DTIC). Když nefunguje, otevři kopii v Internet Archive."
         },
         "aria": {
             "dive": "Ponor",

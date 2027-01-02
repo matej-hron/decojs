@@ -844,6 +844,20 @@
                 "deepValue": "10 DCS in 198 dives",
                 "deepDesc": "First stop at 70 fsw (21 m)",
                 "result": "The deep-stop schedule produced <span style=\"color: var(--danger-color);\">significantly more DCS: 10 cases in 198 dives versus 3 in 192</span>.",
+                "howTitle": "How the Trial Was Run",
+                "how": "The divers were under water of about 30 °C the whole time, in a chamber whose pressure followed the schedule, up to the pressure at 170 fsw (feet of sea water), which is 52 m. They breathed air and wore only a T-shirt and shorts. On the bottom they pedalled a bicycle at about 130 W; during decompression they rested, and most were cold by the end. There were 81 divers, most of whom dived repeatedly and on both schedules.",
+                "schedule": "Bottom time was 30 min including the descent, and the ascent rate 30 fsw/min (9 m/min). Only the split of the same 174 min of stops differed:",
+                "tableDepth": "Stop",
+                "tableShallow": "Shallow stops (min)",
+                "tableDeep": "Deep stops (min)",
+                "tableTotal": "All stops",
+                "tableDives": "Dives",
+                "tableCases": "DCS cases",
+                "shallowCases": "3 (1.6 %)",
+                "deepCases": "10 (5.1 %)",
+                "why": "The shallow schedule came from the Thalmann algorithm (VVal‑18), the basis of the US Navy tables. It tracks how much gas is dissolved in the tissues. The deep schedule splits the same time so that the risk is lowest according to the BVM(3) bubble model. That model predicted 6.2 % DCS for the shallow stops and 3.7 % for the deep ones. The NMRI98 model, which works with dissolved gas, said the opposite: 4.4 % and 5.9 %. The trial was meant to show which type of model to trust. The actual result was 1.6 % and 5.1 %.",
+                "stop": "The plan was 375 dives on each schedule. At the check set in advance for the halfway point, the deep stops had significantly more DCS, so the trial ended.",
+                "riskLink": "Both dives in the risk chart →",
                 "count": "Some sources say 11 cases instead of 10. That was the count when the trial was stopped. On review, the report excluded one case whose symptoms came 27 hours after surfacing. With ten, the difference is still statistically significant, but only just: even if both schedules were equally risky, deep stops would come out this much worse by chance in about 5 % of trials.",
                 "scope": "This result does not prove that every brief deep stop is harmful. It shows that shifting a substantial share of the same decompression time deeper worsened outcomes on this air profile; it cannot automatically be generalized to every trimix profile.",
                 "aftermath": "NEDU and later reviews shifted guidance and practice away from aggressively deep-skewed decompression, especially for air and nitrox. This was a retreat from the assumption that deeper is automatically safer, not proof that every deeper first stop is harmful.",
@@ -4029,7 +4043,7 @@
             "deep": "Deep stops",
             "own": "Your dive"
         },
-        "trialNote": "Shallow and deep stops are two schedules the US Navy compared: 52 m (170 ft), 30 min bottom time, air, the same 174 min of stops.",
+        "trialNote": "Shallow and deep stops are two schedules the US Navy compared: 52 m (170 ft), 30 min bottom time, air, the same 174 min of stops. <a href=\"../gradient-factors.html#nedu-trial\">The stops and how the trial was run</a>",
         "setupNote": "This is the same dive and the same settings as in the <a href=\"../sandbox/index.html\">Sandbox</a>. What you change here changes there too.",
         "extraStop": "Lengthen the last stop (min)",
         "model": "Risk model",
@@ -4102,7 +4116,9 @@
             "how": "Each of three tissues adds risk for as long as it holds more gas than the pressure around it. The risk adds up from the start of the dive to 24 h after surfacing.",
             "trust": "Both models come from trial dives of the US Navy. On 1629 no-stop air dives with 55 cases of DCS, Parker expects 52 and Howle 44. Some of those dives were also used to build the models, though.",
             "unsure": "The papers don't say how much oxygen and carbon dioxide add to the pressure in a tissue, and the percentages depend on it heavily. We used the values the Navy worked with. For Howle, the 2 % limit for mild cases at 18 m then comes out roughly as in the paper, but the limit for serious cases doesn't.",
-            "sources": "Sources"
+            "sources": "Sources",
+            "copy": "copy",
+            "copyNote": "The PDF reports are on the website of the US Department of Defense (DTIC). If it is down, open the copy in the Internet Archive."
         }
     },
     "riskModel": {
@@ -4231,7 +4247,7 @@
             "timing": "<b>The timing isn't exact.</b> Howle and colleagues write that their model expects too few symptoms before surfacing and too many after about three hours.",
             "helium": "<b>It doesn't know helium</b>, and for dives at altitude the result is only a rough estimate.",
             "planning": "<b>It isn't meant for planning.</b> Howle and colleagues warn against that until further trials with people confirm it.",
-            "sources": "<strong>Sources</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (marginal symptoms), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (list of Parker's dives, read from a scan, the last digits are uncertain in places), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (no-stop dives), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (shallow and deep stops)"
+            "sources": "<strong>Sources</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model; <a href=\"https://archive.org/details/DTIC_ADA257613\">copy</a>), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (marginal symptoms), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (list of Parker's dives, read from a scan, the last digits are uncertain in places; <a href=\"https://archive.org/details/DTIC_ADA259090\">copy</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (no-stop dives; <a href=\"https://archive.org/details/DTIC_ADA540674\">copy</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (shallow and deep stops; <a href=\"https://archive.org/details/DTIC_ADA561618\">copy</a>). The PDF reports are on the website of the US Department of Defense (DTIC). If it is down, open the copy in the Internet Archive."
         },
         "aria": {
             "dive": "Dive",

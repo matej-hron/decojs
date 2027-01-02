@@ -143,6 +143,28 @@ describe('texts', () => {
         }
     });
 
+    it('the table of stops on the gradient factors page is the trial the charts draw', () => {
+        const html = readFileSync(new URL('../gradient-factors.html', import.meta.url), 'utf8');
+        const table = html.match(/<table[^>]*id="nedu-stops">[\s\S]*?<\/table>/)[0];
+        const rows = [...table.matchAll(/<tr><td>(\d+)&nbsp;fsw \((\d+)&nbsp;m\)<\/td><td>(\d+|–)<\/td><td>(\d+|–)<\/td><\/tr>/g)]
+            .map(([, ...cells]) => cells);
+        const column = index => rows.filter(row => row[index] !== '–').map(row => [Number(row[0]), Number(row[index])]);
+        assert.deepEqual(column(2), NEDU_TRIAL.shallow.stops);
+        assert.deepEqual(column(3), NEDU_TRIAL.deep.stops);
+        const total = ({ stops }) => stops.reduce((sum, [, minutes]) => sum + minutes, 0);
+        assert.deepEqual([...table.matchAll(/<strong>(\d+)<\/strong>/g)].map(match => Number(match[1])),
+            [total(NEDU_TRIAL.shallow), total(NEDU_TRIAL.deep)]);
+        const { shallow, deep } = NEDU_TRIAL;
+        assert.match(table, new RegExp(`<td>${shallow.divers}</td><td>${deep.divers}</td>`));
+        for (const lang of ['cs', 'en', 'es']) {
+            const { nedu } = locale(lang).gradientFactors.controversy;
+            for (const [text, { dcs, divers }] of [[nedu.shallowCases, shallow], [nedu.deepCases, deep]]) {
+                const percent = (100 * dcs / divers).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+                assert.equal(text, `${dcs} (${percent}\u00a0%)`, lang);
+            }
+        }
+    });
+
     it('every key the page names exists', () => {
         const html = readFileSync(new URL('../lab/risk.html', import.meta.url), 'utf8');
         const english = locale('en');
