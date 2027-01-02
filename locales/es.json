@@ -4226,20 +4226,20 @@
             "1000": "1000 partes"
         },
         "origin": {
-            "title": "Qué viene de la física y qué de los datos",
-            "text": "Los autores diseñaron la estructura del modelo: tres tejidos, la sobresaturación y su suma en el tiempo. Con las inmersiones de ensayo solo se ajustaron <b id=\"learned\"></b>. Nadie los ha medido en el cuerpo. Se eligieron para que el modelo se acerque lo más posible al resultado de las inmersiones.",
-            "numbers": "{n} números",
-            "dive": "La inmersión: profundidad, tiempo, gas",
-            "input": "Nada de los datos, es la entrada",
-            "tissues": "Tres tejidos se cargan y se desgasifican",
-            "tissuesData": "De los datos: los semiperíodos de los tres tejidos y la sobresaturación a la que el tejido medio pasa de la recta a la curva",
-            "crossover": "transición a {pressure}",
-            "ratio": "La sobresaturación se divide por la presión ambiente",
-            "threshold": "De los datos: la sobresaturación a partir de la cual empieza a contar la dosis de riesgo, solo en el tejido lento",
-            "nothing": "Nada de los datos",
-            "weight": "Por el peso, y se obtiene la dosis de riesgo por minuto",
-            "weightData": "De los datos: tres pesos, en diezmilésimas",
-            "sum": "Sumar y convertir en porcentaje, 1 − e<sup>−<var>R</var></sup>"
+            "title": "Qué eligieron los autores y qué ajustaron con las inmersiones",
+            "shapeTitle": "Primero eligieron la forma del modelo",
+            "shape": "El modelo tiene tres tejidos. Todos se cargan en curva, y el medio, por encima de cierto límite, se desgasifica después en línea recta. La sobresaturación va añadiendo dosis de riesgo, que se suma y se convierte en una probabilidad de ED. La forma también es en parte una elección basada en datos: Parker mantuvo la recta porque con ella el modelo encajaba mejor con los ensayos que solo con curvas.",
+            "fittedTitle": "Después ajustaron <span id=\"learned\"></span> con las inmersiones",
+            "numbers": "{n} números",
+            "fitted": "{model} tenía para ello {dives} inmersiones de ensayo; {cases} de ellas acabaron en ED. Se buscaron los valores con los que las estimaciones del modelo se acercan lo más posible al resultado de esas inmersiones. Nadie ha medido esos números en el cuerpo.",
+            "halfTimes": "3 semiperíodos",
+            "halfTimesText": "Con qué rapidez se cargan y se desgasifican los tejidos",
+            "crossover": "1 límite de la recta",
+            "crossoverText": "Por encima de qué sobresaturación se desgasifica en línea recta el tejido medio",
+            "weights": "3 pesos",
+            "weightsText": "Cuánta dosis de riesgo añade la sobresaturación en cada tejido, en diezmilésimas por minuto",
+            "threshold": "1 umbral",
+            "thresholdText": "A partir de qué sobresaturación empieza a añadir dosis de riesgo el tejido lento"
         },
         "data": {
             "title": "De qué aprendió el modelo",
@@ -4248,7 +4248,7 @@
             "nextCase": "Siguiente con ED",
             "note": "Los autores tenían además el perfil completo de profundidad y los gases respirados. Nuestra lista solo contiene estos datos, por eso el ascenso está dibujado con trazos. No indica ni la edad ni la forma física.",
             "setsTitle": "Catorce series de ensayos",
-            "setsText": "La longitud de la barra es el número de inmersiones; la parte roja, los casos de ED.",
+            "setsText": "La longitud de la barra es el número de inmersiones; la parte roja, los casos de ED. Mk-15, en los nombres de algunas series, es un rebreather militar de la Marina de EE. UU. Mantiene constante la presión parcial de oxígeno a cualquier profundidad, en 0,7 bar.",
             "ask": "Adivina: ¿qué inmersiones influyeron en el modelo más de lo que corresponde a su número?"
         },
         "onset": {
@@ -4403,9 +4403,8 @@
         },
         "after": "En esta inmersión, alrededor del {share}. Tras salir, los tejidos aún tienen gas de más, que sigue saliendo durante horas. Pero toma con cautela el reparto exacto en el tiempo. El modelo aprendió de cuándo aparecieron los síntomas, no de cuándo se produjo el daño.",
         "trained": {
-            "text": "{model} aprendió de {dives} inmersiones con {cases} casos de ED.",
             "parker": "Son exactamente las inmersiones que ves un poco más abajo.",
-            "howle": "No tenemos su lista de inmersiones. Por eso más abajo mostramos la de Parker."
+            "howle": "No tenemos la lista de inmersiones de Howle. Por eso más abajo mostramos la de Parker."
         },
         "lineTerm": {
             "start": "presión de los gases en el tejido al principio, {value} bar",
@@ -4555,7 +4554,7 @@
             "EDU885AR": "Inmersiones sucesivas con aire, agua fría y trabajo, 1984",
             "DC4WR": "Canadá: inmersiones sucesivas con aire en el agua",
             "NMR8697": "Nitrox con poco y con mucho oxígeno, de 30 a 240 minutos",
-            "EDU885M": "Equipo Mk-15 con presión de oxígeno constante, 1984",
+            "EDU885M": "Rebreather Mk-15, 1984",
             "EDU885S": "Alternancia de aire y Mk-15, 1984",
             "EDU1180S": "Mk-15: inmersiones más largas con descompresión más corta, 1978",
             "EDU184": "Mk-15: inmersiones sucesivas con trabajo, 1980 y 1982",
