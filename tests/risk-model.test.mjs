@@ -246,6 +246,22 @@ describe('the page', () => {
         });
     });
 
+    it('shows that compounding in more parts ends at the formula', () => withPage({}, ({ window, text, click }) => {
+        const risk = () => Number(text('partsFact').match(/([\d,]+)\u00a0%/)[1].replace(',', '.'));
+        const expected = { 1: 100, 3: 70.37, 10: 65.13, 1000: 63.23 };
+        for (const [count, value] of Object.entries(expected)) {
+            click(`[data-set=parts][data-value="${count}"]`);
+            near(risk(), value, 1e-9);
+        }
+        assert.match(text('partsText'), /0,99900?1000 ≈\s0,3677/);
+        assert.match(text('partsExact'), /1 − e−1,00 ≈ 0,6321, tedy 63,21\s%/);
+        const slider = window.document.getElementById('dose');
+        slider.value = '0.02';
+        slider.dispatchEvent(new window.Event('input'));
+        near(risk(), 1.98, 1e-9);
+        clean(window);
+    }));
+
     it('names both axes of every chart at the axis itself', () => withPage({}, ({ window }) => {
         for (const svg of window.document.querySelectorAll('#why svg')) {
             assert.ok(svg.querySelector('.y-title')?.textContent.length > 3, svg.id);

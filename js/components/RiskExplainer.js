@@ -129,7 +129,7 @@ export function initRiskExplainer(root, trialsLoading) {
     const state = {
         dive: dives[asked.get('dive')] ? asked.get('dive') : own.dive ? 'own' : 'example',
         model: MODELS[asked.get('model')] ? asked.get('model') : 'parker1992',
-        curve: 'line', map: 'parker', time: 0, metabolic: 0, depth: 0, bottomTime: 0, record: 0
+        curve: 'line', map: 'parker', parts: '3', dose: 1, time: 0, metabolic: 0, depth: 0, bottomTime: 0, record: 0
     };
     const atStart = () => t('learningNow.start');
     state.learning = atStart;
@@ -183,6 +183,7 @@ export function initRiskExplainer(root, trialsLoading) {
 
     function drawAll() {
         drawMoment();
+        drawParts();
         drawSlope();
         drawWashout();
         drawGuess();
@@ -200,7 +201,8 @@ export function initRiskExplainer(root, trialsLoading) {
             dive: [...(own.dive ? [['own', t('choice.own')]] : []), ...(single ? [['table', t('choice.table')]] : []), ['example', t('choice.example')], ['shallow', t('choice.shallow')], ['deep', t('choice.deep')]],
             model: Object.entries(MODELS).map(([id, { name }]) => [id, name]),
             curve: [['line', t('choice.line')], ['curve', t('choice.curve')]],
-            map: [['parker', t('choice.parker')], ['noStop', t('choice.noStop')]]
+            map: [['parker', t('choice.parker')], ['noStop', t('choice.noStop')]],
+            parts: ['1', '3', '10', '1000'].map(count => [count, t(`parts.${count}`)])
         };
         for (const row of root.querySelectorAll('[data-choices]')) {
             const name = row.dataset.choices;
@@ -327,6 +329,34 @@ export function initRiskExplainer(root, trialsLoading) {
         write('riskTotal', t('riskExample.total', {
             formula: `<var>R</var> = ${last.map(value => num(value, 4)).join(' + ')} ≈ ${total}`, share: `1 − e<sup>−${total}</sup> ≈ ${num(run.probability, 4)}`, risk: percent(run.probability)
         }));
+    }
+
+    /** Where the e in the formula comes from: the same dose split into more and more parts. */
+    function drawParts() {
+        const count = Number(state.parts);
+        const { dose } = state;
+        const stay = 1 - dose / count;
+        const all = stay ** count;
+        const p = plot($('parts'), { x: [0, 100], y: [100, 0] });
+        const marks = Math.min(count, 100);
+        const ends = Array.from({ length: marks + 1 }, (_, i) => [p.x(i / marks * 100), p.y(100 * stay ** (i / marks * count))]);
+        const smooth = Array.from({ length: 51 }, (_, i) => [p.x(i * 2), p.y(100 * Math.exp(-dose * i / 50))]);
+        const hundred = ticks(0, 100, 25, value => num(value, 0));
+        $('parts').innerHTML = axes(p, hundred, hundred, t('axis.doseShare'), t('axis.withoutDcs'))
+            + `<path d="${path(ends)}" fill="none" stroke="var(--brand)" stroke-width="3"/>`
+            + (count <= 10 ? ends.map(([x, y]) => dot(x, y, 'var(--brand)', 5)).join('') : '')
+            + `<path d="${path(smooth)}" fill="none" stroke="var(--text)" stroke-width="2" stroke-dasharray="6 5"/>`;
+        $('dose').value = dose;
+        $('doseValue').textContent = num(dose, 2);
+        const risk = percent(1 - all, 2);
+        write('partsFact', t('compound.fact', { risk }));
+        const decimals = { 1: 2, 3: 4, 10: 3, 1000: 5 }[count];
+        const value = num(dose / count, decimals);
+        write('partsText', count === 1 ? t('compound.one', { dose: num(dose, 2) }) : t('compound.many', {
+            part: `${num(dose, 2)} / ${count} ${count === 3 ? '≈' : '='} ${value}`, value, stay: num(stay, decimals),
+            power: `${num(stay, decimals)}<sup>${count}</sup>`, all: num(all, 4), risk
+        }));
+        write('partsExact', t('compound.exact', { formula: `1 − e<sup>−${num(dose, 2)}</sup> ≈ ${num(-Math.expm1(-dose), 4)}`, risk: percent(-Math.expm1(-dose), 2) }));
     }
 
     /** Which tissue stays above ambient pressure the longest, and how much of that is the straight line. */
@@ -801,7 +831,7 @@ export function initRiskExplainer(root, trialsLoading) {
         if (set === 'dive' || set === 'model') open();
         else {
             drawChoices();
-            if (set === 'curve') drawWashout(); else if (trials) drawMap();
+            if (set === 'curve') drawWashout(); else if (set === 'parts') drawParts(); else if (trials) drawMap();
         }
         root.querySelector(`[data-set="${set}"][data-value="${value}"]`).focus();
     });
@@ -813,6 +843,8 @@ export function initRiskExplainer(root, trialsLoading) {
     }
     const onInput = (id, change) => $(id).addEventListener('input', event => change(Number(event.target.value)));
     onInput('slopeTime', value => { state.slopeTime = value / 1000 * slopeUntil(); drawSlope(); });
+    onInput('dose', value => { state.dose = value; drawParts(); });
+    $('compound').addEventListener('toggle', drawParts); // closed, it has no width to draw for
     onInput('forecast', drawPenalty);
     onInput('metabolic', value => { state.metabolic = value; drawGuess(); });
 

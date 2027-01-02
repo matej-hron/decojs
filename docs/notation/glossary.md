@@ -176,6 +176,7 @@ jdou přes `locales/*.json` a řídí se stejným pravidlem.
 | *w* | váha tkáně v modelu rizika | tissue gain | min⁻¹ | Parker 1992 | `gains` | — | — |
 | *r* | dávka rizika, která v tkáni přibude za minutu | risk dose per minute (hazard) | min⁻¹ | Parker 1992 | `hazards` | — | — |
 | *R* | dávka rizika (kumulativní riziko), sečtená přes čas a tkáně; pravděpodobnost DCS je *P*(DCS) = 1 − e<sup>−*R*</sup> | risk dose (cumulative hazard) | — | Parker 1992 | `accumulated` | — | — |
+| *n* | počet stejných úseků, na které se při výkladu dělí dávka rizika | number of equal parts of the risk dose | — | DecoJS | `parts` | — | — |
 
 > *τ* **není totéž.** Časová konstanta *τ* se váže vztahem *t*<sub>1/2</sub> = *τ* · ln 2.
 > Wiki dnes používá *T*<sub>1/2</sub> — sjednotit na *t*<sub>1/2</sub>.
