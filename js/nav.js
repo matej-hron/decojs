@@ -31,26 +31,21 @@ const NAV_ITEMS = [
         label: 'Sandbox',
         href: 'sandbox/index.html',
         submenu: [
+            // An entry without a link is a heading of the group below it
+            { labelKey: 'nav.sandbox.groups.dives', label: 'Dives and decompression' },
             { href: 'sandbox/index.html', labelKey: 'nav.sandbox.deco', label: 'Decompression Modelling' },
             { href: 'sandbox/repetitive-dives.html', labelKey: 'nav.sandbox.repetitive', label: 'Repetitive Dives' },
+            { href: 'sandbox/deco-table.html', labelKey: 'nav.sandbox.decoTable', label: 'Dekompresní tabulky' },
+            { href: 'lab/risk.html', labelKey: 'nav.sandbox.risk', label: 'DCS risk over time' },
+            { labelKey: 'nav.sandbox.groups.tissues', label: 'How tissues and bubbles work' },
             { href: 'sandbox/tissue-saturation.html', labelKey: 'nav.sandbox.tissue', label: 'Tissue Saturation' },
-            { href: 'sandbox/bubble-mechanics.html', labelKey: 'nav.sandbox.bubbles', label: 'Bubble Mechanics' },
             { href: 'sandbox/haldane.html', labelKey: 'nav.sandbox.haldane', label: 'Haldane Equation' },
             { href: 'sandbox/m-values.html', labelKey: 'nav.sandbox.mvalues', label: 'M-Value Sandbox' },
+            { href: 'sandbox/bubble-mechanics.html', labelKey: 'nav.sandbox.bubbles', label: 'Bubble Mechanics' },
+            { labelKey: 'nav.sandbox.groups.cylinders', label: 'Cylinders and gases' },
             { href: 'sandbox/transfilling.html', labelKey: 'nav.sandbox.transfill', label: 'Cylinder Transfilling' },
             { href: 'sandbox/cascade-filling.html', labelKey: 'nav.sandbox.cascade', label: 'Cascade Filling' },
-            { href: 'sandbox/gas-law.html', labelKey: 'nav.sandbox.gasLaw', label: 'Gas Law: Temp & Pressure' },
-            { href: 'sandbox/deco-table.html', labelKey: 'nav.sandbox.decoTable', label: 'Dekompresní tabulky' }
-        ]
-    },
-    {
-        // Research with uncertain results, kept apart from the established tools of the Sandbox
-        labelKey: 'nav.experiments.label',
-        label: 'Experiments',
-        href: 'lab/risk.html',
-        submenu: [
-            { href: 'lab/risk.html', labelKey: 'nav.experiments.risk', label: 'DCS risk over time' },
-            { href: 'lab/risk-model.html', labelKey: 'nav.experiments.riskModel', label: 'How the risk model works' }
+            { href: 'sandbox/gas-law.html', labelKey: 'nav.sandbox.gasLaw', label: 'Gas Law: Temp & Pressure' }
         ]
     },
     {
@@ -61,7 +56,8 @@ const NAV_ITEMS = [
             { href: 'pressure.html', labelKey: 'nav.theory.pressure', label: 'Pressure & Depth' },
             { href: 'tissue-loading.html', labelKey: 'nav.theory.tissue', label: 'Tissue Loading' },
             { href: 'm-values.html', labelKey: 'nav.theory.mValues', label: 'M-Values' },
-            { href: 'gradient-factors.html', labelKey: 'nav.theory.gf', label: 'Gradient Factors' }
+            { href: 'gradient-factors.html', labelKey: 'nav.theory.gf', label: 'Gradient Factors' },
+            { href: 'lab/risk-model.html', labelKey: 'nav.theory.riskModel', label: 'How the risk model works' }
         ]
     },
     {
@@ -146,7 +142,7 @@ function isActiveItem(item, currentPage) {
         return true;
     }
     if (item.submenu) {
-        return item.submenu.some(sub => sub.href.split('#')[0] === currentPage);
+        return item.submenu.some(sub => sub.href?.split('#')[0] === currentPage);
     }
     return false;
 }
@@ -178,6 +174,10 @@ function generateNavHTML(currentPage) {
 
             html += `<ul class="nav-dropdown-menu">`;
             for (const sub of item.submenu) {
+                if (!sub.href) {
+                    html += `<li class="nav-group">${resolveLabel(sub)}</li>`;
+                    continue;
+                }
                 // For submenu items on the current page, use just the hash
                 let subHref = sub.href;
                 if (sub.href.split('#')[0] === currentPage && sub.href.includes('#')) {

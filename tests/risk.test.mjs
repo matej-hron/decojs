@@ -174,9 +174,30 @@ describe('texts', () => {
     });
 });
 
-it('Experiments are in the menu right after the Sandbox', () => {
-    const labels = NAV_ITEMS.map(item => item.labelKey);
-    assert.equal(labels.indexOf('nav.experiments.label'), labels.indexOf('nav.sandbox.label') + 1);
+describe('where the risk pages are', () => {
+    const submenu = key => NAV_ITEMS.find(item => item.labelKey === key).submenu;
+
+    it('the menu has the calculator in the Sandbox and the explanation in Theory', () => {
+        assert.ok(submenu('nav.sandbox.label').some(sub => sub.href === 'lab/risk.html'));
+        assert.ok(submenu('nav.theory.label').some(sub => sub.href === 'lab/risk-model.html'));
+    });
+
+    it('every menu label exists in every language', () => {
+        const keys = NAV_ITEMS.flatMap(item => [item, ...(item.submenu ?? [])]).map(item => item.labelKey);
+        for (const language of ['cs', 'en', 'es']) {
+            const texts = JSON.parse(readFileSync(new URL(`../locales/${language}.json`, import.meta.url), 'utf8'));
+            for (const key of keys) {
+                assert.equal(typeof key.split('.').reduce((value, part) => value?.[part], texts), 'string', `${language} ${key}`);
+            }
+        }
+    });
+
+    it('both pages say they are an experiment', () => {
+        for (const page of ['risk', 'risk-model']) {
+            const html = readFileSync(new URL(`../lab/${page}.html`, import.meta.url), 'utf8');
+            assert.match(html, /class="disclaimer-banner" data-i18n="risk\.disclaimer"/, page);
+        }
+    });
 });
 
 describe('the page', () => {
