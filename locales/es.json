@@ -4260,7 +4260,7 @@
             "overAnswer": "Se aprendería de memoria las casualidades de esas pocas decenas de casos y fallaría con inmersiones nuevas. Se llama sobreajuste. Por eso Parker solo añadía otro número cuando el error bajaba lo suficiente para no ser casualidad."
         },
         "map": {
-            "title": "¿Está tu inmersión entre las de ensayo?",
+            "title": "¿Hay inmersiones de ensayo parecidas a la elegida?",
             "depth": "Profundidad",
             "time": "Tiempo de fondo",
             "ask": "Adivina: ¿0 casos de ED en 50 inmersiones significa que es seguro?",
@@ -4308,12 +4308,19 @@
             "tableText": "{depth} m, {time} min de fondo, aire, parada de {stop} min a 5 m",
             "tableNoStop": "{depth} m, {time} min de fondo, aire, sin parada",
             "example": "La inmersión de ejemplo",
-            "exampleText": "30 m, 40 min de fondo, aire, GF 60/90, paradas de 3 min a 9 m, 7 min a 6 m y 16 min a 3 m",
             "shallow": "El ensayo con paradas someras",
             "deep": "El ensayo con paradas profundas",
             "feet": "{feet} pies",
             "trialText": "52 m, 30 min de fondo, aire, 174 min de paradas",
-            "ownText": "{depth} m, {time} min de fondo, {gases}, GF {low}/{high}",
+            "ownText": "{depth} m, {time} min de fondo, {gases}, GF {low}/{high}, {stops}",
+            "stops": "paradas {list}",
+            "oneStop": "parada {list}",
+            "stop": "{depth} m ({time} min)",
+            "noStops": "sin paradas",
+            "short": "{depth} m, {time} min",
+            "ownFrom": "Es la inmersión que tienes abierta en el <a href=\"../sandbox/index.html\">Sandbox</a>. Puedes cambiarla allí o <a href=\"risk.html?dive=own\">junto a los gráficos de riesgo</a>.",
+            "ownLonger": "La última parada dura {minutes} min más que en el Sandbox, porque así está ajustado junto a los gráficos de riesgo.",
+            "setOwn": "Configura tu propia inmersión en el <a href=\"../sandbox/index.html\">Sandbox</a> y aparecerá también aquí.",
             "and": " y ",
             "air": "aire",
             "helium": "Tu inmersión usa helio y los modelos no lo conocen. Por eso aquí aparece un ejemplo.",
@@ -4374,7 +4381,7 @@
             "error": "El error y los pesos",
             "errorAsk": "¿Cómo aprendió?",
             "similar": "Inmersiones parecidas",
-            "similarAsk": "¿Está la tuya entre ellas?",
+            "similarAsk": "¿Las ha probado alguien?",
             "certainty": "Certeza",
             "certaintyAsk": "¿Qué no sabe el modelo?"
         },
@@ -4514,13 +4521,18 @@
             "range": "La proporción real puede ir aproximadamente del {low} al {high}.",
             "noneText": "El modelo calculará igualmente un porcentaje, pero se apoya solo en lo que ocurre a otras profundidades y tiempos.",
             "parkerNote": "Aquí hay inmersiones con y sin paradas, con aire y con nitrox, así que una profundidad y un tiempo parecidos no significan la misma inmersión.",
-            "noStopNote": "Todas son sin paradas. Si tu inmersión tiene paradas, no es la misma.",
+            "noStopNote": "Todas son sin paradas.",
+            "noStopDiffers": "Todas son sin paradas. La inmersión elegida tiene paradas, así que no es la misma.",
             "parker": "De estas mismas inmersiones aprendió el modelo de Parker. 58 escapes de submarino no cabían en el mapa.",
             "noStop": "Inmersiones de ensayo con aire y sin paradas. Con ellas ajustamos arriba los pesos. 26 de los 55 casos proceden de una sola serie exigente.",
-            "how": "Cuanto mayor es el círculo, más personas. El centro rojo muestra cuántas sufrieron ED. Toca el mapa o mueve el recuadro."
+            "how": "Toca el mapa o mueve el recuadro.",
+            "people": "área gris: cuántas personas probaron esta profundidad y este tiempo, aquí {n}",
+            "ill": "área roja a la misma escala: cuántas de ellas sufrieron ED, aquí {n}"
         },
         "guess": {
             "choice": "nuestra elección",
+            "bandOne": "posible desviación",
+            "bandTwo": "de lo elegido",
             "fact": "El riesgo resulta del {risk}. En la banda marcada, del {low} al {high}."
         },
         "trial": {
