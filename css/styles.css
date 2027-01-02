@@ -94,6 +94,7 @@
     --focus-ring:       var(--blue-500);
     --brand:            var(--blue-500);
     --brand-strong:     var(--blue-700);
+    --link:             var(--blue-700);
 
     /* ---------- Font families ---------- */
     --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -186,6 +187,7 @@
     --text:             #e4e8ed;
     --text-subtle:      var(--gray-400);
     --text-inverse:     var(--gray-900);
+    --link:             var(--blue-300);
     --focus-ring:       var(--blue-400);
 
     /* Stronger shadow alpha in dark mode so elevation stays legible */
@@ -3284,17 +3286,19 @@ tr.dse-plan-switch { background: rgba(142, 68, 173, 0.06); }
 /* DCS risk of a planned dive (RiskEstimate.js): information, so no traffic-light colours */
 .risk-estimate {
     margin: 0 0 1rem;
-    padding: 0.6rem 0.75rem;
+    padding: 0.6rem 0.75rem 0.25rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    font-size: 0.86rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;  /* as the footnotes of the plan; the result of the tables sets its own */
     line-height: 1.45;
 }
 .risk-estimate[hidden] { display: none; }
-.risk-estimate p { margin: 0 0 0.25rem; max-width: 70ch; }
+.risk-estimate p { margin: 0 0 0.25rem; }
+.risk-estimate a { color: var(--link); white-space: nowrap; }
 .risk-estimate p:last-child { margin-bottom: 0; }
-.risk-estimate .risk-estimate-value { font-size: 0.95rem; }
-.risk-estimate-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.risk-estimate .risk-estimate-value { color: var(--text); font-size: 0.85rem; }
+.risk-estimate-links { font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 .risk-estimate-links a { display: inline-flex; align-items: center; min-height: 36px; font-weight: 600; }
 
 .dse-waypoints-detail summary {

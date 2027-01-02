@@ -266,7 +266,7 @@ describe('the page', () => {
     }));
 
     it('names both axes of every chart at the axis itself', () => withPage({}, ({ window }) => {
-        for (const svg of window.document.querySelectorAll('#why svg')) {
+        for (const svg of window.document.querySelectorAll('#why svg:not([aria-hidden])')) {
             assert.ok(svg.querySelector('.y-title')?.textContent.length > 3, svg.id);
             assert.doesNotMatch(svg.textContent, /Svisle/);
         }
@@ -294,6 +294,45 @@ describe('the page', () => {
             assert.equal(window.document.querySelector('[data-set=dive][aria-pressed=true]').dataset.value, 'example');
         });
     });
+
+    it('spells out the chosen dive, where it comes from and where to change it', async () => {
+        await withPage({ stored: setup() }, ({ window, text, click }) => {
+            assert.match(text('totalText'), /Tvůj ponor: \d+\u00a0m, \d+\u00a0min na dně, .*GF\u00a0\d+\/\d+, zastávk[ay] \d+\u00a0m \(\d+/);
+            assert.match(text('barText'), /Tvůj ponor: \d+\u00a0m, \d+\u00a0min$/);
+            const links = [...window.document.querySelectorAll('#diveFrom a')].map(a => a.getAttribute('href'));
+            assert.deepEqual(links, ['../sandbox/index.html', 'risk.html?dive=own']);
+            click('[data-set=map][data-value=noStop]');
+            assert.match(text('nearText'), /Vybraný ponor zastávky má/);
+            click('[data-set=dive][data-value=example]');
+            assert.ok(window.document.getElementById('diveFrom').hidden);
+            assert.match(text('totalText'), /zastávky 9\u00a0m \(3\u00a0min\), 6\u00a0m \(7\u00a0min\), 3\u00a0m \(16\u00a0min\)\./);
+        });
+        await withPage({ query: '?dive=own&stop=5', stored: setup() }, ({ text }) => assert.match(text('diveFrom'), /o\u00a05\u00a0min delší/));
+        await withPage({}, ({ text }) => assert.match(text('diveFrom'), /Vlastní ponor si nastavíš/));
+    });
+
+    it('counts everyone who did the same depth and time in one circle of the map', () => withPage({}, ({ window, text, click }) => {
+        const area = (selector, pick) => [...window.document.querySelectorAll(selector)].filter(pick).reduce((total, circle) => total + (circle.getAttribute('r') / 1.7) ** 2, 0);
+        const red = circle => circle.getAttribute('fill') === 'var(--case)';
+        click('[data-set=map][data-value=noStop]');
+        near(area('#map circle', circle => !red(circle)), 1629, 30);
+        near(area('#map circle', red), 55, 3);
+        near(area('#mapLegend circle', circle => !red(circle)), 40, 1);
+        near(area('#mapLegend circle', red), 4, 0.3);
+        assert.match(text('mapLegend'), /šedá plocha.*40.*červená plocha.*4/);
+    }));
+
+    it('outlines the focused control only while the keyboard is used', () => withPage({}, ({ window }) => {
+        const page = window.document.querySelector('[data-pointer], .why');
+        const fire = (type, init = {}) => window.document.body.dispatchEvent(Object.assign(new window.Event(type, { bubbles: true }), init));
+        fire('pointerdown');
+        assert.ok('pointer' in page.dataset);
+        fire('keydown', { key: 'Shift' });
+        fire('keydown', { key: '4', metaKey: true });
+        assert.ok('pointer' in page.dataset);
+        fire('keydown', { key: 'Tab' });
+        assert.ok(!('pointer' in page.dataset));
+    }));
 
     it('explains on an example with round stops when the reader has set no dive', () => withPage({}, ({ window, text }) => {
         const { waypoints } = generateDecoProfile(30, 40, EXAMPLE_DIVE.gases, EXAMPLE_DIVE.gfLow, EXAMPLE_DIVE.gfHigh);

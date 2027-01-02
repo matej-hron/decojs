@@ -225,7 +225,11 @@ export function initRiskExplainer(root, trialsLoading) {
         const chip = (text, tissue) => `<span class="chip" style="--key: ${tissue === undefined ? 'var(--border-strong)' : COLORS[tissue]}">${text}</span>`;
         $('total').textContent = percent(run.probability);
         write('totalText', t('total.text', { model: model.name, name: t(dive.name), text: dive.text() }));
-        write('barText', `<b>${percent(run.probability)}</b> ${t(dive.name)}`);
+        write('barText', `<b>${percent(run.probability)}</b> ${t(dive.name)}: ${t('dive.short', { depth: num(dive.depth, 0), time: num(dive.bottomTime, 0) })}`);
+        const from = state.dive === 'own' ? [t('dive.ownFrom'), ...(own.longer ? [t('dive.ownLonger', { minutes: num(own.longer, 0) })] : [])]
+            : state.dive === 'example' && !own.dive ? [t('dive.setOwn')] : [];
+        $('diveFrom').hidden = !from.length;
+        write('diveFrom', from.join(' '));
         const back = new URLSearchParams({ ...(state.dive === 'example' ? {} : { dive: state.dive }), model: state.model, ...(single ? { table: encodeTablePlan(single) } : {}) });
         $('back').href = `risk.html?${back}`;
         $('jumps').innerHTML = [
@@ -767,15 +771,28 @@ export function initRiskExplainer(root, trialsLoading) {
         const to = wide ? 12000 : 420;
         // Escapes from a submarine take seconds and reach 184 m, they would squeeze the rest
         const all = wide ? trials.records : trials.squares;
-        const rows = all.filter(row => row.bottomTime >= from && row.depth <= 90);
+        // One circle for everyone who did the same depth and time, whatever the outcome
+        const places = new Map();
+        for (const { depth, bottomTime, divers, cases } of all) {
+            if (bottomTime < from || depth > 90) continue;
+            const key = `${depth} ${bottomTime}`;
+            const place = places.get(key) ?? { depth, bottomTime, divers: 0, cases: 0 };
+            places.set(key, { ...place, divers: place.divers + divers, cases: place.cases + cases });
+        }
+        const rows = [...places.values()];
         const p = plot($('map'), { x: [from, to], y: [0, 90], log: true });
-        const circle = (row, size, look) => `<circle cx="${px(p.x(row.bottomTime))}" cy="${px(p.y(row.depth))}" r="${px(Math.sqrt(size) * 1.7)}" ${look}/>`;
+        const disc = (x, y, people, look) => `<circle cx="${px(x)}" cy="${px(y)}" r="${px(Math.sqrt(people) * 1.7)}" ${look}/>`; // area = people
+        const circle = (row, people, look) => disc(p.x(row.bottomTime), p.y(row.depth), people, look);
+        const everyone = 'fill="var(--soft)" fill-opacity="0.14" stroke="var(--soft)" stroke-opacity="0.7"';
+        const ill = 'fill="var(--case)"';
+        $('mapLegend').innerHTML = [['people', 40, everyone], ['ill', 4, ill]]
+            .map(([key, n, look]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${disc(12, 12, n, look)}</svg><span>${tidy(t(`mapNow.${key}`, { n }))}</span></li>`).join('');
         const times = wide ? [[5, 5], [15, 15], [60, '1 h'], [240, '4 h'], [1440, t('mapNow.day')], [7200, t('mapNow.days')]] : [5, 10, 20, 40, 90, 180, 360].map(value => [value, value]);
         const box = [p.x(Math.max(state.bottomTime * 0.8, from)), p.x(state.bottomTime * 1.2)];
         $('map').innerHTML = axes(p, times.map(([value, text]) => [value, `${text}`.replace(' ', NBSP)]), ticks(0, 80, 20, value => `${value}`), t(wide ? 'axis.bottomTimeLong' : 'axis.bottomTime'), t('axis.depth'))
             + label(p.left + 8, p.y(5) + 4, t('mapNow.emptyOne'), 'start') + label(p.left + 8, p.y(5) + 21, t('mapNow.emptyTwo'), 'start')
-            + rows.map(row => circle(row, row.divers, 'fill="var(--soft)" fill-opacity="0.14" stroke="var(--soft)" stroke-opacity="0.7"')).join('')
-            + rows.filter(({ cases }) => cases).map(row => circle(row, row.cases, 'fill="var(--case)"')).join('')
+            + rows.map(row => circle(row, row.divers, everyone)).join('')
+            + rows.filter(({ cases }) => cases).map(row => circle(row, row.cases, ill)).join('')
             + `<rect x="${box[0]}" y="${p.y(state.depth - 3)}" width="${Math.max(box[1] - box[0], 4)}" height="${p.y(6) - p.y(0)}" rx="4" fill="var(--risk-middle)" fill-opacity="0.2" stroke="var(--text)" stroke-width="2.5"/>`;
         $('map').onclick = event => {
             const frame = $('map').getBoundingClientRect();
@@ -795,7 +812,7 @@ export function initRiskExplainer(root, trialsLoading) {
         const [low, high] = divers ? shareRange(cases, divers) : [];
         write('nearText', [
             ...(divers ? [...(divers < 30 ? [t('mapNow.few')] : []), t('mapNow.range', { low: percent(low), high: percent(high) })] : [t('mapNow.noneText')]),
-            t(wide ? 'mapNow.parkerNote' : 'mapNow.noStopNote')
+            t(wide ? 'mapNow.parkerNote' : stopsOf(dives[state.dive]).length ? 'mapNow.noStopDiffers' : 'mapNow.noStopNote')
         ].join(' '));
         write('mapText', `${t(wide ? 'mapNow.parker' : 'mapNow.noStop')} ${t('mapNow.how')}`);
     }
@@ -814,7 +831,8 @@ export function initRiskExplainer(root, trialsLoading) {
             + axes(p, [0, 0.05, 0.1, 0.15].map(value => [value / FSW, num(value, 2)]), ticks(0, top * 100, step, value => num(value, step < 0.1 ? 2 : step < 1 ? 1 : 0)).map(([value, text]) => [value / 100, text]), t('axis.filledIn'), t('axis.risk'))
             + `<path d="${path(guesses.map(([value, probability]) => [p.x(value), p.y(probability)]))}" fill="none" stroke="var(--brand)" stroke-width="3"/>`
             + `<circle cx="${p.x(model.metabolic)}" cy="${p.y(run.probability)}" r="6" fill="var(--surface)" stroke="var(--brand)" stroke-width="2.5"/>`
-            + label(p.x(model.metabolic) - 10, p.y(run.probability) - 10, t('guess.choice'), 'end') + dot(p.x(state.metabolic), p.y(now), 'var(--case)');
+            + label(p.x(model.metabolic) - 10, p.y(run.probability) - 10, t('guess.choice'), 'end') + label(band[0] + 8, p.top + 16, t('guess.bandOne'), 'start') + label(band[0] + 8, p.top + 33, t('guess.bandTwo'), 'start')
+                + dot(p.x(state.metabolic), p.y(now), 'var(--case)');
         const around = [-1.5, 1.5].map(change => percent(followDive(dive, model, model.metabolic + change).probability));
         $('metabolic').value = state.metabolic;
         $('metabolicValue').textContent = `${num(state.metabolic * FSW, 3)}${NBSP}bar`;
@@ -822,6 +840,13 @@ export function initRiskExplainer(root, trialsLoading) {
     }
 
     // ---- Events ------------------------------------------------------------------------------------------------
+
+    // Chrome draws the focus outline after a click too, once Shift is pressed (a screenshot shortcut, say).
+    // So the outline is left out until a key that can move around the page or change a control is pressed.
+    document.addEventListener('pointerdown', () => { root.dataset.pointer = ''; }, true);
+    document.addEventListener('keydown', ({ key, metaKey, ctrlKey, altKey }) => {
+        if (!['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(key) && !metaKey && !ctrlKey && !altKey) delete root.dataset.pointer;
+    }, true);
 
     root.addEventListener('click', event => {
         const button = event.target.closest('[data-set]');
@@ -904,6 +929,30 @@ function describe(dive) {
     return { ...dive, depth: deepest, bottomTime: dive.waypoints.findLast(({ depth }) => depth === deepest).time };
 }
 
+/** Depth and minutes of every level on the way up; a change of gas at one depth is still one stop. */
+function stopsOf({ waypoints, depth: deepest }) {
+    const stops = [];
+    for (let i = waypoints.findLastIndex(({ depth }) => depth === deepest) + 1; i < waypoints.length - 1; i++) {
+        const { depth, time } = waypoints[i];
+        if (!depth || waypoints[i + 1].depth !== depth) continue;
+        const minutes = waypoints[i + 1].time - time;
+        if (stops.at(-1)?.depth === depth) stops.at(-1).minutes += minutes;
+        else stops.push({ depth, minutes });
+    }
+    return stops.filter(({ minutes }) => minutes > 0);
+}
+
+/** A dive planned with gradient factors, with its stops. */
+function planText(dive) {
+    const short = value => num(value, Math.abs(value - Math.round(value)) < 0.05 ? 0 : 1);
+    const all = stopsOf(dive);
+    const list = all.map(({ depth, minutes }) => t('dive.stop', { depth: short(depth), time: short(minutes) })).join(', ');
+    return t('dive.ownText', {
+        depth: num(dive.depth, 0), time: num(dive.bottomTime, 0), gases: dive.gases.map(gasName).join(t('dive.and')),
+        low: dive.gfLow, high: dive.gfHigh, stops: t(all.length > 1 ? 'dive.stops' : all.length ? 'dive.oneStop' : 'dive.noStops', { list })
+    });
+}
+
 /** `name` and the texts that `text()` uses are keys of locales/. */
 function fixedDive(which) {
     return describe({
@@ -912,9 +961,10 @@ function fixedDive(which) {
     });
 }
 
-const exampleDive = () => describe({
-    ...EXAMPLE_DIVE, surfacePressure: 1.01325, pressurePerMetre: 0.1, name: 'dive.example', text: () => t('dive.exampleText')
-});
+function exampleDive() {
+    const dive = describe({ ...EXAMPLE_DIVE, surfacePressure: 1.01325, pressurePerMetre: 0.1, name: 'dive.example' });
+    return { ...dive, text: () => planText(dive) };
+}
 
 /** @param {Array} plan - one dive from the decompression tables */
 function tableDive(plan) {
@@ -936,13 +986,12 @@ function readOwnDive(extraStop, linked) {
     try {
         const { waypoints, gases, gfLow, gfHigh, environment } = setupDive(setup, extraStop);
         const dive = describe({
-            waypoints, gases, surfacePressure: environment.surfacePressure, pressurePerMetre: getDiveSetupPressurePerMeter(setup), name: 'dive.own'
+            waypoints, gases, gfLow, gfHigh, surfacePressure: environment.surfacePressure, pressurePerMetre: getDiveSetupPressurePerMeter(setup), name: 'dive.own'
         });
         if (!(dive.depth > 0 && waypoints.at(-1).depth === 0)) throw new Error('not a dive');
-        const text = () => t('dive.ownText', {
-            depth: num(dive.depth, 0), time: num(dive.bottomTime, 0), gases: gases.map(gasName).join(t('dive.and')), low: gfLow, high: gfHigh
-        });
-        return { dive: { ...dive, text } };
+        // The risk page can lengthen the last stop, so the dive differs from the one in the sandbox
+        const longer = waypoints.at(-1).time - setup.dives[0].waypoints.at(-1).time;
+        return { dive: { ...dive, text: () => planText(dive) }, longer };
     } catch (error) {
         console.warn('Own dive not used:', error);
         return { error: 'dive.unreadable' };

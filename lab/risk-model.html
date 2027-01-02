@@ -19,8 +19,7 @@
 
         .why { font-variant-numeric: tabular-nums; }
         .why [hidden] { display: none; }
-        .why a { color: var(--brand-strong); }
-        :root[data-theme="dark"] .why a { color: var(--blue-300); }
+        .why a { color: var(--link); }
         .why > section { padding: var(--space-10) max(var(--space-4), calc((100% - 900px) / 2)); scroll-margin-top: 110px; }
         .why h2 { margin: 0 0 var(--space-3); font: 600 clamp(1.5rem, 4vw, 2rem)/1.15 var(--font-display); color: var(--text); text-wrap: balance; }
         .why p { max-width: 68ch; margin: 0 0 var(--space-4); }
@@ -33,6 +32,7 @@
         .why button[aria-pressed="true"] { background: var(--brand-strong); border-color: var(--brand-strong); color: #fff; }
         .why button:disabled { opacity: 0.5; cursor: default; }
         .why :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+        .why[data-pointer] :focus-visible { outline: none; }
 
         .why-bar {
             position: sticky; top: 56px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4);
@@ -90,6 +90,8 @@
         .why details .try p:not(.why-math) { padding: 0; }
         .why h3 + .row { margin-top: var(--space-3); }
         .why-legend { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: 0 0 var(--space-2); padding: 0; list-style: none; font-size: var(--text-sm); }
+        .why .why-legend svg { display: inline-block; flex: none; width: 24px; height: 24px; margin-right: var(--space-2); }
+        #mapLegend li { display: flex; align-items: center; }
         .why-legend i { display: inline-block; width: 24px; margin-right: var(--space-2); vertical-align: middle; }
         .why table { width: calc(100% - 2 * var(--space-4)); margin: 0 var(--space-4) var(--space-4); border-collapse: collapse; font-size: var(--text-sm); }
         .why th, .why td { padding: var(--space-2) 0 var(--space-2) var(--space-3); border-top: 1px solid var(--border); background: none; color: var(--text); text-align: right; }
@@ -151,6 +153,7 @@
             <p class="why-note" id="trialNote" data-i18n="risk.trialNote" hidden>Shallow and deep stops are two schedules the US Navy compared: 52&nbsp;m (170&nbsp;ft), 30&nbsp;min bottom time, air, the same 174&nbsp;min of stops. The depths were in feet; here they are rounded to whole metres, but the calculation uses the exact ones. <a href="../gradient-factors.html#nedu-trial">The stops and how the trial was run</a></p>
             <p class="why-total" id="total"></p>
             <p id="totalText"></p>
+            <p class="why-note" id="diveFrom" hidden></p>
             <ul class="why-jumps" id="jumps"></ul>
         </section>
 
@@ -315,9 +318,10 @@
         </section>
 
         <section id="mapa">
-            <h2 data-i18n="riskModel.map.title">Is your dive among the trial dives?</h2>
+            <h2 data-i18n="riskModel.map.title">Are there trial dives similar to the chosen one?</h2>
             <div class="row" data-choices="map" role="group" aria-label="Collection of dives" data-aria="collection"></div>
             <p id="mapText"></p>
+            <ul class="why-legend" id="mapLegend"></ul>
             <svg id="map" height="380" role="img" aria-label="Map of the trial dives by depth and bottom time" data-aria="map"></svg>
             <div class="pair">
                 <div><div class="now"><label for="mapDepth" data-i18n="riskModel.map.depth">Depth</label><span id="mapDepthValue"></span></div><input type="range" id="mapDepth" min="6" max="80" step="1"></div>

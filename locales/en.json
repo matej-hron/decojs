@@ -4279,7 +4279,7 @@
             "overAnswer": "It would learn by heart the chance events in those few dozen cases and get new dives wrong. This is called overfitting. That is why Parker added another number only when the error fell by enough for it not to be chance."
         },
         "map": {
-            "title": "Is your dive among the trial dives?",
+            "title": "Are there trial dives similar to the chosen one?",
             "depth": "Depth",
             "time": "Bottom time",
             "ask": "Take a guess: does 0 DCS in 50 dives mean that it is safe?",
@@ -4329,12 +4329,19 @@
             "tableText": "{depth} m, {time} min bottom time, air, {stop} min stop at 5 m",
             "tableNoStop": "{depth} m, {time} min bottom time, air, no stop",
             "example": "The example dive",
-            "exampleText": "30 m, 40 min bottom time, air, GF 60/90, stops of 3 min at 9 m, 7 min at 6 m and 16 min at 3 m",
             "shallow": "The trial with shallow stops",
             "deep": "The trial with deep stops",
             "feet": "{feet} ft",
             "trialText": "52 m, 30 min bottom time, air, 174 min of stops",
-            "ownText": "{depth} m, {time} min bottom time, {gases}, GF {low}/{high}",
+            "ownText": "{depth} m, {time} min bottom time, {gases}, GF {low}/{high}, {stops}",
+            "stops": "stops {list}",
+            "oneStop": "stop {list}",
+            "stop": "{depth} m ({time} min)",
+            "noStops": "no stops",
+            "short": "{depth} m, {time} min",
+            "ownFrom": "This is the dive you have open in the <a href=\"../sandbox/index.html\">Sandbox</a>. You can change it there or <a href=\"risk.html?dive=own\">by the risk charts</a>.",
+            "ownLonger": "The last stop is {minutes} min longer than in the Sandbox, because that is what is set by the risk charts.",
+            "setOwn": "Set up your own dive in the <a href=\"../sandbox/index.html\">Sandbox</a> and it will appear here too.",
             "and": " and ",
             "air": "air",
             "helium": "Your dive uses helium and the models don't know it. That is why an example is shown here.",
@@ -4397,7 +4404,7 @@
             "error": "The error and the weights",
             "errorAsk": "How did it learn?",
             "similar": "Similar dives",
-            "similarAsk": "Is yours among them?",
+            "similarAsk": "Has anyone tried them?",
             "certainty": "Certainty",
             "certaintyAsk": "What doesn't the model know?"
         },
@@ -4537,13 +4544,18 @@
             "range": "The true share may be roughly from {low} to {high}.",
             "noneText": "The model will still give a percentage, but it relies only on what happens at other depths and times.",
             "parkerNote": "There are dives with and without stops here, on air and on nitrox, so a similar depth and time does not yet mean the same dive.",
-            "noStopNote": "All of them are without stops. If your dive has stops, it is not the same dive.",
+            "noStopNote": "All of them are without stops.",
+            "noStopDiffers": "All of them are without stops. The chosen dive has stops, so it is not the same dive.",
             "parker": "These are the very dives Parker's model learned from. 58 submarine escapes did not fit on the map.",
             "noStop": "No-stop trial dives on air. We adjusted the weights on them above. 26 of the 55 cases come from a single demanding series.",
-            "how": "The larger the circle, the more people. The red centre shows how many of them got DCS. Tap the map or move the frame."
+            "how": "Tap the map or move the frame.",
+            "people": "grey area: how many people tried this depth and time, here {n}",
+            "ill": "red area on the same scale: how many of them got DCS, here {n}"
         },
         "guess": {
             "choice": "our choice",
+            "bandOne": "how far our choice",
+            "bandTwo": "may be off",
             "fact": "The risk comes out at {risk}. Within the marked band, {low} to {high}."
         },
         "trial": {

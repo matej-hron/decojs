@@ -4279,7 +4279,7 @@
             "overAnswer": "Naučil by se nazpaměť náhody v těch pár desítkách případů a u nových ponorů by se pletl. Říká se tomu přeučení. Parker proto přidal další číslo, jen když se chyba zmenšila dost na to, aby to nebyla náhoda."
         },
         "map": {
-            "title": "Je tvůj ponor mezi těmi pokusnými?",
+            "title": "Jsou mezi pokusnými ponory podobné tomu vybranému?",
             "depth": "Hloubka",
             "time": "Čas na dně",
             "ask": "Tipni si: znamená 0 DCS z 50 ponorů, že je to bezpečné?",
@@ -4329,12 +4329,19 @@
             "tableText": "{depth} m, {time} min na dně, vzduch, zastávka {stop} min v 5 m",
             "tableNoStop": "{depth} m, {time} min na dně, vzduch, bez zastávky",
             "example": "Příklad ponoru",
-            "exampleText": "30 m, 40 min na dně, vzduch, GF 60/90, zastávky 3 min v 9 m, 7 min v 6 m a 16 min ve 3 m",
             "shallow": "Pokus s mělkými zastávkami",
             "deep": "Pokus s hlubokými zastávkami",
             "feet": "{feet} stop",
             "trialText": "52 m, 30 min na dně, vzduch, 174 min zastávek",
-            "ownText": "{depth} m, {time} min na dně, {gases}, GF {low}/{high}",
+            "ownText": "{depth} m, {time} min na dně, {gases}, GF {low}/{high}, {stops}",
+            "stops": "zastávky {list}",
+            "oneStop": "zastávka {list}",
+            "stop": "{depth} m ({time} min)",
+            "noStops": "bez zastávek",
+            "short": "{depth} m, {time} min",
+            "ownFrom": "Je to ponor, který máš otevřený v <a href=\"../sandbox/index.html\">Pískovišti</a>. Změnit ho můžeš tam nebo <a href=\"risk.html?dive=own\">u grafů rizika</a>.",
+            "ownLonger": "Poslední zastávka je o {minutes} min delší než v Pískovišti, protože prodloužení je nastavené u grafů rizika.",
+            "setOwn": "Vlastní ponor si nastavíš v <a href=\"../sandbox/index.html\">Pískovišti</a> a pak se objeví i tady.",
             "and": " a ",
             "air": "vzduch",
             "helium": "Tvůj ponor používá helium a modely ho neznají. Proto je tu příklad.",
@@ -4397,7 +4404,7 @@
             "error": "Chyba a váhy",
             "errorAsk": "Jak se učil?",
             "similar": "Podobné ponory",
-            "similarAsk": "Je tvůj mezi nimi?",
+            "similarAsk": "Zkoušel je někdo?",
             "certainty": "Jistota",
             "certaintyAsk": "Co model neví?"
         },
@@ -4537,13 +4544,18 @@
             "range": "Skutečný podíl může být zhruba od {low} do {high}.",
             "noneText": "Model procento klidně spočítá, ale opírá se jen o to, co se děje v jiných hloubkách a časech.",
             "parkerNote": "Jsou tu ponory se zastávkami i bez nich, na vzduch i na nitrox, takže podobná hloubka a čas ještě neznamenají stejný ponor.",
-            "noStopNote": "Všechny jsou bez zastávek. Pokud tvůj ponor zastávky má, není to stejný ponor.",
+            "noStopNote": "Všechny jsou bez zastávek.",
+            "noStopDiffers": "Všechny jsou bez zastávek. Vybraný ponor zastávky má, takže to není stejný ponor.",
             "parker": "Přesně na těchhle ponorech se učil Parkerův model. 58 úniků z ponorky se do mapy nevešlo.",
             "noStop": "Pokusné ponory na vzduch bez zastávek. Na nich jsme nahoře upravovali váhy. 26 z 55 případů pochází z jediné náročné série.",
-            "how": "Čím větší kolečko, tím víc lidí. Červený střed ukazuje, kolik z nich dostalo DCS. Klepni do mapy nebo posuň rámeček."
+            "how": "Klepni do mapy nebo posuň rámeček.",
+            "people": "šedá plocha: kolik lidí tuhle hloubku a čas zkusilo, tady {n}",
+            "ill": "červená plocha ve stejném měřítku: kolik z nich dostalo DCS, tady {n}"
         },
         "guess": {
             "choice": "naše volba",
+            "bandOne": "možná odchylka",
+            "bandTwo": "naší volby",
             "fact": "Riziko vyjde {risk}. Ve vyznačeném pásu {low} až {high}."
         },
         "trial": {
