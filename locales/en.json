@@ -805,7 +805,8 @@
                 "gf0label": "GF 0 %",
                 "gf0value": "Ambient pressure",
                 "gf0desc": "No supersaturation allowed (impractical)",
-                "text2": "A gradient factor of <strong>GF 80 %</strong> means you only allow the tissue to reach 80 % of the way from ambient pressure to the <var>M</var>-value."
+                "text2": "A gradient factor of <strong>GF 80 %</strong> means you only allow the tissue to reach 80 % of the way from ambient pressure to the <var>M</var>-value.",
+                "instant": "The <strong>instantaneous GF</strong> (GF<sub>inst</sub>) says where a tissue is right now between ambient pressure and the <var>M</var>-value: at 0 % the pressure in the tissue equals ambient pressure, at 100 % it equals the <var>M</var>-value. Shearwater computers show the highest instantaneous GF of all tissues as <strong>GF99</strong>. Their <strong>SurfGF</strong> is the GF you would have if you were at the surface instantly, with no ascent time counted."
             },
             "sandboxCTA": "Open GF sandbox — scrub the formulas live →",
             "lowHigh": {
