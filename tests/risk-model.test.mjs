@@ -223,7 +223,7 @@ describe('the page', () => {
         assert.ok(rows().slice(-5).every(({ loss }) => loss > 0));
         // Opens on the first stop where the line applies, and the axis is cut so that the next slopes differ visibly
         assert.match(text('slopeFact'), /^Ubývá 0,44.*po přímce/);
-        assert.match(text('slopeMoment'), /hloubka 12,3/);
+        assert.match(text('slopeMoment'), /hloubka 12\u00a0m/);
         assert.match(text('slopeNote'), /^Osa tlaku začíná na 0,\d/);
         const steady = window.document.querySelector('#slope [stroke-dasharray="1 5"]').getAttribute('d').match(/-?[\d.]+/g).map(Number);
         const tissue = window.document.querySelector('#slope [stroke-dasharray="6 5"]').getAttribute('d').match(/-?[\d.]+/g).map(Number);
@@ -273,6 +273,14 @@ describe('the page', () => {
             assert.equal(window.document.querySelector('[data-set=dive][aria-pressed=true]').dataset.value, 'shallow');
         });
     });
+
+    it('shows the trial stops in whole metres and the feet they were planned in', () => withPage({ query: '?dive=shallow' }, ({ window, text, click }) => {
+        assert.match(text('gapText'), /první zastávka je v\u00a0hloubce 12\u00a0m \(40\u00a0stop\)/);
+        const places = () => [...window.document.querySelectorAll('#slopeTable tbody td:first-child')].map(cell => cell.textContent.split(',')[0]);
+        assert.deepEqual(places(), ['12\u00a0m', '9\u00a0m', '6\u00a0m', '3\u00a0m', 'hladina']);
+        click('[data-set=dive][data-value=deep]');
+        assert.match(text('gapText'), /21\u00a0m \(70\u00a0stop\)/);
+    }));
 
     it('links the trial dives, not the reader\'s own, to how the trial was run', () => withPage({ stored: setup() }, ({ window, click }) => {
         const note = window.document.getElementById('trialNote');

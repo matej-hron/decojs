@@ -4068,7 +4068,7 @@
             "noStop": "{depth} m na {time} min bez zastávky",
             "interval": "{time} na hladině"
         },
-        "trialNote": "Mělké a hluboké zastávky jsou dva plány, které porovnávalo americké námořnictvo: 52 m (170 stop), 30 min na dně, vzduch, stejných 174 min zastávek. <a href=\"../gradient-factors.html#nedu-trial\">Rozpis zastávek a průběh pokusu</a>",
+        "trialNote": "Mělké a hluboké zastávky jsou dva plány, které porovnávalo americké námořnictvo: 52 m (170 stop), 30 min na dně, vzduch, stejných 174 min zastávek. Hloubky byly ve stopách, tady jsou zaokrouhlené na celé metry, ale počítá se s přesnými. <a href=\"../gradient-factors.html#nedu-trial\">Rozpis zastávek a průběh pokusu</a>",
         "setupNote": "Tohle je stejný ponor a stejné nastavení jako v <a href=\"../sandbox/index.html\">Pískovišti</a>. Co změníš tady, změní se i tam.",
         "extraStop": "Prodloužit poslední zastávku (min)",
         "model": "Model rizika",
@@ -4306,6 +4306,7 @@
             "tableNoStop": "{depth} m, {time} min na dně, vzduch, bez zastávky",
             "shallow": "Pokus s mělkými zastávkami",
             "deep": "Pokus s hlubokými zastávkami",
+            "feet": "{feet} stop",
             "trialText": "52 m, 30 min na dně, vzduch, 174 min zastávek",
             "ownText": "{depth} m, {time} min na dně, {gases}, GF {low}/{high}",
             "and": " a ",
@@ -4448,7 +4449,7 @@
             "water": "<b>Proč Bühlmann vodní páru odečítá, a tady se plyny přičítají?</b> Bühlmann počítá v tkáni jen inertní plyn. Část tlaku v plicích zabírá vodní pára, a tak na dusík zbývá méně, na hladině {alveolar}. Tenhle model počítá v tkáni všechny plyny, protože k bublinám přispívají i ty, které nejsou inertní. Na hladině mu proto vychází {breathed}.",
             "waterZero": "A vodní pára v tomhle modelu? V plicích by se odečetla a v tkáni zase přičetla, takže by na vzduchu přidala jen {sum}. Americké námořnictvo ji ve svém výpočtu bralo jako nulu, a my ji proto taky vynecháváme.",
             "why": "Číslo {n2} je objemový zlomek dusíku {symbol} ve vzduchu a {rest} je zbytek, {sum}, tedy hlavně kyslík. Kyslík z vdechovaného plynu model do dýchaného tlaku nepočítá, a proto mezera s hloubkou roste.",
-            "stop": "Na první zastávce ({depth} m, {gas}) je {stop}, na hladině {surface}.",
+            "stop": "{dive}: první zastávka je v hloubce {depth}. Dýchaný plyn je tam {gas} a mezera {stop}, na hladině je mezera {surface}.",
             "surface": "Na hladině je {surface}.",
             "formula": "Pro jiný plyn platí {formula}.",
             "gas": "U {gas} je {symbol} = {n2}, a tak je mezera v 6 m {value} bar, na vzduchu jen {air} bar."

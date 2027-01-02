@@ -8,7 +8,7 @@ import { waterOf } from '../deco/library.js';
 import { risk, simulate } from '../deco/library/start.js';
 
 /** Trial schedules are in feet of sea water, 33 to an atmosphere; the library takes metres of 0.1 bar. */
-const METRES_PER_FSW = 10.1325 / 33;
+export const METRES_PER_FSW = 10.1325 / 33;
 
 export const RISK_MODELS = ['parker1992', 'howle2017'];
 

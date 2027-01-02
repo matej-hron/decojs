@@ -4068,7 +4068,7 @@
             "noStop": "{depth} m durante {time} min sin parada",
             "interval": "{time} en superficie"
         },
-        "trialNote": "Las paradas someras y profundas son dos perfiles que comparó la Marina de EE. UU.: 52 m (170 pies), 30 min de fondo, aire y los mismos 174 min de paradas. <a href=\"../gradient-factors.html#nedu-trial\">Las paradas y cómo se hizo el ensayo</a>",
+        "trialNote": "Las paradas someras y profundas son dos perfiles que comparó la Marina de EE. UU.: 52 m (170 pies), 30 min de fondo, aire y los mismos 174 min de paradas. Las profundidades estaban en pies; aquí se redondean a metros enteros, pero el cálculo usa las exactas. <a href=\"../gradient-factors.html#nedu-trial\">Las paradas y cómo se hizo el ensayo</a>",
         "setupNote": "Es la misma inmersión y la misma configuración que en el <a href=\"../sandbox/index.html\">Sandbox</a>. Lo que cambies aquí cambia también allí.",
         "extraStop": "Alargar la última parada (min)",
         "model": "Modelo de riesgo",
@@ -4306,6 +4306,7 @@
             "tableNoStop": "{depth} m, {time} min de fondo, aire, sin parada",
             "shallow": "El ensayo con paradas someras",
             "deep": "El ensayo con paradas profundas",
+            "feet": "{feet} pies",
             "trialText": "52 m, 30 min de fondo, aire, 174 min de paradas",
             "ownText": "{depth} m, {time} min de fondo, {gases}, GF {low}/{high}",
             "and": " y ",
@@ -4448,7 +4449,7 @@
             "water": "<b>¿Por qué Bühlmann resta el vapor de agua y aquí se suman gases?</b> Bühlmann cuenta en el tejido solo el gas inerte. El vapor de agua ocupa parte de la presión en los pulmones y queda menos para el nitrógeno, en la superficie {alveolar}. Este modelo cuenta todos los gases del tejido, porque los que no son inertes también contribuyen a las burbujas. Por eso en la superficie le sale {breathed}.",
             "waterZero": "¿Y el vapor de agua en este modelo? Se restaría en los pulmones y se volvería a sumar en el tejido, así que con aire añadiría solo {sum}. La Marina de EE. UU. lo tomaba como cero en su propio cálculo, así que nosotros también lo omitimos.",
             "why": "El número {n2} es la fracción de nitrógeno {symbol} del aire y {rest} es el resto, {sum}, sobre todo oxígeno. El modelo no cuenta el oxígeno del gas respirado en la presión respirada, y por eso la diferencia crece con la profundidad.",
-            "stop": "En la primera parada ({depth} m, {gas}) es {stop}; en la superficie, {surface}.",
+            "stop": "{dive} tiene la primera parada a {depth}. Allí el gas respirado es {gas} y la diferencia es {stop}; en la superficie la diferencia es {surface}.",
             "surface": "En la superficie es {surface}.",
             "formula": "Para otro gas, {formula}.",
             "gas": "{gas} tiene {symbol} = {n2}, así que la diferencia a 6 m es de {value} bar; con aire, solo de {air} bar."

@@ -8,7 +8,7 @@
 import {
     errorOf, expectedCases, followDive, forecastError, FSW, learningStep, MODELS, probabilityOf, squareDiveDoses, tissueAfter
 } from '../risk/riskModel.js';
-import { hasHelium, neduDive, setupDive, valueAt } from '../risk/riskDive.js';
+import { hasHelium, METRES_PER_FSW, neduDive, setupDive, valueAt } from '../risk/riskDive.js';
 import { decodeTablePlan, encodeTablePlan, tableDives } from '../risk/tableDives.js';
 import { getDiveSetupPressurePerMeter } from '../diveSetup.js';
 import { WATER_VAPOR_PRESSURE } from '../deco/constants.js';
@@ -413,6 +413,10 @@ export function initRiskExplainer(root, trialsLoading) {
 
     // ---- The middle tissue during the dive -------------------------------------------------------------------
 
+    /** The trial's stops were whole feet (40 fsw is 12.28 m), so its depths are shown in whole metres. */
+    const metres = depth => num(depth, dives[state.dive].inFeet || Math.abs(depth - Math.round(depth)) < 0.05 ? 0 : 1);
+    const withFeet = depth => `${metres(depth)}${NBSP}m${dives[state.dive].inFeet ? ` (${t('dive.feet', { feet: num(depth / METRES_PER_FSW, 0) })})` : ''}`;
+
     /** Stops on the way up and the surface, with the last moment of each. */
     function restingPlaces() {
         const { waypoints, gases } = dives[state.dive];
@@ -479,7 +483,7 @@ export function initRiskExplainer(root, trialsLoading) {
             + pointer(p.x(state.slopeTime), p) + dot(p.x(state.slopeTime), p.y(now.gas), 'var(--risk-middle)');
 
         const depth = (run.ambient[moment] - dive.surfacePressure) / dive.pressurePerMetre;
-        const where = depth < 0.05 ? t('slope.surface') : t('slope.depth', { depth: num(depth, depth % 1 < 0.05 || depth % 1 > 0.95 ? 0 : 1) });
+        const where = depth < 0.05 ? t('slope.surface') : t('slope.depth', { depth: metres(depth) });
         $('slopeMoment').textContent = `${duration(state.slopeTime)}, ${where}`;
         $('slopeTime').value = state.slopeTime / max * 1000;
         $('slopeTime').setAttribute('aria-valuetext', $('slopeMoment').textContent);
@@ -497,7 +501,7 @@ export function initRiskExplainer(root, trialsLoading) {
         write('slopeNote', [bottom ? t('slope.axisNote', { bottom: scale(bottom) }) : '', peak > top ? t('slope.peakNote', { peak: num(peak, 2) }) : ''].join(' ').trim());
         $('slopeTable').innerHTML = `<table><thead><tr><th scope="col">${t('table.place')}</th><th scope="col">${t('table.gap')}</th><th scope="col">${t('table.loss')}</th></tr></thead><tbody>${restingPlaces().map(({ depth: level, gas: name, time }) => {
             const { boundary, breathed, perMinute, straight: applies } = slopeAt(at(time));
-            return `<tr><td>${level ? `${num(level, Math.abs(level - Math.round(level)) < 0.05 ? 0 : 1)}${NBSP}m` : t('table.surface')}, ${name}</td><td>${num(boundary - breathed, 2)}${NBSP}bar</td><td>${applies ? `${num(perMinute * 60, 2)}${NBSP}bar` : t('table.under')}</td></tr>`;
+            return `<tr><td>${level ? `${metres(level)}${NBSP}m` : t('table.surface')}, ${name}</td><td>${num(boundary - breathed, 2)}${NBSP}bar</td><td>${applies ? `${num(perMinute * 60, 2)}${NBSP}bar` : t('table.under')}</td></tr>`;
         }).join('')}</tbody></table>`;
     }
 
@@ -527,11 +531,10 @@ export function initRiskExplainer(root, trialsLoading) {
         };
         const nitrogenOf = name => gases.find(gas => gasName(gas) === name)?.n2 ?? 0.7902;
         const stops = restingPlaces().slice(0, -1);
-        const metres = depth => num(depth, Math.abs(depth - Math.round(depth)) < 0.05 ? 0 : 1);
         const nitrogen = '<var>f</var><sub>N₂</sub>';
         const surface = worked(0, 0.7902);
         write('gapText', `${t('gapText.why', { n2: num(0.79, 2), symbol: nitrogen, rest: num(0.21, 2), sum: `${num(1, 2)} − ${num(0.79, 2)}` })} ${stops.length
-            ? t('gapText.stop', { depth: metres(stops[0].depth), gas: stops[0].gas, stop: worked(stops[0].depth, nitrogenOf(stops[0].gas)), surface })
+            ? t('gapText.stop', { dive: t(dives[state.dive].name), depth: withFeet(stops[0].depth), gas: stops[0].gas, stop: worked(stops[0].depth, nitrogenOf(stops[0].gas)), surface })
             : t('gapText.surface', { surface })}`);
         const other = [...new Set(stops.map(({ gas }) => gas))].filter(name => name !== t('dive.air')).map(name => [name, nitrogenOf(name)]);
         const atSix = n2 => num((1 - n2) * (surfacePressure + 6 * pressurePerMetre) + crossover - metabolic, 2);
@@ -868,7 +871,7 @@ function describe(dive) {
 /** `name` and the texts that `text()` uses are keys of locales/. */
 function fixedDive(which) {
     return describe({
-        ...neduDive(which), surfacePressure: 1.01325, pressurePerMetre: 0.1,
+        ...neduDive(which), surfacePressure: 1.01325, pressurePerMetre: 0.1, inFeet: true,
         name: `dive.${which}`, text: () => t('dive.trialText')
     });
 }
