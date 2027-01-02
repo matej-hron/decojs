@@ -268,6 +268,17 @@ describe('the page', () => {
         });
     });
 
+    it('links the trial dives, not the reader\'s own, to how the trial was run', () => withPage({ stored: setup() }, ({ window, click }) => {
+        const note = window.document.getElementById('trialNote');
+        assert.equal(note.hidden, true);
+        for (const dive of ['shallow', 'deep']) {
+            click(`[data-set="dive"][data-value="${dive}"]`);
+            assert.equal(note.hidden, false, dive);
+        }
+        const [page, id] = note.querySelector('a').getAttribute('href').replace('../', '').split('#');
+        assert.ok(readFileSync(new URL(`../${page}`, import.meta.url), 'utf8').includes(`id="${id}"`));
+    }));
+
     it('still explains the dive when the trial dives don\'t load', async () => {
         const { error } = console;
         console.error = () => {};

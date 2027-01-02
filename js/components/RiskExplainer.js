@@ -205,6 +205,7 @@ export function initRiskExplainer(root, trialsLoading) {
     function drawTexts() {
         $('ownError').hidden = !own.error;
         $('ownError').textContent = own.error ? t(own.error) : '';
+        $('trialNote').hidden = state.dive === 'own';
         drawLineFormula();
         drawRiskFormula();
         const dive = dives[state.dive];
