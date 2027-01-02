@@ -4247,7 +4247,7 @@
             "timing": "<b>Načasování není přesné.</b> Howle s kolegy píšou, že jejich model před vynořením čeká příznaků málo a zhruba po třech hodinách moc.",
             "helium": "<b>Nezná helium</b> a pro ponory ve vyšší nadmořské výšce je výsledek jen hrubý odhad.",
             "planning": "<b>Plánovat se podle něj nemá.</b> Howle s kolegy před tím varují, dokud ho neověří další pokusy s lidmi.",
-            "sources": "<strong>Zdroje</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model; <a href=\"https://archive.org/details/DTIC_ADA257613\">kopie</a>), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (hraniční příznaky), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (seznam Parkerových ponorů, čtený ze skenu, poslední číslice jsou místy nejisté; <a href=\"https://archive.org/details/DTIC_ADA259090\">kopie</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (ponory bez zastávek; <a href=\"https://archive.org/details/DTIC_ADA540674\">kopie</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (mělké a hluboké zastávky; <a href=\"https://archive.org/details/DTIC_ADA561618\">kopie</a>). Zprávy v PDF jsou na webu amerického ministerstva obrany (DTIC). Když nefunguje, otevři kopii v Internet Archive."
+            "sources": "<strong>Zdroje</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model; <a href=\"https://archive.org/details/DTIC_ADA257613\">kopie</a>), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (hraniční příznaky), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (seznam Parkerových ponorů, čtený ze skenu, poslední číslice jsou místy nejisté; <a href=\"https://archive.org/details/DTIC_ADA259090\">kopie</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (ponory bez zastávek; <a href=\"https://archive.org/details/DTIC_ADA540674\">kopie</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (mělké a hluboké zastávky; <a href=\"https://archive.org/details/DTIC_ADA561618\">kopie</a>), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA443070.pdf\">DTIC ADA443070</a> (tlaky plynů z látkové výměny; <a href=\"https://archive.org/details/DTIC_ADA443070\">kopie</a>). Zprávy v PDF jsou na webu amerického ministerstva obrany (DTIC). Když nefunguje, otevři kopii v Internet Archive."
         },
         "aria": {
             "dive": "Ponor",
@@ -4400,7 +4400,7 @@
             "riseFact": "Přibývá {rate} bar za hodinu, po křivce",
             "fallFact": "Ubývá {rate} bar za hodinu, po křivce",
             "curveText": "Po křivce je změna za minutu (dýchaný tlak − tlak v tkáni) / časová konstanta, a tak se zpomaluje, jak se k sobě oba tlaky blíží. V tkáni je {gas} bar a hranice je {boundary} bar. Tkáň je pod ní, takže přímka teď neplatí.",
-            "terms": "Dýchaný tlak je tlak dusíku ve vdechovaném plynu a k němu plyny z látkové výměny. Časová konstanta střední tkáně je {constant} min, tedy její poločas vydělený {ln2}. U Bühlmanna má úlohu dýchaného tlaku alveolární tlak {alveolar}. Ten plyny z látkové výměny neobsahuje a počítá s vodní párou.",
+            "terms": "Dýchaný tlak je tlak dusíku ve vdechovaném plynu a k němu plyny z látkové výměny. Časová konstanta střední tkáně je {constant} min, tedy její poločas vydělený {ln2}. U Bühlmanna má úlohu dýchaného tlaku alveolární tlak {alveolar}.",
             "axisNote": "Osa tlaku začíná na {bottom} bar, aby byly vidět i malé změny sklonu.",
             "peakNote": "Na dně je hranice mimo graf, nejvýš {peak} bar."
         },
@@ -4412,6 +4412,11 @@
             "under": "tkáň je pod hranicí"
         },
         "gapText": {
+            "constants": "Tlaky jsou v bar. Číslo {crossover} je přesycení, nad kterým platí přímka. Autoři ho nastavili podle pokusných ponorů. Číslo {metabolic} jsou plyny z látkové výměny, které jsou v tkáni vedle dusíku: {sum}. Články ho přesně neuvádějí, <a href=\"#nevi\">doplnili jsme ho</a> z hodnot, se kterými počítalo americké námořnictvo.",
+            "gases": "kyslík {oxygen} + oxid uhličitý {carbon}",
+            "lungs": "kyslík {oxygen} + oxid uhličitý {carbon} − oxid uhličitý v plicích {lungs}, který tam ubírá místo dusíku",
+            "water": "<b>Proč Bühlmann vodní páru odečítá, a tady se plyny přičítají?</b> Bühlmann počítá v tkáni jen inertní plyn. Část tlaku v plicích zabírá vodní pára, a tak na dusík zbývá méně, na hladině {alveolar}. Tenhle model počítá v tkáni všechny plyny, protože k bublinám přispívají i ty, které nejsou inertní. Na hladině mu proto vychází {breathed}.",
+            "waterZero": "A vodní pára v tomhle modelu? V plicích by se odečetla a v tkáni zase přičetla, takže by na vzduchu přidala jen {sum}. Americké námořnictvo ji ve svém výpočtu bralo jako nulu, a my ji proto taky vynecháváme.",
             "why": "Číslo {n2} je objemový zlomek dusíku {symbol} ve vzduchu a {rest} je zbytek, {sum}, tedy hlavně kyslík. Kyslík z vdechovaného plynu model do dýchaného tlaku nepočítá, a proto mezera s hloubkou roste.",
             "stop": "Na první zastávce ({depth} m, {gas}) je {stop}, na hladině {surface}.",
             "surface": "Na hladině je {surface}.",

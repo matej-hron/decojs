@@ -199,7 +199,11 @@ describe('the page', () => {
         assert.ok(text('gapText').endsWith(`= ${window.document.querySelector('#slopeTable tr:last-child td:nth-child(2)').textContent}.`), text('gapText'));
         assert.ok(text('gapText').includes(`= ${window.document.querySelector('#slopeTable tbody td:nth-child(2)').textContent},`), text('gapText'));
         assert.match(text('gapGas'), /U\sEAN50\sje\sfN₂\s=\s0,50, a\stak\sje\smezera\sv\s6\sm\s0,71\sbar, na\svzduchu\sjen\s0,24\sbar/);
+        // Where the two added numbers come from, and how Bühlmann differs; the parts give the sum
+        assert.match(text('gapConstants'), /Číslo\s0,033 je přesycení.*Číslo\s0,132 jsou.*kyslík 0,061 \+ oxid uhličitý 0,071\./);
+        assert.match(text('gapWater'), /palv = \(1,013 − 0,063\) · 0,79 = 0,75\sbar.*pdýchaný = 0,79 · 1,013 \+ 0,132 = 0,93\sbar.*0,21 · 0,063 = 0,013\sbar/);
         click('[data-set=model][data-value=howle2017]');
+        assert.match(text('gapConstants'), /Číslo\s0,086 jsou.*kyslík 0,061 \+ oxid uhličitý 0,071 − oxid uhličitý v\splicích 0,046/);
         assert.deepEqual(rowsOfGap(), ['=1,00·pokol+0,008', '=0,79·pokol+0,086', '=0,21·pokol−0,078']);
         click('[data-set=model][data-value=parker1992]');
         const enriched = rows().filter(({ place }) => place.includes('EAN50'));
