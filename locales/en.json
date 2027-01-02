@@ -4068,7 +4068,7 @@
             "noStop": "{depth} m for {time} min without a stop",
             "interval": "{time} at the surface"
         },
-        "trialNote": "Shallow and deep stops are two schedules the US Navy compared: 52 m (170 ft), 30 min bottom time, air, the same 174 min of stops. <a href=\"../gradient-factors.html#nedu-trial\">The stops and how the trial was run</a>",
+        "trialNote": "Shallow and deep stops are two schedules the US Navy compared: 52 m (170 ft), 30 min bottom time, air, the same 174 min of stops. The depths were in feet; here they are rounded to whole metres, but the calculation uses the exact ones. <a href=\"../gradient-factors.html#nedu-trial\">The stops and how the trial was run</a>",
         "setupNote": "This is the same dive and the same settings as in the <a href=\"../sandbox/index.html\">Sandbox</a>. What you change here changes there too.",
         "extraStop": "Lengthen the last stop (min)",
         "model": "Risk model",
@@ -4292,6 +4292,7 @@
         "choice": {
             "own": "Your dive",
             "table": "Dive from the tables",
+            "example": "Example dive",
             "shallow": "Trial: shallow stops",
             "deep": "Trial: deep stops",
             "line": "Straight line, as in the model",
@@ -4304,14 +4305,17 @@
             "table": "The dive from the tables",
             "tableText": "{depth} m, {time} min bottom time, air, {stop} min stop at 5 m",
             "tableNoStop": "{depth} m, {time} min bottom time, air, no stop",
+            "example": "The example dive",
+            "exampleText": "30 m, 40 min bottom time, air, GF 60/90, stops of 3 min at 9 m, 7 min at 6 m and 16 min at 3 m",
             "shallow": "The trial with shallow stops",
             "deep": "The trial with deep stops",
+            "feet": "{feet} ft",
             "trialText": "52 m, 30 min bottom time, air, 174 min of stops",
             "ownText": "{depth} m, {time} min bottom time, {gases}, GF {low}/{high}",
             "and": " and ",
             "air": "air",
-            "helium": "Your dive uses helium and the models don't know it. That is why a dive from the trial is shown here.",
-            "unreadable": "Your dive couldn't be read. That is why a dive from the trial is shown here."
+            "helium": "Your dive uses helium and the models don't know it. That is why an example is shown here.",
+            "unreadable": "Your dive couldn't be read. That is why an example is shown here."
         },
         "tissue": {
             "fast": "Fast tissue",
@@ -4448,13 +4452,13 @@
             "water": "<b>Why does Bühlmann subtract water vapour, while gases are added here?</b> Bühlmann counts only inert gas in the tissue. Water vapour takes up part of the pressure in the lungs, so less is left for nitrogen, at the surface {alveolar}. This model counts all gases in the tissue, because those that are not inert contribute to bubbles too. That is why it gets {breathed} at the surface.",
             "waterZero": "And water vapour in this model? It would be subtracted in the lungs and added again in the tissue, so on air it would add only {sum}. The US Navy took it as zero in its own calculation, so we leave it out too.",
             "why": "The number {n2} is the nitrogen fraction {symbol} of air and {rest} is the remainder, {sum}, which is mostly oxygen. The model does not count the oxygen of the breathed gas in the breathed pressure, and that is why the gap grows with depth.",
-            "stop": "At the first stop ({depth} m, {gas}) it is {stop}, at the surface {surface}.",
+            "stop": "{dive} has its first stop at {depth}. The breathed gas there is {gas} and the gap is {stop}; at the surface the gap is {surface}.",
             "surface": "At the surface it is {surface}.",
             "formula": "For another gas, {formula}.",
             "gas": "{gas} has {symbol} = {n2}, so the gap at 6 m is {value} bar, on air only {air} bar."
         },
         "washout": {
-            "nothing": "After this dive the middle tissue has almost no supersaturation at the surface, so there is nothing to draw. Try one of the trial dives at the top.",
+            "nothing": "After this dive the middle tissue has almost no supersaturation at the surface, so there is nothing to draw. Try the example dive at the top.",
             "line": "line",
             "curve": "curve",
             "lineFact": "The middle tissue adds {risk} risk of DCS after surfacing",
