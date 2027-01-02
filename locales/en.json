@@ -4035,6 +4035,15 @@
             }
         }
     },
+    "riskEstimate": {
+        "title": "Estimated DCS risk",
+        "titleSeries": "Estimated DCS risk for all the dives together",
+        "origin": "The estimate comes from trial dives of the US Navy; don't plan a dive by it. For comparison, of 122,129 recorded recreational dives 38 ended in DCS, which is 0.03 % (<a href=\"https://doi.org/10.22462/01.03.2020.9\">Dunford et al. 2020</a>).",
+        "table": "Worked out for the real depth and time, the stop from the tables (for a no-deco dive the safety stop, 3 min at 5 m) and an ascent at 10 m/min.",
+        "helium": "There is no DCS risk estimate for this dive, because the models don't know helium.",
+        "chart": "When the risk arises, in a chart",
+        "explain": "How the model works"
+    },
     "risk": {
         "title": "DCS risk over time",
         "subtitle": "How likely decompression sickness is after a dive, and when its risk arises.",
@@ -4049,7 +4058,15 @@
         "dives": {
             "shallow": "Shallow stops",
             "deep": "Deep stops",
-            "own": "Your dive"
+            "own": "Your dive",
+            "table": "Dive from the tables"
+        },
+        "table": {
+            "what": "From the SPČR/CMAS decompression tables, on air with an ascent at 10 m/min:",
+            "back": "Back to the tables",
+            "dive": "{depth} m for {time} min with a {stop} min stop at 5 m",
+            "noStop": "{depth} m for {time} min without a stop",
+            "interval": "{time} at the surface"
         },
         "trialNote": "Shallow and deep stops are two schedules the US Navy compared: 52 m (170 ft), 30 min bottom time, air, the same 174 min of stops. <a href=\"../gradient-factors.html#nedu-trial\">The stops and how the trial was run</a>",
         "setupNote": "This is the same dive and the same settings as in the <a href=\"../sandbox/index.html\">Sandbox</a>. What you change here changes there too.",
@@ -4273,6 +4290,7 @@
         },
         "choice": {
             "own": "Your dive",
+            "table": "Dive from the tables",
             "shallow": "Trial: shallow stops",
             "deep": "Trial: deep stops",
             "line": "Straight line, as in the model",
@@ -4282,6 +4300,9 @@
         },
         "dive": {
             "own": "Your dive",
+            "table": "The dive from the tables",
+            "tableText": "{depth} m, {time} min bottom time, air, {stop} min stop at 5 m",
+            "tableNoStop": "{depth} m, {time} min bottom time, air, no stop",
             "shallow": "The trial with shallow stops",
             "deep": "The trial with deep stops",
             "trialText": "52 m, 30 min bottom time, air, 174 min of stops",

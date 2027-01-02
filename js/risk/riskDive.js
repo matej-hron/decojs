@@ -77,12 +77,20 @@ export function lengthenLastStop(waypoints, minutes) {
     return waypoints.map((point, i) => (i >= leaving ? { ...point, time: point.time + minutes } : point));
 }
 
+/** Probability of DCS by each model, 0 to 1. */
+export function riskEstimate({ waypoints, gases, environment }) {
+    const answer = risk({ waypoints, gases, environment });
+    return Object.fromEntries(RISK_MODELS.map(id => [id, answer[id].probability]));
+}
+
 /** Everything the page draws about one dive. Probabilities from 0 to 1, rates in percent per hour. */
 export function analyseDive({ waypoints, gases, gfLow, gfHigh, variant, environment }) {
     const buhlmann = simulate({ waypoints, gases, settings: { gfLow, gfHigh, variant, environment } });
     const answer = risk({ waypoints, gases, environment });
     const surfacing = waypoints.at(-1).time;
-    const atSurface = answer.times.findIndex(time => time >= surfacing - 1e-9);
+    // In a series of dives the surface intervals count as after surfacing too
+    const atSurface = answer.times.map(time => waypoints.some((point, i) =>
+        i > 0 && !point.depth && !waypoints[i - 1].depth && time > waypoints[i - 1].time + 1e-9 && time <= point.time + 1e-9) || time > surfacing + 1e-9);
     return {
         surfacing,
         profile: { times: buhlmann.times, depths: buhlmann.depths, ceilings: buhlmann.ceilings },
@@ -102,7 +110,7 @@ function modelView({ probability, compartments }, atSurface) {
         /** Probability that DCS has shown up by each moment. */
         probabilities: accumulated.map(hazard => 1 - Math.exp(-hazard)),
         /** How much of the whole risk comes after surfacing, 0 to 1. */
-        shareAfterSurfacing: total > 0 ? 1 - accumulated[atSurface] / total : 0,
+        shareAfterSurfacing: total > 0 ? accumulated.reduce((sum, hazard, i) => (atSurface[i] ? sum + hazard - accumulated[i - 1] : sum), 0) / total : 0,
         tissues: compartments.map(c => ({
             halfTime: c.halfTime,
             rates: c.hazards.map(hazard => hazard * 6000),

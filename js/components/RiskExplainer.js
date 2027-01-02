@@ -9,6 +9,7 @@ import {
     errorOf, expectedCases, followDive, forecastError, FSW, learningStep, MODELS, probabilityOf, squareDiveDoses, tissueAfter
 } from '../risk/riskModel.js';
 import { hasHelium, neduDive, setupDive, valueAt } from '../risk/riskDive.js';
+import { decodeTablePlan, encodeTablePlan, tableDives } from '../risk/tableDives.js';
 import { getDiveSetupPressurePerMeter } from '../diveSetup.js';
 import { WATER_VAPOR_PRESSURE } from '../deco/constants.js';
 import { loadCurrentProfile, loadProfiles } from '../sandboxProfiles.js';
@@ -120,7 +121,9 @@ export function initRiskExplainer(root, trialsLoading) {
     const $ = id => root.querySelector(`#${id}`);
     const asked = new URLSearchParams(window.location.search);
     const own = readOwnDive(Number(asked.get('stop')) || 0);
-    const dives = { shallow: fixedDive('shallow'), deep: fixedDive('deep'), ...(own.dive ? { own: own.dive } : {}) };
+    const plan = decodeTablePlan(asked.get('table'));
+    const single = plan?.length === 1 ? plan : null; // this page follows one dive, not a series
+    const dives = { ...(single ? { table: tableDive(single) } : {}), shallow: fixedDive('shallow'), deep: fixedDive('deep'), ...(own.dive ? { own: own.dive } : {}) };
     const state = {
         dive: dives[asked.get('dive')] ? asked.get('dive') : own.dive ? 'own' : 'shallow',
         model: MODELS[asked.get('model')] ? asked.get('model') : 'parker1992',
@@ -192,7 +195,7 @@ export function initRiskExplainer(root, trialsLoading) {
 
     function drawChoices() {
         const options = {
-            dive: [...(own.dive ? [['own', t('choice.own')]] : []), ['shallow', t('choice.shallow')], ['deep', t('choice.deep')]],
+            dive: [...(own.dive ? [['own', t('choice.own')]] : []), ...(single ? [['table', t('choice.table')]] : []), ['shallow', t('choice.shallow')], ['deep', t('choice.deep')]],
             model: Object.entries(MODELS).map(([id, { name }]) => [id, name]),
             curve: [['line', t('choice.line')], ['curve', t('choice.curve')]],
             map: [['parker', t('choice.parker')], ['noStop', t('choice.noStop')]]
@@ -208,7 +211,7 @@ export function initRiskExplainer(root, trialsLoading) {
     function drawTexts() {
         $('ownError').hidden = !own.error;
         $('ownError').textContent = own.error ? t(own.error) : '';
-        $('trialNote').hidden = state.dive === 'own';
+        $('trialNote').hidden = !['shallow', 'deep'].includes(state.dive);
         drawLineFormula();
         drawRiskFormula();
         const dive = dives[state.dive];
@@ -219,7 +222,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('total').textContent = percent(run.probability);
         write('totalText', t('total.text', { model: model.name, name: t(dive.name), text: dive.text() }));
         write('barText', `<b>${percent(run.probability)}</b> ${t(dive.name)}`);
-        const back = new URLSearchParams({ dive: state.dive, model: state.model });
+        const back = new URLSearchParams({ dive: state.dive, model: state.model, ...(single ? { table: encodeTablePlan(single) } : {}) });
         $('back').href = `risk.html?${back}`;
         $('jumps').innerHTML = [
             ['soucet', t('jump.total'), t('jump.totalAsk')],
@@ -867,6 +870,15 @@ function fixedDive(which) {
     return describe({
         ...neduDive(which), surfacePressure: 1.01325, pressurePerMetre: 0.1,
         name: `dive.${which}`, text: () => t('dive.trialText')
+    });
+}
+
+/** @param {Array} plan - one dive from the decompression tables */
+function tableDive(plan) {
+    const [{ depth, time, stop }] = plan;
+    return describe({
+        ...tableDives(plan), surfacePressure: 1.01325, pressurePerMetre: 0.1,
+        name: 'dive.table', text: () => t(stop ? 'dive.tableText' : 'dive.tableNoStop', { depth, time, stop })
     });
 }
 

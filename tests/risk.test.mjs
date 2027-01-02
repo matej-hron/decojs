@@ -3,8 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import {
-    analyseDive, gridStep, hasHelium, lengthenLastStop, NEDU_TRIAL, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, setupDive, valueAt
+    analyseDive, gridStep, hasHelium, lengthenLastStop, NEDU_TRIAL, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, riskEstimate, setupDive, valueAt
 } from '../js/risk/riskDive.js';
+import { decodeTablePlan, encodeTablePlan, tableDives, tablePlan } from '../js/risk/tableDives.js';
+import { followDive, MODELS } from '../js/risk/riskModel.js';
+import { renderSetupRisk, renderTableRisk } from '../js/components/RiskEstimate.js';
+import { lookupDive } from '../js/cmasTables.js';
 import { generateDecoProfile } from '../js/diveSetup.js';
 import { NAV_ITEMS } from '../js/nav.js';
 
@@ -200,10 +204,81 @@ describe('where the risk pages are', () => {
     });
 });
 
+describe('dives from the decompression tables', () => {
+    const tables = JSON.parse(readFileSync(new URL('../data/cmas-deco-tables.json', import.meta.url), 'utf8'));
+    const planned = (...dives) => tablePlan(dives.map(dive => ({ ...dive, result: lookupDive(tables, dive) })));
+
+    it('have the stop of the table, or the safety stop, and ascend at 10 m/min', () => {
+        const ends = plan => tableDives(plan).waypoints.map(({ time, depth }) => [Math.round(time * 100) / 100, depth]);
+        assert.deepEqual(ends(planned({ depth: 24, time: 45 })), [[0, 0], [1.2, 24], [45, 24], [46.9, 5], [56.9, 5], [57.4, 0]]);
+        assert.equal(planned({ depth: 30, time: 20 })[0].stop, 3);
+        assert.deepEqual(ends(planned({ depth: 4, time: 20 })), [[0, 0], [0.2, 4], [20, 4], [20.4, 0]]);
+    });
+
+    it('survive the link, and nonsense in it is refused', () => {
+        const plan = [...planned({ depth: 30, time: 20 }), { depth: 18, time: 20, stop: 3, interval: 60 }];
+        assert.deepEqual(decodeTablePlan(encodeTablePlan(plan)), plan);
+        for (const text of [null, '', '30-20', '30-20-3_18-20-3', '41-20-3', '30-0-3', '30-20-0', '4-20-3', '<b>']) assert.equal(decodeTablePlan(text), null, text);
+    });
+
+    it('a series gives the same risk in the library and in the equations of the explaining page', () => {
+        const series = tableDives(decodeTablePlan('30-20-3_60-18-50-3'));
+        const estimate = riskEstimate(series);
+        const first = riskEstimate(tableDives(decodeTablePlan('30-20-3')));
+        for (const id of RISK_MODELS) {
+            near(estimate[id], followDive(series, MODELS[id]).probability, 1e-3);
+            assert.ok(estimate[id] > first[id]);
+        }
+    });
+
+    it('surface intervals count as after surfacing', () => {
+        const share = text => analyseDive(tableDives(decodeTablePlan(text))).models.parker1992.shareAfterSurfacing;
+        near(share('30-20-3_1440-30-20-3'), share('30-20-3'), 0.02);
+    });
+});
+
+describe('the estimate under a plan', () => {
+    const container = () => new JSDOM('<div hidden></div>').window.document.querySelector('div');
+
+    it('shows both models and the links', () => {
+        const box = container();
+        renderSetupRisk(box, setup());
+        const expected = riskEstimate(own());
+        for (const id of RISK_MODELS) assert.ok(box.textContent.includes(`${(expected[id] * 100).toFixed(1)}\u00a0%`), box.textContent);
+        assert.equal(box.hidden, false);
+        assert.equal(box.querySelectorAll('.risk-estimate-links a').length, 2);
+    });
+
+    it('a series from the tables says that the number is for all the dives', () => {
+        const box = container();
+        renderTableRisk(box, decodeTablePlan('30-20-3_60-18-20-3'));
+        assert.match(box.textContent, /all the dives together/);
+        const [chart, explain] = [...box.querySelectorAll('.risk-estimate-links a')].map(link => link.getAttribute('href'));
+        assert.equal(chart, '../lab/risk.html?dive=table&table=30-20-3_60-18-20-3');
+        assert.equal(explain, '../lab/risk-model.html');
+    });
+
+    it('has no percentage for helium or an invalid plan', () => {
+        const box = container();
+        renderSetupRisk(box, { ...setup(), gases: [{ id: 'tx', name: 'Tx', o2: 0.21, n2: 0.44, he: 0.35 }] });
+        assert.ok(!box.hidden && !box.textContent.includes('%'));
+        renderSetupRisk(box, setup(), false);
+        assert.ok(box.hidden && !box.textContent);
+    });
+
+    it('its texts exist in every language', () => {
+        const keys = ['title', 'titleSeries', 'origin', 'table', 'helium', 'chart', 'explain'];
+        for (const language of ['cs', 'en', 'es']) {
+            const texts = JSON.parse(readFileSync(new URL(`../locales/${language}.json`, import.meta.url), 'utf8'));
+            assert.deepEqual(Object.keys(texts.riskEstimate), keys, language);
+        }
+    });
+});
+
 describe('the page', () => {
-    const withPage = async (stored, check) => {
+    const withPage = async (stored, check, query = '') => {
         const html = readFileSync(new URL('../lab/risk.html', import.meta.url), 'utf8');
-        const dom = new JSDOM(html, { url: 'https://example.test/lab/risk.html' });
+        const dom = new JSDOM(html, { url: 'https://example.test/lab/risk.html' + query });
         const { window } = dom;
         window.HTMLCanvasElement.prototype.getContext = () => ({});
         window.matchMedia = () => ({ matches: false, addEventListener() {} });
@@ -277,6 +352,18 @@ describe('the page', () => {
         await change(window, '.dse-quick-depth', '30');
         assert.ok(shown(window, '.risk-results') && !shown(window, '.risk-error'));
     }));
+
+    it('shows the dives found in the tables, and the explaining page gets them only when there is one', async () => {
+        const open = table => `?dive=table&table=${table}`;
+        const explain = window => new URL(window.document.querySelector('[data-explain=data]').href).searchParams;
+        await withPage(setup(), window => {
+            assert.ok(shown(window, '.risk-from-table') && !shown(window, '.risk-setup') && !shown(window, '.risk-trial'));
+            assert.match(window.document.querySelector('.risk-from-table-dives').textContent, /24\u00a0m.*45\u00a0min.*10\u00a0min/);
+            assert.deepEqual([explain(window).get('dive'), explain(window).get('table')], ['table', '24-45-10']);
+        }, open('24-45-10'));
+        await withPage(setup(), window => assert.ok(!explain(window).has('dive') && !explain(window).has('table')), open('30-20-3_60-18-20-3'));
+        await withPage(setup(), window => assert.ok(shown(window, '.risk-setup') && !shown(window, '[data-value=table]')), open('90-20-3'));
+    });
 
     it('explains helium instead of giving a percentage', () => {
         const trimix = { id: 'tx', name: 'Tx 21/35', o2: 0.21, n2: 0.44, he: 0.35 };
