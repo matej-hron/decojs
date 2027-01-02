@@ -768,7 +768,7 @@ The page takes `?dive=own|table|shallow|deep` and `?model=parker1992|howle2017` 
 
 ### `RiskEstimate.js`
 
-The DCS risk of a planned dive by both models, with links to the two risk pages. `renderSetupRisk(container, setup, valid)` is under the written plan in `sandbox/index.html`; its links first save the dive, because the risk pages open the saved one. `renderTableRisk(container, plan)` is in the result of `sandbox/deco-table.html`. There is no percentage for helium.
+The DCS risk of a planned dive by both models, with links to the two risk pages. It is folded under one line (`<details>`), closed until the reader opens it; it then stays open while the dive changes. `renderSetupRisk(container, setup, valid)` is under the written plan in `sandbox/index.html`; its links first save the dive, because the risk pages open the saved one. `renderTableRisk(container, plan)` is in the result of `sandbox/deco-table.html`. There is no percentage for helium.
 
 `js/risk/tableDives.js` turns what the tables prescribe into a dive: the real depth and time, the stop of the table (3 min at 5 m for a no-deco dive), descent at 20 m/min and ascent at 10 m/min. A series keeps its surface intervals and has one risk for all its dives.
 

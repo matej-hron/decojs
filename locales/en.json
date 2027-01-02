@@ -4037,7 +4037,7 @@
     },
     "riskEstimate": {
         "title": "Estimated DCS risk",
-        "titleSeries": "Estimated DCS risk for all the dives together",
+        "series": "All the dives together",
         "origin": "The estimate comes from trial dives of the US Navy; don't plan a dive by it. For comparison, of 122,129 recorded recreational dives 38 ended in DCS, which is 0.03 % (<a href=\"https://doi.org/10.22462/01.03.2020.9\">Dunford et al. 2020</a>).",
         "table": "Worked out for the real depth and time, the stop from the tables (for a no-deco dive the safety stop, 3 min at 5 m) and an ascent at 10 m/min.",
         "helium": "There is no DCS risk estimate for this dive, because the models don't know helium.",

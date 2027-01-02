@@ -249,10 +249,27 @@ describe('the estimate under a plan', () => {
         assert.equal(box.querySelectorAll('.risk-estimate-links a').length, 2);
     });
 
+    it('is closed at first and stays as the reader left it', () => {
+        const box = container();
+        const details = () => box.querySelector('details');
+        renderSetupRisk(box, setup());
+        assert.equal(details().open, false);
+        assert.ok(!details().querySelector('summary').textContent.includes('%'));
+        details().open = true;
+        renderSetupRisk(box, setup({ gfHigh: 85 }));
+        assert.equal(details().open, true);
+        renderSetupRisk(box, setup(), false);
+        renderSetupRisk(box, setup());
+        assert.equal(details().open, true);
+        details().open = false;
+        renderSetupRisk(box, setup());
+        assert.equal(details().open, false);
+    });
+
     it('a series from the tables says that the number is for all the dives', () => {
         const box = container();
         renderTableRisk(box, decodeTablePlan('30-20-3_60-18-20-3'));
-        assert.match(box.textContent, /all the dives together/);
+        assert.match(box.textContent, /All the dives together/);
         const [chart, explain] = [...box.querySelectorAll('.risk-estimate-links a')].map(link => link.getAttribute('href'));
         assert.equal(chart, '../lab/risk.html?dive=table&table=30-20-3_60-18-20-3');
         assert.equal(explain, '../lab/risk-model.html');
@@ -267,7 +284,7 @@ describe('the estimate under a plan', () => {
     });
 
     it('its texts exist in every language', () => {
-        const keys = ['title', 'titleSeries', 'origin', 'table', 'helium', 'chart', 'explain'];
+        const keys = ['title', 'series', 'origin', 'table', 'helium', 'chart', 'explain'];
         for (const language of ['cs', 'en', 'es']) {
             const texts = JSON.parse(readFileSync(new URL(`../locales/${language}.json`, import.meta.url), 'utf8'));
             assert.deepEqual(Object.keys(texts.riskEstimate), keys, language);

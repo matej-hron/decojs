@@ -4037,7 +4037,7 @@
     },
     "riskEstimate": {
         "title": "Odhad rizika DCS",
-        "titleSeries": "Odhad rizika DCS za všechny ponory dohromady",
+        "series": "Všechny ponory dohromady",
         "origin": "Odhad vychází z pokusných ponorů amerického námořnictva, neplánuj podle něj. Pro srovnání: ze 122 129 zaznamenaných rekreačních ponorů jich DCS skončilo 38, tedy 0,03 % (<a href=\"https://doi.org/10.22462/01.03.2020.9\">Dunford et al. 2020</a>).",
         "table": "Počítá se skutečná hloubka a čas, zastávka podle tabulek (u ponoru bez dekomprese bezpečnostní, 3 min v 5 m) a výstup 10 m/min.",
         "helium": "Riziko DCS pro tenhle ponor neodhadujeme, protože modely neznají helium.",
