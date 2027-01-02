@@ -4035,6 +4035,15 @@
         },
         "lastUpdated": "Última actualización: 2026-10-10"
     },
+    "riskEstimate": {
+        "title": "Riesgo estimado de DCS",
+        "titleSeries": "Riesgo estimado de DCS de todas las inmersiones juntas",
+        "origin": "La estimación procede de inmersiones de ensayo de la Marina de EE. UU.; no planifiques con ella. Para comparar: de 122 129 inmersiones recreativas registradas, 38 acabaron en DCS, es decir, el 0,03 % (<a href=\"https://doi.org/10.22462/01.03.2020.9\">Dunford et al. 2020</a>).",
+        "table": "Calculado con la profundidad y el tiempo reales, la parada de las tablas (sin descompresión, la de seguridad: 3 min a 5 m) y un ascenso a 10 m/min.",
+        "helium": "No estimamos el riesgo de DCS de esta inmersión porque los modelos no conocen el helio.",
+        "chart": "Cuándo surge el riesgo, en un gráfico",
+        "explain": "Cómo funciona el modelo"
+    },
     "risk": {
         "title": "Riesgo de ED en el tiempo",
         "subtitle": "Qué probabilidad hay de enfermedad descompresiva tras una inmersión y cuándo surge su riesgo.",
@@ -4049,7 +4058,15 @@
         "dives": {
             "shallow": "Paradas someras",
             "deep": "Paradas profundas",
-            "own": "Tu inmersión"
+            "own": "Tu inmersión",
+            "table": "Inmersión de las tablas"
+        },
+        "table": {
+            "what": "Según las tablas de descompresión SPČR/CMAS, con aire y un ascenso a 10 m/min:",
+            "back": "Volver a las tablas",
+            "dive": "{depth} m durante {time} min con una parada de {stop} min a 5 m",
+            "noStop": "{depth} m durante {time} min sin parada",
+            "interval": "{time} en superficie"
         },
         "trialNote": "Las paradas someras y profundas son dos perfiles que comparó la Marina de EE. UU.: 52 m (170 pies), 30 min de fondo, aire y los mismos 174 min de paradas. <a href=\"../gradient-factors.html#nedu-trial\">Las paradas y cómo se hizo el ensayo</a>",
         "setupNote": "Es la misma inmersión y la misma configuración que en el <a href=\"../sandbox/index.html\">Sandbox</a>. Lo que cambies aquí cambia también allí.",
@@ -4273,6 +4290,7 @@
         },
         "choice": {
             "own": "Tu inmersión",
+            "table": "Inmersión de las tablas",
             "shallow": "Ensayo: paradas someras",
             "deep": "Ensayo: paradas profundas",
             "line": "Recta, como en el modelo",
@@ -4282,6 +4300,9 @@
         },
         "dive": {
             "own": "Tu inmersión",
+            "table": "La inmersión de las tablas",
+            "tableText": "{depth} m, {time} min de fondo, aire, parada de {stop} min a 5 m",
+            "tableNoStop": "{depth} m, {time} min de fondo, aire, sin parada",
             "shallow": "El ensayo con paradas someras",
             "deep": "El ensayo con paradas profundas",
             "trialText": "52 m, 30 min de fondo, aire, 174 min de paradas",

@@ -453,6 +453,7 @@
             .next-long { display: none; }
             .next-short { display: inline; }
         }
+        #resultRisk { margin-top: 0.75rem; }
         .compare-link {
             margin: 0.25rem 0 0;
             padding: 0.5rem 0.75rem;
@@ -986,6 +987,7 @@
         <div class="result-card" id="resultCard">
             <h3 id="resultTitle" tabindex="-1"></h3>
             <div class="table-wrapper" id="resultBody"></div>
+            <div class="risk-estimate" id="resultRisk" hidden></div>
             <p class="compare-link" id="compareResult"></p>
             <div id="resultNotes"></div>
             <div class="result-actions">
@@ -1069,6 +1071,8 @@
         import { fmtNum } from '../js/format.js';
         import { translate, initI18n, createLanguageSwitcher } from '../js/i18n.js';
         import { initVideoWalkthroughs } from '../js/components/VideoWalkthrough.js';
+        import { renderTableRisk } from '../js/components/RiskEstimate.js';
+        import { tablePlan } from '../js/risk/tableDives.js';
         import { buildSteps, crisisSteps, CRISIS_SCENARIOS, omittedDecisionCard } from '../js/decoTableSteps.js';
 
         createLanguageSwitcher();
@@ -1637,6 +1641,7 @@
             }
             notes.push(`<p class="result-note">${T('result.notes')}</p>`);
             $('resultNotes').innerHTML = notes.join('');
+            renderTableRisk($('resultRisk'), tablePlan(state.dives));
             $('compareResult').innerHTML = compareLinkHtml();
             revealResult(scroll);
         }
@@ -1890,6 +1895,7 @@
             els.result.classList.add('crisis');
             $('resultBody').innerHTML = body;
             $('resultNotes').innerHTML = fullTextLink(id);
+            $('resultRisk').hidden = true;
             $('compareResult').innerHTML = '';
             revealResult(scroll);
         }

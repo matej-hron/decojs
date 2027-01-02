@@ -6,6 +6,7 @@
 import {
     analyseDive, gridStep, hasHelium, lengthenLastStop, NEDU_TRIAL, neduDive, oxygenAtDepth, RISK_MODELS, rateScale, setupDive, valueAt
 } from '../risk/riskDive.js';
+import { decodeTablePlan, encodeTablePlan, tableDives } from '../risk/tableDives.js';
 import { loadCurrentProfile, loadProfiles, saveCurrentProfile } from '../sandboxProfiles.js';
 import { DiveSetupEditor } from './DiveSetupEditor.js';
 import { applyChartTheme, theme, watchThemeChanges } from '../charts/chartTheme.js';
@@ -34,14 +35,17 @@ export function initRiskLab(root) {
     const $ = selector => root.querySelector(selector);
     const asked = new URLSearchParams(window.location.search);
     const known = (name, values) => (values.includes(asked.get(name)) ? asked.get(name) : values[0]);
+    const plan = decodeTablePlan(asked.get('table'));
+    const fromTable = plan && analyseDive(tableDives(plan));
     const state = {
-        dive: known('dive', ['own', ...Object.keys(NEDU_TRIAL)]), model: known('model', RISK_MODELS), range: 'hours', hover: null
+        dive: known('dive', ['own', ...(plan ? ['table'] : []), ...Object.keys(NEDU_TRIAL)]), model: known('model', RISK_MODELS), range: 'hours', hover: null
     };
     const trial = Object.fromEntries(Object.keys(NEDU_TRIAL).map(which => [which, analyseDive(neduDive(which))]));
     let charts = [];
     let own;
 
-    const current = () => (state.dive === 'own' ? own : trial[state.dive]);
+    const current = () => ({ own, table: fromTable }[state.dive] ?? trial[state.dive]);
+    $('[data-value=table]').hidden = !plan;
 
     const editor = new DiveSetupEditor($('.risk-editor'), {
         diveSetup: loadCurrentProfile() ?? loadProfiles()[0],
@@ -79,10 +83,18 @@ export function initRiskLab(root) {
             button.setAttribute('aria-pressed', String(state[button.dataset.set] === button.dataset.value));
         }
         // The explaining page (lab/risk-model.html) goes on with the same dive
-        const shared = new URLSearchParams({ dive: state.dive, model: state.model, ...(extraStop.valueAsNumber > 0 ? { stop: extraStop.value } : {}) });
+        const series = state.dive === 'table' && plan.length > 1; // that page follows one dive
+        const shared = new URLSearchParams({
+            ...(series ? {} : { dive: state.dive }), model: state.model,
+            ...(plan?.length === 1 ? { table: encodeTablePlan(plan) } : {}),
+            ...(extraStop.valueAsNumber > 0 ? { stop: extraStop.value } : {})
+        });
         for (const link of root.querySelectorAll('[data-explain]')) link.href = `risk-model.html?${shared}#${link.dataset.explain}`;
         $('.risk-setup').hidden = state.dive !== 'own';
-        $('.risk-trial').hidden = state.dive === 'own';
+        $('.risk-trial').hidden = !NEDU_TRIAL[state.dive];
+        $('.risk-from-table').hidden = state.dive !== 'table';
+        $('[data-explain=soucet]').parentElement.hidden = series;
+        if (plan) $('.risk-from-table-dives').textContent = plan.map(describeTableDive).join(', ');
         $('.risk-error').hidden = !dive.error;
         $('.risk-results').hidden = Boolean(dive.error);
         if (dive.error) {
@@ -94,6 +106,9 @@ export function initRiskLab(root) {
         }
         renderTable();
     }
+
+    const describeTableDive = ({ depth, time, stop, interval }, i) => (i ? `${fill(text('table.interval', '{time} at the surface'), { time: duration(interval) })}, ` : '')
+        + fill(stop ? text('table.dive', '{depth}\u00a0m for {time}\u00a0min with a {stop}\u00a0min stop at 5\u00a0m') : text('table.noStop', '{depth}\u00a0m for {time}\u00a0min without a stop'), { depth, time, stop });
 
     function renderSummary(dive) {
         for (const id of RISK_MODELS) $(`[data-total=${id}]`).textContent = percent(dive.models[id].probability);
@@ -144,7 +159,9 @@ export function initRiskLab(root) {
     /** Right edge of the charts and the distance of their vertical lines, minutes. */
     function timeAxis(dive) {
         const max = Math.ceil(dive.surfacing + AFTER_DIVE[state.range]);
-        return { max, step: { dive: gridStep(max, 7), hours: 60, day: 240 }[state.range] };
+        // A series of dives can last days
+        const wide = smallest => [60, 240, 480, 1440].find(step => step >= smallest && max / step <= 13) ?? 1440;
+        return { max, step: { dive: gridStep(max, 7), hours: wide(60), day: wide(240) }[state.range] };
     }
 
     const timeLabel = minutes => (state.range === 'dive' ? `${fmtNum(minutes, 0)}${NBSP}min` : `${fmtNum(minutes / 60, 0)}${NBSP}h`);
@@ -285,6 +302,7 @@ export function initRiskLab(root) {
             name: text(`dives.${which}`, which), dive: trial[which],
             real: fill(text('trialResult', '{dcs} of {divers} ({percent})'), { dcs, divers, percent: percent(dcs / divers) })
         }))];
+        if (plan) rows.push({ name: text('dives.table', 'Dive from the tables'), dive: fromTable, real: '–' });
         if (!own.error) rows.push({ name: text('dives.own', 'Your dive'), dive: own, real: '–' });
         const body = $('.risk-table tbody');
         body.replaceChildren(...rows.map(({ name, dive, real }) => {

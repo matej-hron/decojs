@@ -4035,6 +4035,15 @@
             }
         }
     },
+    "riskEstimate": {
+        "title": "Odhad rizika DCS",
+        "titleSeries": "Odhad rizika DCS za všechny ponory dohromady",
+        "origin": "Odhad vychází z pokusných ponorů amerického námořnictva, neplánuj podle něj. Pro srovnání: ze 122 129 zaznamenaných rekreačních ponorů jich DCS skončilo 38, tedy 0,03 % (<a href=\"https://doi.org/10.22462/01.03.2020.9\">Dunford et al. 2020</a>).",
+        "table": "Počítá se skutečná hloubka a čas, zastávka podle tabulek (u ponoru bez dekomprese bezpečnostní, 3 min v 5 m) a výstup 10 m/min.",
+        "helium": "Riziko DCS pro tenhle ponor neodhadujeme, protože modely neznají helium.",
+        "chart": "Kdy riziko vzniká, v grafu",
+        "explain": "Jak model funguje"
+    },
     "risk": {
         "title": "Riziko DCS v čase",
         "subtitle": "Jak pravděpodobná je po ponoru dekompresní nemoc a kdy její riziko vzniká.",
@@ -4049,7 +4058,15 @@
         "dives": {
             "shallow": "Mělké zastávky",
             "deep": "Hluboké zastávky",
-            "own": "Vlastní ponor"
+            "own": "Vlastní ponor",
+            "table": "Ponor z tabulek"
+        },
+        "table": {
+            "what": "Podle dekompresních tabulek SPČR/CMAS, na vzduch a s výstupem 10 m/min:",
+            "back": "Zpět k tabulkám",
+            "dive": "{depth} m na {time} min se zastávkou {stop} min v 5 m",
+            "noStop": "{depth} m na {time} min bez zastávky",
+            "interval": "{time} na hladině"
         },
         "trialNote": "Mělké a hluboké zastávky jsou dva plány, které porovnávalo americké námořnictvo: 52 m (170 stop), 30 min na dně, vzduch, stejných 174 min zastávek. <a href=\"../gradient-factors.html#nedu-trial\">Rozpis zastávek a průběh pokusu</a>",
         "setupNote": "Tohle je stejný ponor a stejné nastavení jako v <a href=\"../sandbox/index.html\">Pískovišti</a>. Co změníš tady, změní se i tam.",
@@ -4273,6 +4290,7 @@
         },
         "choice": {
             "own": "Tvůj ponor",
+            "table": "Ponor z tabulek",
             "shallow": "Pokus: mělké zastávky",
             "deep": "Pokus: hluboké zastávky",
             "line": "Přímka, jak to má model",
@@ -4282,6 +4300,9 @@
         },
         "dive": {
             "own": "Tvůj ponor",
+            "table": "Ponor z tabulek",
+            "tableText": "{depth} m, {time} min na dně, vzduch, zastávka {stop} min v 5 m",
+            "tableNoStop": "{depth} m, {time} min na dně, vzduch, bez zastávky",
             "shallow": "Pokus s mělkými zastávkami",
             "deep": "Pokus s hlubokými zastávkami",
             "trialText": "52 m, 30 min na dně, vzduch, 174 min zastávek",

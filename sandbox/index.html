@@ -641,6 +641,7 @@
                     <div class="video-walkthrough video-walkthrough--inline" data-video-base="../videos/sandbox-runtime" data-video-title="sandbox.dive.video.runtime"></div>
                 </div>
                 <div id="dive-plan-table-container" class="dse-plan-table-wrapper" aria-label="Dive plan table"></div>
+                <div id="risk-estimate" class="risk-estimate" hidden></div>
                 <details class="decision-audit">
                     <summary>🔎 <span data-i18n="decisionAudit.title">How the algorithm decided</span></summary>
                     <div id="decision-audit-content"></div>
@@ -827,6 +828,7 @@
             getDiveSetupPressurePerMeter,
             getDiveSetupSurfacePressure
         } from '../js/diveSetup.js';
+        import { renderSetupRisk } from '../js/components/RiskEstimate.js';
         import { renderDecisionAuditHTML } from '../js/components/DecisionAudit.js';
         import { translate } from '../js/i18n.js';
         import { escHtml } from '../js/utils/escHtml.js';
@@ -1209,6 +1211,8 @@
             );
         }
 
+        const riskContainer = document.getElementById('risk-estimate');
+
         function renderDecisionAudit(audit) {
             const html = renderDecisionAuditHTML(audit);
             decisionAuditContent.innerHTML = html;
@@ -1318,6 +1322,7 @@
             mvalueChart.update(diveSetup);
             gfChart.update(diveSetup);
             renderDivePlanTable(diveSetup);
+            renderSetupRisk(riskContainer, diveSetup, valid);
             renderDecisionAudit(decisionAudit);
 
             // Analyze dive and render warnings/gas summary
@@ -1326,6 +1331,7 @@
             renderGasSummary(diveGasSummaryContainer, gasSummary, diveSetup.reservePressure || 50);
             // Remember last setup so we can re-render warnings on language change.
             window._sandboxLastDiveSetup = diveSetup;
+            window._sandboxLastValid = valid;
             window._sandboxLastDecisionAudit = decisionAudit;
             
             // Save to localStorage
@@ -2050,6 +2056,7 @@ const chart = new DiveProfileChart(
         renderWarnings(diveWarningsContainer, initialAnalysis.warnings);
         renderGasSummary(diveGasSummaryContainer, initialAnalysis.gasSummary, initialSetup.reservePressure || 50);
         renderDivePlanTable(initialSetup);
+        renderSetupRisk(riskContainer, initialSetup);
         renderDecisionAudit(null);
         window._sandboxLastDecisionAudit = null;
         window._sandboxLastDiveSetup = initialSetup;
@@ -2066,6 +2073,7 @@ const chart = new DiveProfileChart(
             renderWarnings(diveWarningsContainer, a.warnings);
             renderGasSummary(diveGasSummaryContainer, a.gasSummary, setup.reservePressure || 50);
             renderDivePlanTable(setup);
+            renderSetupRisk(riskContainer, setup, window._sandboxLastValid);
             renderDecisionAudit(window._sandboxLastDecisionAudit);
         });
         

@@ -757,17 +757,30 @@ Its data come from `js/risk/riskDive.js`, which asks the library's `simulate` an
 | `neduDive(which)` | The `'shallow'` or `'deep'` schedule of the NEDU TR 11-06 trial |
 | `setupDive(setup, extraStop)` | The first dive of a `DiveSetupEditor` setup, with a longer last stop |
 | `hasHelium(setup)`, `oxygenAtDepth(setup)` | What the page has to warn about |
+| `riskEstimate(dive)` | Probability of DCS by each model |
 | `analyseDive(dive)` | Ceiling, highest GF and, for each risk model, the rate per tissue and the probability over time |
 | `rateScale(model)` | Top and grid step of the rate chart: the short peak of the fastest tissue is cut off |
 | `gridStep(length, count)` | Round distance of grid lines, used to say how much risk one square of the chart is |
 
 The models, their sources and what had to be filled in are described in `src/risk.rs` of the library.
 
-The page takes `?dive=own|shallow|deep` and `?model=parker1992|howle2017` from the address, and its `[data-explain]` links open the explaining page below with the same dive and model.
+The page takes `?dive=own|table|shallow|deep` and `?model=parker1992|howle2017` from the address, `dive=table` with `?table=` (see `RiskEstimate.js`), and its `[data-explain]` links open the explaining page below with the same dive and model.
+
+### `RiskEstimate.js`
+
+The DCS risk of a planned dive by both models, with links to the two risk pages. `renderSetupRisk(container, setup, valid)` is under the written plan in `sandbox/index.html`; its links first save the dive, because the risk pages open the saved one. `renderTableRisk(container, plan)` is in the result of `sandbox/deco-table.html`. There is no percentage for helium.
+
+`js/risk/tableDives.js` turns what the tables prescribe into a dive: the real depth and time, the stop of the table (3 min at 5 m for a no-deco dive), descent at 20 m/min and ascent at 10 m/min. A series keeps its surface intervals and has one risk for all its dives.
+
+| Name | Description |
+|---|---|
+| `tablePlan(dives)` | Depth, time, stop and interval of each dive found with `lookupDive()` |
+| `tableDives(plan)` | Waypoints for `riskEstimate()` and `analyseDive()` |
+| `encodeTablePlan(plan)`, `decodeTablePlan(text)` | The `?table=` of the risk pages, `30-20-3_60-18-20-3`; `null` for values the tables don't have |
 
 ### `RiskExplainer.js`
 
-`lab/risk-model.html` (in the menu under Theory) explains the models of `RiskLab.js` on the reader's dive: the three tissues, the straight-line washout, the area under the rate, the trial dives, how the error is measured and the gains adjusted, and what the models don't know. `initRiskExplainer(root, trialsLoading)` draws it in SVG. It reads `?dive`, `?model` and `?stop` (minutes added to the last stop) and the dive open in the sandbox. Its texts are under `riskModel` in `locales/`: fixed ones through `data-i18n`, chart names through `data-aria`, the rest through `t()` with `{gaps}`, drawn again on `languagechange`.
+`lab/risk-model.html` (in the menu under Theory) explains the models of `RiskLab.js` on the reader's dive: the three tissues, the straight-line washout, the area under the rate, the trial dives, how the error is measured and the gains adjusted, and what the models don't know. `initRiskExplainer(root, trialsLoading)` draws it in SVG. It reads `?dive`, `?model`, `?table` (one dive, not a series) and `?stop` (minutes added to the last stop) and the dive open in the sandbox. Its texts are under `riskModel` in `locales/`: fixed ones through `data-i18n`, chart names through `data-aria`, the rest through `t()` with `{gaps}`, drawn again on `languagechange`.
 
 `data/risk-trials.json` holds the trial dives: `parker`, the 14 data sets Parker et al. learned from (2383 dives, 131 DCS, without stops and gases), and `noStop`, 1629 no-stop air dives (55 DCS) for the learning demonstration. Its `source` fields name the reports.
 
