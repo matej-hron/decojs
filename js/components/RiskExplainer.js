@@ -245,14 +245,14 @@ export function initRiskExplainer(root, trialsLoading) {
         const threshold = model.thresholds[2];
         const lineEnds = `${num(model.crossover * FSW, 3)}${NBSP}bar`;
         for (const element of root.querySelectorAll('[data-line-ends]')) element.textContent = lineEnds;
+        write('fitted', t('origin.fitted', { model: model.name, dives: model.dives, cases: model.cases }));
         $('origin').innerHTML = [
-            [t('origin.dive'), t('origin.input')],
-            [t('origin.tissues'), `${t('origin.tissuesData')}<br>${model.timeConstants.map((constant, i) => chip(duration(constant * Math.LN2), i)).join('')}${chip(t('origin.crossover', { pressure: lineEnds }), 1)}`],
-            [t('origin.ratio'), threshold ? `${t('origin.threshold')}<br>${chip(`${num(threshold * FSW, 3)} bar`, 2)}` : t('origin.nothing')],
-            [t('origin.weight'), `${t('origin.weightData')}<br>${model.gains.map((gain, i) => chip(num(gain * 1e4, 1), i)).join('')}`],
-            [t('origin.sum'), t('origin.nothing')]
-        ].map(([physics, data]) => `<li><div>${tidy(physics)}</div><div>${tidy(data)}</div></li>`).join('');
-        write('trainedOn', `${t('trained.text', { model: model.name, dives: model.dives, cases: model.cases })} ${t(state.model === 'howle2017' ? 'trained.howle' : 'trained.parker')}`);
+            ['halfTimes', model.timeConstants.map((constant, i) => chip(duration(constant * Math.LN2), i))],
+            ['crossover', [chip(lineEnds, 1)]],
+            ['weights', model.gains.map((gain, i) => chip(num(gain * 1e4, 1), i))],
+            ...(threshold ? [['threshold', [chip(`${num(threshold * FSW, 3)}${NBSP}bar`, 2)]]] : [])
+        ].map(([key, chips]) => `<li><div><b>${t(`origin.${key}`)}</b><br>${tidy(t(`origin.${key}Text`))}</div><div>${chips.join('')}</div></li>`).join('');
+        write('trainedOn', t(state.model === 'howle2017' ? 'trained.howle' : 'trained.parker'));
     }
 
     /** Minutes after surfacing for which a tissue stays above ambient pressure. */

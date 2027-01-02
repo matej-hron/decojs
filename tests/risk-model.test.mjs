@@ -174,11 +174,14 @@ describe('the page', () => {
         click('[data-set=dive][data-value=shallow]');
         checkDive();
         assert.match(text('rateFormula'), /práh/);
-        assert.match(text('origin'), /od jakého přesycení se dávka rizika začne počítat/);
+        assert.match(text('origin'), /1\s*práh/);
+        assert.match(text('learned'), /^8\s*čísel$/);
         click('[data-set=model][data-value=howle2017]');
         checkDive();
         // Howle has no threshold
-        assert.doesNotMatch(text('rateFormula') + text('riskTerms'), /práh/);
+        assert.doesNotMatch(text('rateFormula') + text('riskTerms') + text('origin'), /práh/);
+        assert.match(text('learned'), /^7\s*čísel$/);
+        assert.match(text('fitted'), /3322/);
     }));
 
     it('says where the straight line of each model ends', () => withPage({}, ({ window, text, click }) => {
@@ -186,7 +189,7 @@ describe('the page', () => {
         for (const [id, pressure] of [['parker1992', '0,033\u00a0bar'], ['howle2017', '0,008\u00a0bar']]) {
             click(`[data-set=model][data-value=${id}]`);
             for (const element of window.document.querySelectorAll('[data-line-ends]')) assert.equal(element.textContent, pressure);
-            assert.ok(text('origin').includes(`přechod při ${pressure}`));
+            assert.ok(text('origin').includes(pressure));
         }
     }));
 
@@ -370,7 +373,7 @@ describe('the page', () => {
                         if (lang !== 'cs') assert.doesNotMatch(shown, /[ěščřžýůťďň]/i);
                     }
                 }
-                assert.equal(window.document.querySelector('[data-line-ends]').textContent, texts(lang)['origin.crossover'] && text('origin').match(/[\d.,]+\u00a0bar/)[0]);
+                assert.equal(window.document.querySelector('[data-line-ends]').textContent, text('origin').match(/[\d.,]+\u00a0bar/)[0]);
             });
         }
     });
@@ -384,7 +387,7 @@ describe('the page', () => {
         assert.match(text('learningText'), /steps were enough to reach the bottom\. The fast tissue ended at zero/);
         assert.equal(window.document.getElementById('slope').getAttribute('aria-label'), texts('en')['aria.slope']);
         assert.match(text('rateFormula'), /p\s*t − p\s*amb/);
-        assert.match(text('learned'), /^\d numbers$/);
+        assert.match(text('learned'), /^\d\snumbers$/);
         assert.match(window.document.title, /^How the risk model works/);
         clean(window);
     }));

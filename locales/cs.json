@@ -4207,20 +4207,20 @@
             "ask": "Tipni si: jaká část dávky rizika přijde až po vynoření?"
         },
         "origin": {
-            "title": "Co je z fyziky a co z dat",
-            "text": "Stavbu modelu navrhli autoři: tři tkáně, přesycení a jeho součet v čase. Podle pokusných ponorů se pak nastavilo jen <b id=\"learned\"></b>. V těle je nikdo nenaměřil. Jsou vybraná tak, aby model co nejlíp odpovídal tomu, jak ponory dopadly.",
-            "numbers": "{n} čísel",
-            "dive": "Ponor: hloubka, čas, plyn",
-            "input": "Z dat nic, to je vstup",
-            "tissues": "Tři tkáně se sytí a vysycují",
-            "tissuesData": "Z dat: poločasy tří tkání a přesycení, při kterém střední tkáň přechází z přímky na křivku",
-            "crossover": "přechod při {pressure}",
-            "ratio": "Přesycení se vydělí okolním tlakem",
-            "threshold": "Z dat: od jakého přesycení se dávka rizika začne počítat, jen u pomalé tkáně",
-            "nothing": "Z dat nic",
-            "weight": "Krát váha, a je z toho dávka rizika za minutu",
-            "weightData": "Z dat: tři váhy, v desetitisícinách",
-            "sum": "Sečíst a převést na procento, 1 − e<sup>−<var>R</var></sup>"
+            "title": "Co autoři zvolili a co nastavili podle ponorů",
+            "shapeTitle": "Nejdřív zvolili tvar modelu",
+            "shape": "Model má tři tkáně. Všechny se sytí po křivce, střední se pak nad určitou hranicí vysycuje po přímce. Z přesycení přibývá dávka rizika, ta se sečte a převede na pravděpodobnost DCS. I tvar je zčásti volba podle dat: přímku Parker nechal v modelu proto, že s ní odpovídal pokusům líp než se samotnými křivkami.",
+            "fittedTitle": "Pak podle ponorů nastavili <span id=\"learned\"></span>",
+            "numbers": "{n} čísel",
+            "fitted": "{model} k tomu měl {dives} pokusných ponorů, {cases} z nich skončilo DCS. Hledaly se hodnoty, se kterými odhady modelu co nejlíp odpovídají tomu, jak ty ponory dopadly. V těle ta čísla nikdo nenaměřil.",
+            "halfTimes": "3 poločasy",
+            "halfTimesText": "Jak rychle se tkáně sytí a vysycují",
+            "crossover": "1 hranice přímky",
+            "crossoverText": "Nad jakým přesycením se střední tkáň vysycuje po přímce",
+            "weights": "3 váhy",
+            "weightsText": "Kolik dávky rizika přidá přesycení v každé tkáni, v desetitisícinách za minutu",
+            "threshold": "1 práh",
+            "thresholdText": "Od jakého přesycení začne dávku rizika přidávat pomalá tkáň"
         },
         "data": {
             "title": "Na čem se model učil",
@@ -4229,7 +4229,7 @@
             "nextCase": "Další s DCS",
             "note": "Autoři měli navíc celý průběh hloubky a dýchané plyny. Náš seznam obsahuje jen tyhle údaje, proto je výstup nakreslený čárkovaně. Věk ani kondici neuvádí.",
             "setsTitle": "Čtrnáct sérií pokusů",
-            "setsText": "Délka pruhu je počet ponorů, červená část jsou případy DCS.",
+            "setsText": "Délka pruhu je počet ponorů, červená část jsou případy DCS. Mk-15 v názvech některých sérií je vojenský rebreather amerického námořnictva. Parciální tlak kyslíku drží v každé hloubce stálý, 0,7 bar.",
             "ask": "Tipni si: které ponory ovlivnily model víc, než odpovídá jejich počtu?"
         },
         "onset": {
@@ -4380,9 +4380,8 @@
         },
         "after": "U tohoto ponoru asi {share}. V tkáních je i po vynoření plyn navíc a odchází z nich ještě hodiny. Přesné rozdělení v čase ale ber s rezervou. Model se učil z doby, kdy se příznaky ozvaly, ne kdy škoda vznikla.",
         "trained": {
-            "text": "{model} se učil na {dives} ponorech, ve kterých bylo {cases} případů DCS.",
             "parker": "Přesně tyhle ponory vidíš o kousek níž.",
-            "howle": "Jeho seznam ponorů nemáme. Níž proto ukazujeme Parkerův."
+            "howle": "Howleův seznam ponorů nemáme. Níž proto ukazujeme Parkerův."
         },
         "lineTerm": {
             "start": "tlak plynů v tkáni na začátku, {value} bar",
@@ -4532,7 +4531,7 @@
             "EDU885AR": "Opakované ponory na vzduch, studená voda a práce, 1984",
             "DC4WR": "Kanada: opakované ponory na vzduch ve vodě",
             "NMR8697": "Nitrox s málo i hodně kyslíku, 30 až 240 minut",
-            "EDU885M": "Přístroj Mk-15 se stálým tlakem kyslíku, 1984",
+            "EDU885M": "Rebreather Mk-15, 1984",
             "EDU885S": "Střídání vzduchu a Mk-15, 1984",
             "EDU1180S": "Mk-15: delší ponory s kratší dekompresí, 1978",
             "EDU184": "Mk-15: opakované ponory s prací, 1980 a 1982",
