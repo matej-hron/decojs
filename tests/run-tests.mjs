@@ -7524,7 +7524,7 @@ describe('Gradient-factors theory page follows the glossary', () => {
     }
 
     test('formula and GF limit symbols use the glossary notation', () => {
-        expect(visibleKeys).toHaveLength(165);
+        expect(visibleKeys).toHaveLength(166);
         expect(pageMarkup.includes(
             'data-i18n="gradientFactors.chartFormula.adjustedSymbol"'
         )).toBe(true);
@@ -7543,6 +7543,7 @@ describe('Gradient-factors theory page follows the glossary', () => {
             'gfExplained.what.text1',
             'gfExplained.what.gf100value',
             'gfExplained.what.text2',
+            'gfExplained.what.instant',
             'gfExplained.example100.desc',
             'gfExplained.example5080.desc',
             'chartFormula.summary',
