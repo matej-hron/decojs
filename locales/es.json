@@ -4037,7 +4037,7 @@
     },
     "riskEstimate": {
         "title": "Riesgo estimado de DCS",
-        "titleSeries": "Riesgo estimado de DCS de todas las inmersiones juntas",
+        "series": "Todas las inmersiones juntas",
         "origin": "La estimación procede de inmersiones de ensayo de la Marina de EE. UU.; no planifiques con ella. Para comparar: de 122 129 inmersiones recreativas registradas, 38 acabaron en DCS, es decir, el 0,03 % (<a href=\"https://doi.org/10.22462/01.03.2020.9\">Dunford et al. 2020</a>).",
         "table": "Calculado con la profundidad y el tiempo reales, la parada de las tablas (sin descompresión, la de seguridad: 3 min a 5 m) y un ascenso a 10 m/min.",
         "helium": "No estimamos el riesgo de DCS de esta inmersión porque los modelos no conocen el helio.",

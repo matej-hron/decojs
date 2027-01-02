@@ -2488,7 +2488,7 @@ footer a {
 }
 
 .version-number::after {
-    content: "0.6.401";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
+    content: "0.6.402";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
 }
 
 /* ==========================================================================
@@ -2646,13 +2646,15 @@ footer a {
     line-height: 1.45;
 }
 
-.decision-audit {
+.decision-audit,
+.dse-plan-table-wrapper + .risk-estimate {
     margin-top: 0.75rem;
     border-top: 1px solid var(--border-color);
     padding-top: 0.75rem;
 }
 
-.decision-audit summary {
+.decision-audit summary,
+.risk-estimate summary {
     width: fit-content;
     color: var(--text-muted);
     cursor: pointer;
@@ -2661,7 +2663,9 @@ footer a {
 }
 
 .decision-audit summary:hover,
-.decision-audit summary:focus-visible {
+.decision-audit summary:focus-visible,
+.risk-estimate summary:hover,
+.risk-estimate summary:focus-visible {
     color: var(--primary-color);
 }
 
@@ -3294,10 +3298,6 @@ tr.dse-plan-switch { background: rgba(142, 68, 173, 0.06); }
 
 /* DCS risk of a planned dive (RiskEstimate.js): information, so no traffic-light colours */
 .risk-estimate {
-    margin: 0 0 1rem;
-    padding: 0.6rem 0.75rem 0.25rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
     color: var(--text-muted);
     font-size: 0.75rem;  /* as the footnotes of the plan; the result of the tables sets its own */
     line-height: 1.45;
@@ -3305,6 +3305,7 @@ tr.dse-plan-switch { background: rgba(142, 68, 173, 0.06); }
 .risk-estimate[hidden] { display: none; }
 .risk-estimate p { margin: 0 0 0.25rem; }
 .risk-estimate a { color: var(--link); white-space: nowrap; }
+.risk-estimate summary + p { margin-top: 0.5rem; }
 .risk-estimate p:last-child { margin-bottom: 0; }
 .risk-estimate .risk-estimate-value { color: var(--text); font-size: 0.85rem; }
 .risk-estimate-links { font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
