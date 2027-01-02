@@ -2488,7 +2488,7 @@ footer a {
 }
 
 .version-number::after {
-    content: "0.6.402";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
+    content: "0.6.403";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
 }
 
 /* ==========================================================================
