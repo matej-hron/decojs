@@ -748,7 +748,7 @@ Imported by: the repetitive-dive detail view (sandbox).
 
 ### `RiskLab.js`
 
-The experiment `lab/risk.html` (menu item Experiments): one dive seen by Bühlmann and, on the same time axis, by two statistical models of DCS risk. `initRiskLab(root)` wires the controls, three Chart.js charts with a shared crosshair and the comparison table.
+The experiment `lab/risk.html` (in the menu under Sandbox): one dive seen by Bühlmann and, on the same time axis, by two statistical models of DCS risk. `initRiskLab(root)` wires the controls, three Chart.js charts with a shared crosshair and the comparison table.
 
 Its data come from `js/risk/riskDive.js`, which asks the library's `simulate` and `risk`. Your own dive is set up in `DiveSetupEditor` with the sandbox's options and is the dive the sandbox has open (`js/sandboxProfiles.js`). A dive with helium gets an explanation instead of a percentage:
 
@@ -767,7 +767,7 @@ The page takes `?dive=own|shallow|deep` and `?model=parker1992|howle2017` from t
 
 ### `RiskExplainer.js`
 
-`lab/risk-model.html` (menu item Experiments) explains the models of `RiskLab.js` on the reader's dive: the three tissues, the straight-line washout, the area under the rate, the trial dives, how the error is measured and the gains adjusted, and what the models don't know. `initRiskExplainer(root, trialsLoading)` draws it in SVG. It reads `?dive`, `?model` and `?stop` (minutes added to the last stop) and the dive open in the sandbox. Its texts are under `riskModel` in `locales/`: fixed ones through `data-i18n`, chart names through `data-aria`, the rest through `t()` with `{gaps}`, drawn again on `languagechange`.
+`lab/risk-model.html` (in the menu under Theory) explains the models of `RiskLab.js` on the reader's dive: the three tissues, the straight-line washout, the area under the rate, the trial dives, how the error is measured and the gains adjusted, and what the models don't know. `initRiskExplainer(root, trialsLoading)` draws it in SVG. It reads `?dive`, `?model` and `?stop` (minutes added to the last stop) and the dive open in the sandbox. Its texts are under `riskModel` in `locales/`: fixed ones through `data-i18n`, chart names through `data-aria`, the rest through `t()` with `{gaps}`, drawn again on `languagechange`.
 
 `data/risk-trials.json` holds the trial dives: `parker`, the 14 data sets Parker et al. learned from (2383 dives, 131 DCS, without stops and gases), and `noStop`, 1629 no-stop air dives (55 DCS) for the learning demonstration. Its `source` fields name the reports.
 
@@ -816,7 +816,7 @@ Locale files are in `locales/` (`en.json`, `cs.json`, `es.json`).
 
 Centralised navigation menu for all HTML pages.
 
-Exports (line 247): `initNavigation`, `NAV_ITEMS`. `NAV_ITEMS` is the authoritative menu structure (sandbox, theory, tests, about), and `initNavigation()` renders it into `.nav-links`, detects the active page, and handles subdirectory path prefixing for `/sandbox/`.
+Exports (line 247): `initNavigation`, `NAV_ITEMS`. `NAV_ITEMS` is the authoritative menu structure (courses, sandbox, theory, tests, about; a submenu entry without `href` is a group heading), and `initNavigation()` renders it into `.nav-links`, detects the active page, and handles subdirectory path prefixing for `/sandbox/`.
 
 ### `js/urlParams.js`
 

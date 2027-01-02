@@ -1533,6 +1533,12 @@
         },
         "sandbox": {
             "label": "Sandbox",
+            "groups": {
+                "dives": "Inmersiones y descompresión",
+                "tissues": "Cómo funcionan los tejidos y las burbujas",
+                "cylinders": "Botellas y gases"
+            },
+            "risk": "Riesgo de ED en el tiempo",
             "deco": "Modelado de descompresión",
             "haldane": "Ecuación de Haldane",
             "schreiner": "Ecuación de Schreiner",
@@ -1546,13 +1552,9 @@
             "decoTable": "Tablas de descompresión CMAS",
             "repetitive": "Inmersiones repetitivas"
         },
-        "experiments": {
-            "label": "Experimentos",
-            "risk": "Riesgo de ED en el tiempo",
-            "riskModel": "Cómo funciona el modelo de riesgo"
-        },
         "theory": {
             "label": "Teoría",
+            "riskModel": "Cómo funciona el modelo de riesgo",
             "pressure": "Presión y profundidad",
             "tissue": "Carga tisular",
             "mValues": "Valores-M",
@@ -1620,6 +1622,12 @@
             "gradientFactorsDesc": "Explora cómo los ajustes GF bajo y GF alto añaden conservadurismo a tu programa de descompresión.",
             "algorithm": "Cómo funciona el algoritmo de descompresión",
             "algorithmDesc": "Sigue de forma interactiva la prueba de ascenso directo, el ancla GF Low y la construcción de cada parada.",
+            "risk": "Riesgo de ED",
+            "riskDesc": "Qué probabilidad hay de enfermedad descompresiva tras tu inmersión, cuándo surge su riesgo y cómo funciona el modelo que calcula ese porcentaje.",
+            "riskLinks": {
+                "overTime": "Riesgo en el tiempo",
+                "model": "Cómo funciona el modelo"
+            },
             "multiGas": "Buceo con varios gases",
             "multiGasDesc": "Descubre cómo pasar a gases ricos en oxígeno durante el ascenso acelera la descompresión.",
             "statusComingSoon": "Próximamente",

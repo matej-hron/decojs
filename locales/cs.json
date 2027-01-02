@@ -1533,6 +1533,12 @@
         },
         "sandbox": {
             "label": "Pískoviště",
+            "groups": {
+                "dives": "Ponory a dekomprese",
+                "tissues": "Jak fungují tkáně a bubliny",
+                "cylinders": "Lahve a plyny"
+            },
+            "risk": "Riziko DCS v čase",
             "deco": "Modelování dekomprese",
             "haldane": "Haldaneova rovnice",
             "schreiner": "Schreinerova rovnice",
@@ -1546,13 +1552,9 @@
             "decoTable": "Dekompresní tabulky SPČR/CMAS",
             "repetitive": "Opakované ponory"
         },
-        "experiments": {
-            "label": "Experimenty",
-            "risk": "Riziko DCS v čase",
-            "riskModel": "Jak funguje model rizika"
-        },
         "theory": {
             "label": "Teorie",
+            "riskModel": "Jak funguje model rizika",
             "pressure": "Tlak a hloubka",
             "tissue": "Sycení tkání",
             "mValues": "M-hodnoty",
@@ -1620,6 +1622,12 @@
             "gradientFactorsDesc": "Prozkoumejte, jak nastavení GF Low a GF High přidává konzervativnost vašemu dekompresnímu plánu.",
             "algorithm": "Jak funguje dekompresní algoritmus",
             "algorithmDesc": "Interaktivně sledujte test přímého výstupu, kotvu GF Low a vznik jednotlivých zastávek.",
+            "risk": "Riziko DCS",
+            "riskDesc": "Jak pravděpodobná je po tvém ponoru dekompresní nemoc, kdy její riziko vzniká a jak funguje model, který to procento počítá.",
+            "riskLinks": {
+                "overTime": "Riziko v čase",
+                "model": "Jak funguje model"
+            },
             "multiGas": "Potápění s více směsmi",
             "multiGasDesc": "Podívejte se, jak přepnutí na směsi bohaté na kyslík během výstupu urychluje dekompresi.",
             "statusComingSoon": "Připravujeme",

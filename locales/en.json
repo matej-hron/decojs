@@ -1533,6 +1533,12 @@
         },
         "sandbox": {
             "label": "Sandbox",
+            "groups": {
+                "dives": "Dives and decompression",
+                "tissues": "How tissues and bubbles work",
+                "cylinders": "Cylinders and gases"
+            },
+            "risk": "DCS risk over time",
             "deco": "Decompression Modelling",
             "haldane": "Haldane Equation",
             "schreiner": "Schreiner Equation",
@@ -1546,13 +1552,9 @@
             "decoTable": "CMAS Decompression Tables",
             "repetitive": "Repetitive Dives"
         },
-        "experiments": {
-            "label": "Experiments",
-            "risk": "DCS risk over time",
-            "riskModel": "How the risk model works"
-        },
         "theory": {
             "label": "Theory",
+            "riskModel": "How the risk model works",
             "pressure": "Pressure & Depth",
             "tissue": "Tissue Loading",
             "mValues": "M-Values",
@@ -1620,6 +1622,12 @@
             "gradientFactorsDesc": "Explore how GF Low and GF High settings add conservatism to your decompression schedule.",
             "algorithm": "How the Decompression Algorithm Works",
             "algorithmDesc": "Interactively follow the direct-ascent test, GF Low anchor, and construction of each stop.",
+            "risk": "DCS risk",
+            "riskDesc": "How likely decompression sickness is after your dive, when its risk arises, and how the model behind the percentage works.",
+            "riskLinks": {
+                "overTime": "Risk over time",
+                "model": "How the model works"
+            },
             "multiGas": "Multi-Gas Diving",
             "multiGasDesc": "See how switching to oxygen-rich gases during ascent accelerates decompression.",
             "statusComingSoon": "Coming Soon",
