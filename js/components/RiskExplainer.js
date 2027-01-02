@@ -1,6 +1,7 @@
 /**
  * „Jak funguje model rizika“ (lab/risk-model.html): the risk models of lab/risk.html explained on the reader's
- * own dive, the trial dives behind them and how the constants were learned. Czech only for now.
+ * own dive, the trial dives behind them and how the constants were learned.
+ * Texts: `riskModel` in locales/, redrawn when the language changes.
  * Equations: js/risk/riskModel.js. Trial dives: data/risk-trials.json.
  */
 
@@ -10,46 +11,46 @@ import {
 import { hasHelium, neduDive, setupDive, valueAt } from '../risk/riskDive.js';
 import { getDiveSetupPressurePerMeter } from '../diveSetup.js';
 import { loadCurrentProfile, loadProfiles } from '../sandboxProfiles.js';
-import { fmtNum } from '../format.js';
+import { currentLang, fmtNum } from '../format.js';
+import { translate } from '../i18n.js';
 
 const NBSP = '\u00a0';
 const METRES_PER_FOOT = 0.3048;
 /** Minutes after surfacing that the charts show. */
 const SHOWN_AFTER = 240;
-const TISSUES = ['Rychlá tkáň', 'Střední tkáň', 'Pomalá tkáň'];
+const TISSUES = ['fast', 'middle', 'slow'];
 const COLORS = ['var(--risk-fast)', 'var(--risk-middle)', 'var(--risk-slow)'];
 const SATURATION = ['ASATEDU', 'ASATNSM', 'ASATNMR'];
 
-/** What the reports say about the 14 data sets of Parker 1992. */
-const TRIALS = {
-    EDU885A: 'Vzduch, dlouhé ponory se zastávkami, studená voda a práce, 1984',
-    DC4W: 'Kanada: vzduch ve vodě až do 81 m, 1978–1986',
-    SUBX87: 'Únik z ponorky u Norska: až 184 m, pod 2 minuty, 1987',
-    NMRNSW: '19 m bez zastávek, 80 minut až 6 hodin, 1988–1989',
-    EDU885AR: 'Opakované ponory na vzduch, studená voda a práce, 1984',
-    DC4WR: 'Kanada: opakované ponory na vzduch ve vodě',
-    NMR8697: 'Nitrox s málo i hodně kyslíku, 30 až 240 minut',
-    EDU885M: 'Přístroj Mk-15 se stálým tlakem kyslíku, 1984',
-    EDU885S: 'Střídání vzduchu a Mk-15, 1984',
-    EDU1180S: 'Mk-15: delší ponory s kratší dekompresí, 1978',
-    EDU184: 'Mk-15: opakované ponory s prací, 1980 a 1982',
-    ASATEDU: 'Dny pod tlakem v hloubce 15 až 18 m, 1979–1988',
-    ASATNSM: 'Dny pod tlakem v hloubce 8 až 41 m, 1977–1988',
-    ASATNMR: 'Dny pod tlakem v hloubce 6 až 7 m, 1986 a 1988'
-};
+/** The 14 data sets of Parker 1992 in the order of the page. What the reports say about them is in locales/. */
+const TRIALS = [
+    'EDU885A', 'DC4W', 'SUBX87', 'NMRNSW', 'EDU885AR', 'DC4WR', 'NMR8697', 'EDU885M', 'EDU885S', 'EDU1180S', 'EDU184', ...SATURATION
+];
 
-const num = (value, decimals = 1) => fmtNum(value, decimals, 'cs');
+/** Text of the page in the current language, with {names} filled in. */
+const t = (key, values = {}) => translate(`riskModel.${key}`, key).replace(/\{(\w+)\}/g, (gap, name) => values[name] ?? gap);
+/** The form of a counted noun: `persons.one`, `persons.few`... */
+const counted = (key, n) => {
+    const form = new Intl.PluralRules(currentLang()).select(n);
+    return t(`${key}.${['one', 'few'].includes(form) ? form : 'other'}`, { n });
+};
+const tissueName = i => t(`tissue.${TISSUES[i]}`);
+const tissueShort = i => t(`short.${TISSUES[i]}`);
+const num = (value, decimals = 1) => fmtNum(value, decimals);
 const percent = (share, decimals = 1) => `${num(share * 100, decimals)}${NBSP}%`;
 /** Two significant digits, for the small gains. */
 const significant = value => num(value, 1 - Math.floor(Math.log10(value)));
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
-/** No line may end with a one-letter preposition. */
-const tidy = text => text.replace(/(?<=[\s(>„]|^)([kKsSvVzZoOuUaAiI]) /g, `$1${NBSP}`).replace(/(\d) (?=(m|min|minut|h|bar|baru|lidí|ponorů)\b)/g, `$1${NBSP}`);
+/** A number stays with its unit, and no line of Czech may end with a one-letter preposition. */
+function tidy(text) {
+    const units = text.replace(/(\d) (?=(m|min|h|bar)\b)/g, `$1${NBSP}`);
+    return currentLang() === 'cs' ? units.replace(/(?<=[\s(>„]|^)([kKsSvVzZoOuUaAiI]) /g, `$1${NBSP}`) : units;
+}
 
 function duration(minutes) {
     const whole = Math.round(minutes);
     if (whole < 120) return `${whole}${NBSP}min`;
-    if (whole >= 2880) return `${num(whole / 1440, 1)}${NBSP}dne`;
+    if (whole >= 2880) return t('days', { n: num(whole / 1440, 1) });
     return `${Math.floor(whole / 60)}${NBSP}h${whole % 60 ? `${NBSP}${whole % 60}${NBSP}min` : ''}`;
 }
 
@@ -122,15 +123,14 @@ export function initRiskExplainer(root, trialsLoading) {
         model: MODELS[asked.get('model')] ? asked.get('model') : 'parker1992',
         curve: 'line', map: 'parker', time: 0, metabolic: 0, depth: 0, bottomTime: 0, record: 0
     };
+    const atStart = () => t('learningNow.start');
+    state.learning = atStart;
     const parker = MODELS.parker1992;
     let gains = [...parker.gains];
     let model;
     let run;
     let guesses;
     let trials;
-
-    $('ownError').hidden = !own.error;
-    $('ownError').textContent = own.error ?? '';
 
     const at = time => {
         let low = 0;
@@ -159,6 +159,20 @@ export function initRiskExplainer(root, trialsLoading) {
         drawAll();
     }
 
+    function nameCharts() {
+        for (const element of root.querySelectorAll('[data-aria]')) element.setAttribute('aria-label', t(`aria.${element.dataset.aria}`));
+    }
+
+    /** Everything again in another language. */
+    function translatePage() {
+        nameCharts();
+        drawChoices();
+        drawTexts();
+        if (trials) drawTrials();
+        if (state.failed) write('recordFact', t('record.failed'));
+        drawAll();
+    }
+
     function drawAll() {
         drawMoment();
         drawSlope();
@@ -175,10 +189,10 @@ export function initRiskExplainer(root, trialsLoading) {
 
     function drawChoices() {
         const options = {
-            dive: [...(own.dive ? [['own', 'Tvůj ponor']] : []), ['shallow', 'Pokus: mělké zastávky'], ['deep', 'Pokus: hluboké zastávky']],
+            dive: [...(own.dive ? [['own', t('choice.own')]] : []), ['shallow', t('choice.shallow')], ['deep', t('choice.deep')]],
             model: Object.entries(MODELS).map(([id, { name }]) => [id, name]),
-            curve: [['line', 'Přímka, jak to má model'], ['curve', 'Křivka, jako u Bühlmanna']],
-            map: [['parker', 'Parkerových 2383 ponorů'], ['noStop', '1629 ponorů bez zastávek']]
+            curve: [['line', t('choice.line')], ['curve', t('choice.curve')]],
+            map: [['parker', t('choice.parker')], ['noStop', t('choice.noStop')]]
         };
         for (const row of root.querySelectorAll('[data-choices]')) {
             const name = row.dataset.choices;
@@ -189,6 +203,8 @@ export function initRiskExplainer(root, trialsLoading) {
     // ---- Texts that depend on the dive and the model ---------------------------------------------------------
 
     function drawTexts() {
+        $('ownError').hidden = !own.error;
+        $('ownError').textContent = own.error ? t(own.error) : '';
         drawLineFormula();
         drawRiskFormula();
         const dive = dives[state.dive];
@@ -197,38 +213,37 @@ export function initRiskExplainer(root, trialsLoading) {
         const share = i => percent(last[i] / total * run.probability, 2);
         const chip = (text, tissue) => `<span class="chip" style="--key: ${tissue === undefined ? 'var(--border-strong)' : COLORS[tissue]}">${text}</span>`;
         $('total').textContent = percent(run.probability);
-        write('totalText', `je riziko DCS podle modelu ${model.name}. ${dive.name}: ${dive.text}. Klepni na to, co chceš vysvětlit, nebo čti odshora.`);
-        write('barText', `<b>${percent(run.probability)}</b> ${dive.name}`);
+        write('totalText', t('total.text', { model: model.name, name: t(dive.name), text: dive.text() }));
+        write('barText', `<b>${percent(run.probability)}</b> ${t(dive.name)}`);
         const back = new URLSearchParams({ dive: state.dive, model: state.model });
         $('back').href = `risk.html?${back}`;
         $('jumps').innerHTML = [
-            ['soucet', 'Celé procento', 'Jak vzniklo?'],
-            ...TISSUES.map((name, i) => [i === 1 ? 'primka' : 'tkane', `<span class="swatch" style="--key: ${COLORS[i]}"></span>${name}: ${share(i)}`, i === 1 ? 'Proč klesá po přímce?' : 'Co je to za tkáň?']),
-            ['konstanty', 'Čísla v modelu', 'Odkud jsou?'],
-            ['data', 'Pokusné ponory', 'Na čem se učil?'],
-            ['chyba', 'Chyba a váhy', 'Jak se učil?'],
-            ['mapa', 'Podobné ponory', 'Je tvůj mezi nimi?'],
-            ['nevi', 'Jistota', 'Co model neví?']
+            ['soucet', t('jump.total'), t('jump.totalAsk')],
+            ...TISSUES.map((_, i) => [i === 1 ? 'primka' : 'tkane', `<span class="swatch" style="--key: ${COLORS[i]}"></span>${tissueName(i)}: ${share(i)}`, t(i === 1 ? 'jump.lineAsk' : 'jump.tissueAsk')]),
+            ['konstanty', t('jump.numbers'), t('jump.numbersAsk')],
+            ['data', t('jump.trials'), t('jump.trialsAsk')],
+            ['chyba', t('jump.error'), t('jump.errorAsk')],
+            ['mapa', t('jump.similar'), t('jump.similarAsk')],
+            ['nevi', t('jump.certainty'), t('jump.certaintyAsk')]
         ].map(([id, what, question]) => `<li><a href="#${id}"><span>${what}</span><span>${question}</span></a></li>`).join('');
 
         write('longestTissue', longestAnswer());
         const before = run.accumulated[at(run.surfacing)];
         const after = total > 0 ? 1 - (before[0] + before[1] + before[2]) / total : 0;
-        write('afterSurfacing', `U tohoto ponoru asi ${percent(after, 0)}. V tkáních je i po vynoření plyn navíc a odchází z nich ještě hodiny. Přesné rozdělení v čase ale ber s rezervou. Model se učil z doby, kdy se příznaky ozvaly, ne kdy škoda vznikla.`);
+        write('afterSurfacing', t('after', { share: percent(after, 0) }));
 
-        $('learned').textContent = `${model.learned}${NBSP}čísel`;
+        $('learned').textContent = t('origin.numbers', { n: model.learned });
         const threshold = model.thresholds[2];
         const lineEnds = `${num(model.crossover * FSW, 3)}${NBSP}bar`;
         for (const element of root.querySelectorAll('[data-line-ends]')) element.textContent = lineEnds;
         $('origin').innerHTML = [
-            ['Ponor: hloubka, čas, plyn', 'Z dat nic, to je vstup'],
-            ['Tři tkáně se sytí a vysycují', `Z dat: poločasy tří tkání a přesycení, při kterém střední tkáň přechází z přímky na křivku<br>${model.timeConstants.map((t, i) => chip(duration(t * Math.LN2), i)).join('')}${chip(`přechod při ${lineEnds}`, 1)}`],
-            ['Přesycení se vydělí okolním tlakem', threshold ? `Z dat: od jakého přesycení se riziko začne počítat, jen u pomalé tkáně<br>${chip(`${num(threshold * FSW, 3)} bar`, 2)}` : 'Z dat nic'],
-            ['Krát váha, a je z toho riziko za minutu', `Z dat: tři váhy, v desetitisícinách<br>${model.gains.map((gain, i) => chip(num(gain * 1e4, 1), i)).join('')}`],
-            ['Sečíst a převést na procento, 1 − e<sup>−<var>R</var></sup>', 'Z dat nic']
+            [t('origin.dive'), t('origin.input')],
+            [t('origin.tissues'), `${t('origin.tissuesData')}<br>${model.timeConstants.map((constant, i) => chip(duration(constant * Math.LN2), i)).join('')}${chip(t('origin.crossover', { pressure: lineEnds }), 1)}`],
+            [t('origin.ratio'), threshold ? `${t('origin.threshold')}<br>${chip(`${num(threshold * FSW, 3)} bar`, 2)}` : t('origin.nothing')],
+            [t('origin.weight'), `${t('origin.weightData')}<br>${model.gains.map((gain, i) => chip(num(gain * 1e4, 1), i)).join('')}`],
+            [t('origin.sum'), t('origin.nothing')]
         ].map(([physics, data]) => `<li><div>${tidy(physics)}</div><div>${tidy(data)}</div></li>`).join('');
-        write('trainedOn', `${model.name} se učil na ${model.dives} ponorech, ve kterých bylo ${model.cases} případů DCS.`
-            + (state.model === 'howle2017' ? ' Jeho seznam ponorů nemáme. Níž proto ukazujeme Parkerův.' : ' Přesně tyhle ponory vidíš o kousek níž.'));
+        write('trainedOn', `${t('trained.text', { model: model.name, dives: model.dives, cases: model.cases })} ${t(state.model === 'howle2017' ? 'trained.howle' : 'trained.parker')}`);
     }
 
     /** Minutes after surfacing for which a tissue stays above ambient pressure. */
@@ -245,7 +260,9 @@ export function initRiskExplainer(root, trialsLoading) {
 
     const breathedAtSurface = () => 0.7902 * dives[state.dive].surfacePressure + model.metabolic * FSW;
 
-    const pressure = index => `<var>p</var><sub>${index}</sub>`;
+    /** Time constant = half-time / ln 2. */
+    const ln2 = () => num(Math.LN2, 3);
+    const pressure = (index, more = '') => `<var>p</var><sub>${t(`index.${index}`)}${more}</sub>`;
     const terms = (id, rows) => { $(id).innerHTML = rows.map(([symbol, meaning]) => `<dt>${symbol}</dt><dd>${tidy(meaning)}</dd>`).join(''); };
 
     /** Gas pressure along the line and along the curve, with the numbers of this dive at the surface. */
@@ -258,16 +275,17 @@ export function initRiskExplainer(root, trialsLoading) {
         const constant = model.timeConstants[1];
         const perMinute = (boundary - breathed) / constant;
         terms('lineTerms', [
-            [pressure('tk,0'), `tlak inertního plynu v tkáni na začátku, ${num(start, 2)} bar`],
-            [pressure('dýchaný'), `dýchaný tlak na hladině, ${num(breathed, 3)} bar`],
-            [pressure('hranice'), `hranice na hladině, ${num(boundary, 3)} bar`],
-            ['<var>τ</var>', `časová konstanta, ${num(constant * Math.LN2, 0)} min / 0,693 = ${num(constant, 1)} min`],
-            ['<var>t</var>', 'čas v minutách']
+            [pressure('tissue', ',0'), t('lineTerm.start', { value: num(start, 2) })],
+            [pressure('breathed'), t('lineTerm.breathed', { value: num(breathed, 3) })],
+            [pressure('crossover'), t('lineTerm.crossover', { value: num(boundary, 3) })],
+            ['<var>τ</var>', t('lineTerm.constant', { halfTime: num(constant * Math.LN2, 0), ln2: ln2(), value: num(constant, 1) })],
+            ['<var>t</var>', t('lineTerm.time')]
         ]);
-        const hour = limit => `${num(tissueAfter(start, breathed, surfacePressure, 60, constant, limit), 2)} bar`;
-        write('lineExample', start > boundary
-            ? `Přímka: ${pressure('tk')} = ${num(start, 2)} − ${num(perMinute, 5)} · <var>t</var>. Za hodinu klesne na ${hour(crossover)}, po křivce by to bylo ${hour(null)}. Hranici přímka protne za (${num(start, 2)} − ${num(boundary, 3)}) / ${num(perMinute, 5)} ≈ ${duration((start - boundary) / perMinute)}. Zbytek jde po křivce.`
-            : 'U tohoto ponoru je tkáň po vynoření pod hranicí, takže klesá po křivce od začátku.');
+        const hour = limit => num(tissueAfter(start, breathed, surfacePressure, 60, constant, limit), 2);
+        write('lineExample', start > boundary ? t('lineExample.line', {
+            formula: `${pressure('tissue')} = ${num(start, 2)} − ${num(perMinute, 5)} · <var>t</var>`, line: hour(crossover), curve: hour(null),
+            sum: `(${num(start, 2)} − ${num(boundary, 3)}) / ${num(perMinute, 5)}`, time: duration((start - boundary) / perMinute)
+        }) : t('lineExample.curve'));
     }
 
     /** From gas pressure to the percentage, with the middle tissue after surfacing worked out. */
@@ -275,13 +293,13 @@ export function initRiskExplainer(root, trialsLoading) {
         const { surfacePressure } = dives[state.dive];
         const threshold = model.thresholds[2] * FSW;
         const term = index => `<span class="term">${pressure(index)}</span>`;
-        $('rateFormula').innerHTML = `<var>r</var> = <var>w</var> · (${term('tk')} − ${term('okol')}${threshold ? ` − ${term('práh')}` : ''}) / ${term('okol')}`;
+        $('rateFormula').innerHTML = `<var>r</var> = <var>w</var> · (${term('tissue')} − ${term('ambient')}${threshold ? ` − ${term('threshold')}` : ''}) / ${term('ambient')}`;
         terms('riskTerms', [
-            ['<var>r</var>', 'riziko, které přibude za minutu'],
-            [pressure('tk'), 'tlak inertního plynu v tkáni'],
-            [pressure('okol'), 'okolní tlak'],
-            ...(threshold ? [[pressure('práh'), `přesycení, od kterého se riziko začne počítat: pomalá tkáň ${num(threshold, 3)} bar, ostatní 0`]] : []),
-            ['<var>w</var>', `váha za minutu: ${model.gains.map((gain, i) => `${TISSUES[i].split(' ')[0].toLowerCase()} ${significant(gain)}`).join(', ')}`]
+            ['<var>r</var>', t('riskTerm.rate')],
+            [pressure('tissue'), t('riskTerm.tissue')],
+            [pressure('ambient'), t('riskTerm.ambient')],
+            ...(threshold ? [[pressure('threshold'), t('riskTerm.threshold', { value: num(threshold, 3) })]] : []),
+            ['<var>w</var>', t('riskTerm.weight', { list: model.gains.map((gain, i) => `${tissueShort(i)} ${significant(gain)}`).join(', ') })]
         ]);
         const surfaced = at(run.surfacing);
         const last = run.accumulated.at(-1);
@@ -291,12 +309,13 @@ export function initRiskExplainer(root, trialsLoading) {
         const gone = timeAbove(1, model.crossover * FSW);
         const triangle = over * gone / 2;
         const shape = Math.abs(triangle / area - 1) < 0.02
-            ? `Přesycení klesne z ${num(over, 2)} bar na nulu za ${num(gone, 0)} min. Plocha pod ním je skoro trojúhelník: ${num(over, 2)} · ${num(gone, 0)} / 2 ≈ ${num(area, 0)} bar·min.`
-            : `Plocha pod přesycením je ${num(area, 0)} bar·min.`;
-        write('riskExample', area < 1
-            ? 'U tohoto ponoru střední tkáň po vynoření nemá skoro žádné přesycení.'
-            : `Příklad, střední tkáň po vynoření z tohoto ponoru. ${shape} Z toho <var>R</var> = ${significant(model.gains[1])} · ${num(area, 0)} / ${num(surfacePressure, 3)} ≈ ${num(summed, 4)} a riziko je ${percent(-Math.expm1(-summed), 2)}.`);
-        write('riskTotal', `Celý ponor a všechny tkáně: <var>R</var> = ${last.map(value => num(value, 4)).join(' + ')} ≈ ${num(last[0] + last[1] + last[2], 4)} a riziko je <b>${percent(run.probability)}</b>.`);
+            ? t('riskExample.triangle', { over: num(over, 2), minutes: num(gone, 0), area: num(area, 0) }) : t('riskExample.area', { area: num(area, 0) });
+        write('riskExample', area < 1 ? t('riskExample.nothing') : t('riskExample.text', {
+            shape, formula: `<var>R</var> = ${significant(model.gains[1])} · ${num(area, 0)} / ${num(surfacePressure, 3)} ≈ ${num(summed, 4)}`, risk: percent(-Math.expm1(-summed), 2)
+        }));
+        write('riskTotal', t('riskExample.total', {
+            formula: `<var>R</var> = ${last.map(value => num(value, 4)).join(' + ')} ≈ ${num(last[0] + last[1] + last[2], 4)}`, risk: percent(run.probability)
+        }));
     }
 
     /** Which tissue stays above ambient pressure the longest, and how much of that is the straight line. */
@@ -304,19 +323,15 @@ export function initRiskExplainer(root, trialsLoading) {
         const times = [timeAbove(0, null), timeAbove(1, model.crossover * FSW), timeAbove(2, null)];
         const curve = timeAbove(1, null);
         const longest = times.indexOf(Math.max(...times));
-        if (!times[longest]) return 'U tohoto ponoru žádná, po vynoření už nad okolním tlakem není ani jedna.';
-        const line = '<a href="#primka">po přímce</a>';
-        const first = `U tohoto ponoru ${TISSUES[longest].toLowerCase()}. Nad okolním tlakem bude ještě ${duration(times[longest])} po vynoření.`;
-        let reason = '';
+        if (!times[longest]) return t('longest.none');
+        const answer = [t('longest.first', { tissue: tissueShort(longest), time: duration(times[longest]) })];
         if (times[1] > curve && longest === 1) {
             const next = times[2] > times[0] ? 2 : 0;
-            reason = times[next] > curve
-                ? ` Hlavní důvod je, že se jako jediná vysycuje ${line}. Po křivce by na okolní tlak klesla už za ${duration(curve)} a nejdéle by vydržela ${TISSUES[next].toLowerCase()}, ${duration(times[next])}.`
-                : ` Tak dlouho proto, že se jako jediná vysycuje ${line}. Po křivce by byla taky poslední, ale už za ${duration(curve)}.`;
-        } else if (times[1] > curve) {
-            reason = ` Střední vydrží ${duration(times[1])}, a to hlavně proto, že se jako jediná vysycuje ${line}. Po křivce by to bylo jen ${duration(curve)}.`;
-        }
-        return `${first}${reason} Pozor, pod okolním tlakem ještě neznamená vysycená. Úplné vysycení trvá nejdéle pomalé tkáni.`;
+            answer.push(times[next] > curve
+                ? t('longest.reasonNext', { curve: duration(curve), next: tissueShort(next), time: duration(times[next]) })
+                : t('longest.reasonStill', { curve: duration(curve) }));
+        } else if (times[1] > curve) answer.push(t('longest.reasonMiddle', { time: duration(times[1]), curve: duration(curve) }));
+        return [...answer, t('longest.caution')].join(' ');
     }
 
     // ---- One moment of the dive ------------------------------------------------------------------------------
@@ -325,7 +340,7 @@ export function initRiskExplainer(root, trialsLoading) {
         const dive = dives[state.dive];
         const moment = at(state.time);
         const max = shownUntil();
-        const until = state.time <= run.surfacing + 0.05 ? `${duration(state.time)} od začátku` : `${duration(state.time - run.surfacing)} po vynoření`;
+        const until = state.time <= run.surfacing + 0.05 ? t('moment.fromStart', { time: duration(state.time) }) : t('moment.afterSurfacing', { time: duration(state.time - run.surfacing) });
         for (const element of root.querySelectorAll('[data-moment]')) element.textContent = until;
         for (const input of root.querySelectorAll('[data-time]')) {
             input.value = state.time / max * 1000;
@@ -337,9 +352,9 @@ export function initRiskExplainer(root, trialsLoading) {
         for (const input of root.querySelectorAll('[data-time]')) alignSlider(input, p);
         const points = dive.waypoints.map(({ time, depth }) => [p.x(time), p.y(depth)]);
         const depthNow = (run.ambient[moment] - dive.surfacePressure) / dive.pressurePerMetre;
-        $('profile').innerHTML = `${axes(p, hourTicks(max, p.right < 480), [0, deepest].map(depth => [depth, `${Math.round(depth)}`]), 'Čas od začátku ponoru', 'Hloubka (m)')}<path d="${path(points)}Z" fill="var(--risk-middle)" opacity="0.16"/>
+        $('profile').innerHTML = `${axes(p, hourTicks(max, p.right < 480), [0, deepest].map(depth => [depth, `${Math.round(depth)}`]), t('axis.fromStart'), t('axis.depth'))}<path d="${path(points)}Z" fill="var(--risk-middle)" opacity="0.16"/>
             <path d="${path([...points, [p.right, p.y(0)]])}" fill="none" stroke="var(--brand)" stroke-width="2"/>
-            ${ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"')}${label(p.x(run.surfacing) + 6, p.bottom - 8, 'vynoření', 'start')}
+            ${ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"')}${label(p.x(run.surfacing) + 6, p.bottom - 8, t('surfacing'), 'start')}
             ${pointer(p.x(state.time), p)}${dot(p.x(state.time), p.y(depthNow), 'var(--text)', 6)}`;
 
         const ambient = run.ambient[moment];
@@ -348,17 +363,17 @@ export function initRiskExplainer(root, trialsLoading) {
         const highest = ambient > dive.surfacePressure * 1.6
             ? Math.max(...run.ambient) + 0.3 : Math.max(dive.surfacePressure * 1.6, ambient * 1.2, ...pressures.map(value => value * 1.03));
         const width = value => `${clamp(value / highest * 100, 0, 100)}%`;
-        $('tubes').innerHTML = `${TISSUES.map((name, i) => {
+        $('tubes').innerHTML = `${TISSUES.map((_, i) => {
             const over = pressures[i] - ambient;
-            return `<div class="tube" style="--key: ${COLORS[i]}"><div><span class="swatch"></span>${name}<br><span class="why-note">poločas ${duration(model.timeConstants[i] * Math.LN2)}</span></div>
+            return `<div class="tube" style="--key: ${COLORS[i]}"><div><span class="swatch"></span>${tissueName(i)}<br><span class="why-note">${t('tube.halfTime', { time: duration(model.timeConstants[i] * Math.LN2) })}</span></div>
                 <div class="tube-gas"><i style="width: ${width(Math.min(pressures[i], ambient))}"></i><i style="left: ${width(ambient)}; width: ${width(Math.max(over, 0))}"></i><b style="left: ${width(ambient)}"></b></div>
-                <div class="tube-over">${over > 0.0005 ? `<strong>o${NBSP}${num(over, 2)}${NBSP}bar víc</strong>` : 'pod okolním tlakem'}</div></div>`;
-        }).join('')}<p class="why-note">Okolní tlak ${num(ambient, 2)}${NBSP}bar. Pruh sahá do${NBSP}${num(highest, 1)}${NBSP}bar.</p>`;
+                <div class="tube-over">${over > 0.0005 ? `<strong>${tidy(t('tube.over', { value: num(over, 2) }))}</strong>` : t('tube.under')}</div></div>`;
+        }).join('')}<p class="why-note">${t('tube.note', { ambient: num(ambient, 2), highest: num(highest, 1) })}</p>`;
 
         drawRate(max);
         const now = Math.round(probabilityOf(run.accumulated[moment]) * 1000);
         $('people').innerHTML = Array.from({ length: 1000 }, (_, i) => `<i${i < now ? ' class="ill"' : ''}></i>`).join('');
-        write('peopleText', `Z 1000 takových ponorů by se příznaky do této chvíle objevily asi u <b>${now}</b>. Do 24 hodin po vynoření u ${Math.round(run.probability * 1000)}, tedy ${percent(run.probability)}. Je to odhad modelu, ne výsledek pokusu.`);
+        write('peopleText', t('people', { now, all: Math.round(run.probability * 1000), risk: percent(run.probability) }));
     }
 
     function drawRate(max) {
@@ -385,7 +400,7 @@ export function initRiskExplainer(root, trialsLoading) {
             return shapes;
         });
         $('rate').innerHTML = areas.join('')
-            + axes(p, hourTicks(max, p.right < 480), ticks(0, top, step, value => num(value, step < 0.1 ? 2 : 1)), 'Čas od začátku ponoru', 'Riziko (% za hodinu)')
+            + axes(p, hourTicks(max, p.right < 480), ticks(0, top, step, value => num(value, step < 0.1 ? 2 : 1)), t('axis.fromStart'), t('axis.rate'))
             + ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"') + pointer(p.x(state.time), p);
     }
 
@@ -406,7 +421,7 @@ export function initRiskExplainer(root, trialsLoading) {
             if (last?.depth === point.depth && last.gas === gasName(gas)) last.time = next.time;
             else places.push({ depth: point.depth, gas: gasName(gas), time: next.time });
         });
-        return [...places, { depth: 0, gas: 'vzduch', time: run.surfacing + 1 }];
+        return [...places, { depth: 0, gas: t('dive.air'), time: run.surfacing + 1 }];
     }
 
     /** What decides the slope at a moment of the dive: boundary, breathed pressure and the gas in the tissue. */
@@ -447,35 +462,35 @@ export function initRiskExplainer(root, trialsLoading) {
         const scale = value => num(value, step < 0.1 ? 2 : step < 1 ? 1 : 0);
         const now = all[Math.min(moment, all.length - 1)];
         const steady = [[p.x(state.slopeTime), p.y(now.gas)], [p.x(max), p.y(now.gas + now.change * (max - state.slopeTime))]];
-        $('slope').innerHTML = axes(p, hourTicks(max, p.right < 480).length > 2 ? hourTicks(max, p.right < 480) : ticks(0, max, 20, value => `${value}${NBSP}min`), ticks(bottom, top, step, scale), 'Čas od začátku ponoru', 'Tlak (bar)')
+        $('slope').innerHTML = axes(p, hourTicks(max, p.right < 480).length > 2 ? hourTicks(max, p.right < 480) : ticks(0, max, 20, value => `${value}${NBSP}min`), ticks(bottom, top, step, scale), t('axis.fromStart'), t('axis.pressure'))
             + `<clipPath id="slopeClip"><rect x="${px(p.left)}" y="${px(p.top)}" width="${px(p.right - p.left)}" height="${px(p.bottom - p.top)}"/></clipPath><g clip-path="url(#slopeClip)">
             <path d="${path([...points('boundary'), ...points('breathed').reverse()])}Z" fill="var(--soft)" opacity="0.2"/>`
             + stroke(points('breathed'), 'stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"') + stroke(points('boundary'), 'stroke="var(--text)" stroke-width="2"')
             + stroke(steady, 'stroke="var(--risk-middle)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"') + '</g>'
             + stroke(gas, 'stroke="var(--risk-middle)" stroke-width="3" stroke-dasharray="6 5"') + straight.map(line => stroke(line, 'stroke="var(--risk-middle)" stroke-width="3"')).join('')
-            + ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"') + label(p.x(run.surfacing) + 6, p.bottom - 8, 'vynoření', 'start')
+            + ruler(p.x(run.surfacing), p.top, p.x(run.surfacing), p.bottom, 'stroke-dasharray="4 4"') + label(p.x(run.surfacing) + 6, p.bottom - 8, t('surfacing'), 'start')
             + pointer(p.x(state.slopeTime), p) + dot(p.x(state.slopeTime), p.y(now.gas), 'var(--risk-middle)');
 
         const depth = (run.ambient[moment] - dive.surfacePressure) / dive.pressurePerMetre;
-        const where = depth < 0.05 ? 'na hladině' : `hloubka ${num(depth, depth % 1 < 0.05 || depth % 1 > 0.95 ? 0 : 1)}${NBSP}m`;
+        const where = depth < 0.05 ? t('slope.surface') : t('slope.depth', { depth: num(depth, depth % 1 < 0.05 || depth % 1 > 0.95 ? 0 : 1) });
         $('slopeMoment').textContent = `${duration(state.slopeTime)}, ${where}`;
         $('slopeTime').value = state.slopeTime / max * 1000;
         $('slopeTime').setAttribute('aria-valuetext', $('slopeMoment').textContent);
         const sum = `(${num(now.boundary, 3)} − ${num(now.breathed, 3)})${NBSP}bar / ${num(model.timeConstants[1], 1)}${NBSP}min`;
         if (now.straight) {
-            write('slopeFact', `Ubývá ${num(now.perMinute * 60, 2)}${NBSP}bar za hodinu, po přímce`);
-            write('slopeText', `Sklon: ${sum} = ${num(now.perMinute, 4)}${NBSP}bar za minutu. V tkáni je teď ${num(now.gas, 2)}${NBSP}bar, ale do výpočtu to nevstupuje.`);
+            write('slopeFact', t('slope.lineFact', { rate: num(now.perMinute * 60, 2) }));
+            write('slopeText', t('slope.lineText', { sum, rate: num(now.perMinute, 4), gas: num(now.gas, 2) }));
         } else {
-            write('slopeFact', `${now.change > 0 ? 'Přibývá' : 'Ubývá'} ${num(Math.abs(now.change) * 60, 2)}${NBSP}bar za hodinu, po křivce`);
-            write('slopeText', `Po křivce je změna za minutu (dýchaný tlak − tlak v tkáni) / časová konstanta, a tak se zpomaluje, jak se k sobě oba tlaky blíží. V tkáni je ${num(now.gas, 2)}${NBSP}bar a hranice je ${num(now.boundary, 2)}${NBSP}bar. Tkáň je pod ní, takže přímka teď neplatí.`);
+            write('slopeFact', t(now.change > 0 ? 'slope.riseFact' : 'slope.fallFact', { rate: num(Math.abs(now.change) * 60, 2) }));
+            write('slopeText', t('slope.curveText', { gas: num(now.gas, 2), boundary: num(now.boundary, 2) }));
         }
         const peak = Math.max(...all.map(({ boundary }) => boundary));
-        write('slopeTerms', `Dýchaný tlak je tlak dusíku ve vdechovaném plynu a k němu plyny z látkové výměny. Časová konstanta střední tkáně je ${num(model.timeConstants[1], 1)}${NBSP}min, tedy její poločas vydělený 0,693. U Bühlmanna má úlohu dýchaného tlaku alveolární tlak ${pressure('alv')}. Ten plyny z látkové výměny neobsahuje a počítá s vodní párou.`);
+        write('slopeTerms', t('slope.terms', { constant: num(model.timeConstants[1], 1), ln2: ln2(), alveolar: '<var>p</var><sub>alv</sub>' }));
         drawGap();
-        write('slopeNote', [bottom ? `Osa tlaku začíná na ${scale(bottom)}${NBSP}bar, aby byly vidět i malé změny sklonu.` : '', peak > top ? `Na dně je hranice mimo graf, nejvýš ${num(peak, 2)}${NBSP}bar.` : ''].join(' ').trim());
-        $('slopeTable').innerHTML = `<table><thead><tr><th scope="col">Hloubka a${NBSP}plyn</th><th scope="col">Mezera</th><th scope="col">Úbytek za hodinu</th></tr></thead><tbody>${restingPlaces().map(({ depth: level, gas: name, time }) => {
+        write('slopeNote', [bottom ? t('slope.axisNote', { bottom: scale(bottom) }) : '', peak > top ? t('slope.peakNote', { peak: num(peak, 2) }) : ''].join(' ').trim());
+        $('slopeTable').innerHTML = `<table><thead><tr><th scope="col">${t('table.place')}</th><th scope="col">${t('table.gap')}</th><th scope="col">${t('table.loss')}</th></tr></thead><tbody>${restingPlaces().map(({ depth: level, gas: name, time }) => {
             const { boundary, breathed, perMinute, straight: applies } = slopeAt(at(time));
-            return `<tr><td>${level ? `${num(level, Math.abs(level - Math.round(level)) < 0.05 ? 0 : 1)}${NBSP}m` : 'hladina'}, ${name}</td><td>${num(boundary - breathed, 2)}${NBSP}bar</td><td>${applies ? `${num(perMinute * 60, 2)}${NBSP}bar` : 'tkáň je pod hranicí'}</td></tr>`;
+            return `<tr><td>${level ? `${num(level, Math.abs(level - Math.round(level)) < 0.05 ? 0 : 1)}${NBSP}m` : t('table.surface')}, ${name}</td><td>${num(boundary - breathed, 2)}${NBSP}bar</td><td>${applies ? `${num(perMinute * 60, 2)}${NBSP}bar` : t('table.under')}</td></tr>`;
         }).join('')}</tbody></table>`;
     }
 
@@ -483,10 +498,10 @@ export function initRiskExplainer(root, trialsLoading) {
     function drawGap() {
         const { surfacePressure, pressurePerMetre, gases } = dives[state.dive];
         const [crossover, metabolic] = [model.crossover * FSW, model.metabolic * FSW];
-        const around = pressure('okol');
+        const around = pressure('ambient');
         const signed = value => `${value < 0 ? '−' : '+'} ${num(Math.abs(value), 3)}`;
         const row = (name, share, constant) => `<span>${name}</span><span>= ${num(share, 2)} · ${around}</span><span>${signed(constant)}</span>`;
-        $('gapSum').innerHTML = row(pressure('hranice'), 1, crossover) + row(pressure('dýchaný'), 0.79, metabolic) + row('mezera', 0.21, crossover - metabolic);
+        $('gapSum').innerHTML = row(pressure('crossover'), 1, crossover) + row(pressure('breathed'), 0.79, metabolic) + row(t('gap'), 0.21, crossover - metabolic);
 
         const worked = (depth, n2) => {
             const ambient = surfacePressure + depth * pressurePerMetre;
@@ -496,12 +511,16 @@ export function initRiskExplainer(root, trialsLoading) {
         const stops = restingPlaces().slice(0, -1);
         const metres = depth => num(depth, Math.abs(depth - Math.round(depth)) < 0.05 ? 0 : 1);
         const nitrogen = '<var>f</var><sub>N₂</sub>';
-        write('gapText', `Číslo 0,79 je objemový zlomek dusíku ${nitrogen} ve vzduchu a 0,21 je zbytek, 1,00 − 0,79, tedy hlavně kyslík. Kyslík z vdechovaného plynu model do dýchaného tlaku nepočítá, a proto mezera s hloubkou roste.`
-            + (stops.length ? ` Na první zastávce (${metres(stops[0].depth)} m, ${stops[0].gas}) je ${worked(stops[0].depth, nitrogenOf(stops[0].gas))}, na` : ' Na') + ` hladině ${worked(0, 0.7902)}.`);
-        const other = [...new Set(stops.map(({ gas }) => gas))].filter(name => name !== 'vzduch').map(name => [name, nitrogenOf(name)]);
-        const atSix = n2 => `${num((1 - n2) * (surfacePressure + 6 * pressurePerMetre) + crossover - metabolic, 2)} bar`;
-        write('gapGas', `Pro jiný plyn platí mezera = (1 − ${nitrogen}) · ${around} ${signed(crossover - metabolic)}. ${(other.length ? other : [['EAN50', 0.5]]).map(([name, n2]) =>
-            `${name} má ${nitrogen} = ${num(n2, 2)}, a tak je mezera v 6 m ${atSix(n2)}, na vzduchu jen ${atSix(0.7902)}.`).join(' ')}`);
+        const surface = worked(0, 0.7902);
+        write('gapText', `${t('gapText.why', { n2: num(0.79, 2), symbol: nitrogen, rest: num(0.21, 2), sum: `${num(1, 2)} − ${num(0.79, 2)}` })} ${stops.length
+            ? t('gapText.stop', { depth: metres(stops[0].depth), gas: stops[0].gas, stop: worked(stops[0].depth, nitrogenOf(stops[0].gas)), surface })
+            : t('gapText.surface', { surface })}`);
+        const other = [...new Set(stops.map(({ gas }) => gas))].filter(name => name !== t('dive.air')).map(name => [name, nitrogenOf(name)]);
+        const atSix = n2 => num((1 - n2) * (surfacePressure + 6 * pressurePerMetre) + crossover - metabolic, 2);
+        write('gapGas', [
+            t('gapText.formula', { formula: `${t('gap')} = (1 − ${nitrogen}) · ${around} ${signed(crossover - metabolic)}` }),
+            ...(other.length ? other : [['EAN50', 0.5]]).map(([gas, n2]) => t('gapText.gas', { gas, symbol: nitrogen, n2: num(n2, 2), value: atSix(n2), air: atSix(0.7902) }))
+        ].join(' '));
     }
 
     // ---- The middle tissue after surfacing -------------------------------------------------------------------
@@ -527,7 +546,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('washout').style.display = nothing ? 'none' : '';
         $('washoutFact').hidden = nothing;
         if (nothing) {
-            write('washoutNote', 'U tohoto ponoru střední tkáň po vynoření nemá skoro žádné přesycení, není tedy co kreslit. Zkus jeden z pokusných ponorů nahoře.');
+            write('washoutNote', t('washout.nothing'));
             return;
         }
         const max = Math.min(Math.ceil((line.gone + 60) / 60) * 60, 1440);
@@ -536,13 +555,13 @@ export function initRiskExplainer(root, trialsLoading) {
         const points = ({ over }) => over.slice(0, max / 2 + 1).map((value, i) => [p.x(i * 2), p.y(value)]);
         const chosen = state.curve === 'line' ? line : curve;
         const overAt = ({ over }, part) => over[Math.round(max * part / 2)];
-        $('washout').innerHTML = axes(p, hourTicks(max, p.right < 480), ticks(0, top, niceStep(top, 5), value => num(value, top < 0.3 ? 2 : 1)), 'Čas po vynoření', 'Přesycení (bar)')
+        $('washout').innerHTML = axes(p, hourTicks(max, p.right < 480), ticks(0, top, niceStep(top, 5), value => num(value, top < 0.3 ? 2 : 1)), t('axis.fromSurfacing'), t('axis.supersaturation'))
             + `<path d="${path([[p.left, p.y(0)], ...points(chosen), [p.right, p.y(0)]])}Z" fill="var(--risk-middle)" opacity="0.26"/>
             <path d="${path(points(curve))}" fill="none" stroke="var(--risk-middle)" stroke-width="2.5" stroke-dasharray="6 5"/>
             <path d="${path(points(line))}" fill="none" stroke="var(--risk-middle)" stroke-width="3"/>`
-            + label(p.x(max * 0.42) + 6, p.y(overAt(line, 0.42)) - 10, 'přímka', 'start') + label(p.x(max * 0.13) + 8, p.y(overAt(curve, 0.13)) - 2, 'křivka', 'start');
-        write('washoutFact', `${state.curve === 'line' ? 'Přímka' : 'Křivka'}: ${percent(chosen.risk, 2)} z této tkáně po vynoření`);
-        write('washoutNote', `Na okolní tlak klesne po přímce za ${duration(line.gone)}, po křivce za ${duration(curve.gone)}. Křivku jsme jen vyměnili a ostatní čísla nechali, autoři by je pro ni nastavili znovu.`);
+            + label(p.x(max * 0.42) + 6, p.y(overAt(line, 0.42)) - 10, t('washout.line'), 'start') + label(p.x(max * 0.13) + 8, p.y(overAt(curve, 0.13)) - 2, t('washout.curve'), 'start');
+        write('washoutFact', t(state.curve === 'line' ? 'washout.lineFact' : 'washout.curveFact', { risk: percent(chosen.risk, 2) }));
+        write('washoutNote', t('washout.note', { line: duration(line.gone), curve: duration(curve.gone) }));
     }
 
     // ---- Trial dives ------------------------------------------------------------------------------------------
@@ -560,18 +579,18 @@ export function initRiskExplainer(root, trialsLoading) {
     const total = (rows, key) => rows.reduce((sum, row) => sum + row[key], 0);
 
     function drawTrials() {
-        const sets = Object.entries(TRIALS).map(([code, text]) => {
+        const sets = TRIALS.map(code => {
             const rows = trials.records.filter(record => record.set === code);
-            return { code, text, divers: total(rows, 'divers'), cases: total(rows, 'cases') };
+            return { code, text: t(`trial.${code}`), divers: total(rows, 'divers'), cases: total(rows, 'cases') };
         });
         const largest = Math.max(...sets.map(({ divers }) => divers));
         $('trials').innerHTML = sets.map(({ code, text, divers, cases }) => `<div class="trial">
             <div>${tidy(text)} <span class="why-note">${code}</span></div>
             <div class="trial-size"><i style="width: ${cases / largest * 100}%"></i><i style="width: ${(divers - cases) / largest * 100}%"></i></div>
-            <div class="trial-cases"><strong>${cases} z${NBSP}${divers}</strong><br><span class="why-note">${percent(cases / divers, 0)}</span></div></div>`).join('');
+            <div class="trial-cases"><strong>${t('trialCases', { cases, divers })}</strong><br><span class="why-note">${percent(cases / divers, 0)}</span></div></div>`).join('');
         const saturated = sets.filter(({ code }) => SATURATION.includes(code));
         const share = key => percent(total(saturated, key) / total(sets, key), 0);
-        write('saturationText', `Ponory, které trvaly celé dny (poslední tři řádky). Je jich jen ${share('divers')}, ale patří k nim ${share('cases')} případů DCS. Rekreačním ponorům se nepodobají, a přesto ovlivňují i jejich procento. Hlavně podle nich se nastavila pomalá tkáň.`);
+        write('saturationText', t('saturation', { divers: share('divers'), cases: share('cases') }));
     }
 
     function nextRecord(onlyCases) {
@@ -583,20 +602,22 @@ export function initRiskExplainer(root, trialsLoading) {
 
     function drawRecord() {
         const { set, depth, bottomTime, surfacing, divers, outcome, fine, ill } = trials.records[state.record];
-        const people = divers === 1 ? `1${NBSP}člověk` : divers < 5 ? `${divers}${NBSP}lidé` : `${divers}${NBSP}lidí`;
         const max = Math.max(surfacing * 1.15, ill ?? 0) * 1.05;
         const p = plot($('record'), { x: [0, max], y: [0, depth], top: 26 });
         const step = niceStep(max, 5);
         const hours = max >= 150 ? 60 * Math.max(Math.round(niceStep(max / 60, 5)), 1) : 0;
         const timeTicks = hours ? ticks(0, max, hours, value => `${value / 60}`) : ticks(0, max, step, value => num(value, step < 1 ? 1 : 0));
         const band = outcome === 1 ? `<rect x="${p.x(fine)}" y="${p.top - 8}" width="${Math.max(p.x(ill) - p.x(fine), 3)}" height="${p.bottom - p.top + 8}" fill="var(--case)" opacity="0.3"/>` : '';
-        $('record').innerHTML = `${axes(p, timeTicks, [0, depth].map(value => [value, `${Math.round(value)}`]), `Čas od začátku ponoru (${hours ? 'h' : 'min'})`, 'Hloubka (m)')}${band}<path d="${path([[p.x(0), p.y(0)], [p.x(0), p.y(depth)], [p.x(bottomTime), p.y(depth)]])}" fill="none" stroke="var(--brand)" stroke-width="3"/>
+        $('record').innerHTML = `${axes(p, timeTicks, [0, depth].map(value => [value, `${Math.round(value)}`]), t('axis.fromStartIn', { unit: hours ? 'h' : 'min' }), t('axis.depth'))}${band}<path d="${path([[p.x(0), p.y(0)], [p.x(0), p.y(depth)], [p.x(bottomTime), p.y(depth)]])}" fill="none" stroke="var(--brand)" stroke-width="3"/>
             <path d="${path([[p.x(bottomTime), p.y(depth)], [p.x(surfacing), p.y(0)]])}" fill="none" stroke="var(--brand)" stroke-width="2" stroke-dasharray="5 5"/>
             <path d="${path([[p.x(surfacing), p.y(0)], [p.right, p.y(0)]])}" fill="none" stroke="var(--brand)" stroke-width="3"/>
-            ${outcome === 1 ? label(clamp((p.x(fine) + p.x(ill)) / 2, p.left + 30, p.right - 30), 12, 'příznaky') : ''}`;
-        write('recordFact', `${people}, ${['bez příznaků', 'DCS', 'jen lehké příznaky'][outcome]}`);
+            ${outcome === 1 ? label(clamp((p.x(fine) + p.x(ill)) / 2, p.left + 30, p.right - 30), 12, t('record.symptoms')) : ''}`;
+        write('recordFact', t('record.fact', { people: counted('persons', divers), outcome: t(`record.${['none', 'dcs', 'marginal'][outcome]}`) }));
         const time = minutes => (surfacing < 5 ? `${num(minutes, 1)}${NBSP}min` : duration(minutes));
-        write('recordText', `${set}: ${Math.round(depth)} m, na dně do ${time(bottomTime)}, zpátky na hladině v čase ${time(surfacing)}.${outcome === 1 ? ` V čase ${time(fine)} ještě nic, v čase ${time(ill)} už příznaky.` : ''}`);
+        write('recordText', [
+            t('record.text', { set, depth: Math.round(depth), bottom: time(bottomTime), surface: time(surfacing) }),
+            ...(outcome === 1 ? [t('record.onset', { fine: time(fine), ill: time(ill) })] : [])
+        ].join(' '));
     }
 
     function drawOnset() {
@@ -605,14 +626,14 @@ export function initRiskExplainer(root, trialsLoading) {
             .sort((a, b) => a.to - b.to);
         const narrow = $('onset').clientWidth < 480;
         const p = plot($('onset'), { x: [-720, 1440], y: [0, cases.length], left: 38, right: 26 });
-        $('onset').innerHTML = axes(p, ticks(-720, 1440, narrow ? 720 : 360, value => `${value / 60}${NBSP}h`.replace('-', '−')), [], 'Čas od vynoření', `Záznamy s${NBSP}DCS`)
+        $('onset').innerHTML = axes(p, ticks(-720, 1440, narrow ? 720 : 360, value => `${value / 60}${NBSP}h`.replace('-', '−')), [], t('axis.aroundSurfacing'), t('axis.records'))
             + cases.map(({ from, to }, i) => `<line x1="${px(p.x(clamp(from, -720, 1440)))}" x2="${px(Math.max(p.x(clamp(to, -720, 1440)), p.x(clamp(from, -720, 1440)) + 2))}" y1="${px(p.y(i + 0.5))}" y2="${px(p.y(i + 0.5))}" stroke="var(--case)" stroke-width="1.6"/>`).join('')
-            + `<line x1="${p.x(0)}" x2="${p.x(0)}" y1="${p.top - 6}" y2="${p.bottom}" stroke="var(--text)" stroke-width="2"/>` + label(p.x(0) - 6, p.bottom - 8, 'vynoření', 'end');
+            + `<line x1="${p.x(0)}" x2="${p.x(0)}" y1="${p.top - 6}" y2="${p.bottom}" stroke="var(--text)" stroke-width="2"/>` + label(p.x(0) - 6, p.bottom - 8, t('surfacing'), 'end');
         const sick = total(cases, 'divers');
         const under = total(cases.filter(({ to }) => to <= 0), 'divers');
         let passed = 0;
         const half = cases.find(({ divers }) => (passed += divers) >= sick / 2).to;
-        write('onsetText', `U ${under} ze ${sick} případů přišly příznaky ještě před vynořením, u poloviny nejpozději ${duration(half)} po něm. Některé čárky jsou dlouhé, protože se lékař na příznaky ptal až po několika hodinách. I tohle je důvod, proč model dává většinu rizika až po vynoření. Čárky delší než graf jsou uříznuté.`);
+        write('onsetText', t('onsetText', { under, sick, half: duration(half) }));
     }
 
     // ---- Error and learning ------------------------------------------------------------------------------------
@@ -632,12 +653,14 @@ export function initRiskExplainer(root, trialsLoading) {
         const now = forecastError(probability, divers, cases);
         const well = -Math.log1p(-probability);
         const ill = -Math.log(probability);
-        $('penalty').innerHTML = axes(p, [0.001, 0.003, 0.01, 0.03, 0.1, 0.3].map(value => [value, percent(value, value < 0.01 ? 1 : 0)]), ticks(0, 60, 20, value => `${value}`), 'Předpověď pro každého z 84 lidí', 'Chyba')
+        $('penalty').innerHTML = axes(p, [0.001, 0.003, 0.01, 0.03, 0.1, 0.3].map(value => [value, percent(value, value < 0.01 ? 1 : 0)]), ticks(0, 60, 20, value => `${value}`), t('axis.forecast'), t('axis.error'))
             + `<path d="${path(points)}" fill="none" stroke="var(--brand)" stroke-width="3"/>` + dot(p.x(probability), p.y(now), 'var(--case)');
         $('forecastValue').textContent = percent(probability);
         $('forecast').setAttribute('aria-valuetext', percent(probability));
-        write('penaltyFact', `Chyba ${num(now, 1)}`);
-        write('penaltyText', `Za ${divers - cases} lidí bez DCS po ${num(well, 3)} je to ${num((divers - cases) * well, 1)}, za ${cases} lidi s DCS po ${num(ill, 2)} je to ${num(cases * ill, 1)}. Dohromady ${num(now, 1)}.`);
+        write('penaltyFact', t('penalty.fact', { error: num(now, 1) }));
+        write('penaltyText', t('penalty.text', {
+            well: divers - cases, perWell: num(well, 3), sumWell: num((divers - cases) * well, 1), ill: cases, perIll: num(ill, 2), sumIll: num(cases * ill, 1), error: num(now, 1)
+        }));
     }
 
     const weightText = value => num(value * 1e4, 2);
@@ -652,14 +675,14 @@ export function initRiskExplainer(root, trialsLoading) {
         alignSlider($('weight'), p);
         const now = errorOf(trials.squares, gains);
         const inside = valley.filter(([, error]) => error <= top);
-        $('valley').innerHTML = axes(p, ticks(0, max, 1e-4, value => num(value * 1e4, 0)), ticks(base, top, 10, value => `${value}`), 'Váha střední tkáně (desetitisíciny)', 'Součet chyb')
+        $('valley').innerHTML = axes(p, ticks(0, max, 1e-4, value => num(value * 1e4, 0)), ticks(base, top, 10, value => `${value}`), t('axis.weight'), t('axis.errors'))
             + `<path d="${path(inside.map(([weight, error]) => [p.x(weight), p.y(error)]))}" fill="none" stroke="var(--brand)" stroke-width="3"/>`
             + dot(p.x(Math.min(gains[1], max)), clamp(p.y(now), p.top, p.bottom), 'var(--case)');
         $('weight').value = gains[1] * 1e6;
         $('weightValue').textContent = weightText(gains[1]);
-        write('learningFact', `Součet chyb ${num(now, 1)}`);
-        write('learningText', `Model čeká ${num(expectedCases(trials.squares, gains), 0)} případů DCS, doopravdy jich bylo 55. ${state.learning ?? 'Začínáme s Parkerovými vahami.'}`);
-        $('weights').innerHTML = TISSUES.map((name, i) => `<span class="chip" style="--key: ${COLORS[i]}">${name.replace(' tkáň', '')} ${weightText(gains[i])} <span class="why-note">Parker ${weightText(parker.gains[i])}</span></span>`).join(' ');
+        write('learningFact', t('learningNow.fact', { error: num(now, 1) }));
+        write('learningText', `${t('learningNow.text', { cases: num(expectedCases(trials.squares, gains), 0) })} ${state.learning()}`);
+        $('weights').innerHTML = TISSUES.map((_, i) => `<span class="chip" style="--key: ${COLORS[i]}">${tissueShort(i).replace(/^./, first => first.toUpperCase())} ${weightText(gains[i])} <span class="why-note">Parker ${weightText(parker.gains[i])}</span></span>`).join(' ');
     }
 
     function learn(free, limit) {
@@ -673,13 +696,10 @@ export function initRiskExplainer(root, trialsLoading) {
             steps += 1;
         }
         const now = errorOf(trials.squares, gains);
-        const many = steps === 1 ? '1 krok' : steps < 5 ? `${steps} kroky` : `${steps} kroků`;
-        if (!steps) state.learning = 'Jsme na dně, další krok už nepomůže.';
-        else if (limit === 1) state.learning = `Krok zmenšil chybu o ${num(before - now, 2)}.`;
-        else {
-            state.learning = `Na dno stačily ${many}.`.replace('stačily 1 krok', 'stačil 1 krok').replace(/stačily (\d+) kroků/, 'stačilo $1 kroků');
-            if (free.length > 1) state.learning += ' Rychlá tkáň skončila na nule, tahle data ji k ničemu nepotřebují.';
-        }
+        // Kept as functions: the sentence is written again when the language changes
+        if (!steps) state.learning = () => t('learningNow.done');
+        else if (limit === 1) state.learning = () => t('learningNow.step', { value: num(before - now, 2) });
+        else state.learning = () => [counted('steps', steps), ...(free.length > 1 ? [t('learningNow.fast')] : [])].join(' ');
         drawValley();
     }
 
@@ -694,10 +714,10 @@ export function initRiskExplainer(root, trialsLoading) {
         const rows = all.filter(row => row.bottomTime >= from && row.depth <= 90);
         const p = plot($('map'), { x: [from, to], y: [0, 90], log: true });
         const circle = (row, size, look) => `<circle cx="${px(p.x(row.bottomTime))}" cy="${px(p.y(row.depth))}" r="${px(Math.sqrt(size) * 1.7)}" ${look}/>`;
-        const times = wide ? [[5, 5], [15, 15], [60, '1 h'], [240, '4 h'], [1440, '1 den'], [7200, '5 dnů']] : [5, 10, 20, 40, 90, 180, 360].map(value => [value, value]);
+        const times = wide ? [[5, 5], [15, 15], [60, '1 h'], [240, '4 h'], [1440, t('mapNow.day')], [7200, t('mapNow.days')]] : [5, 10, 20, 40, 90, 180, 360].map(value => [value, value]);
         const box = [p.x(Math.max(state.bottomTime * 0.8, from)), p.x(state.bottomTime * 1.2)];
-        $('map').innerHTML = axes(p, times.map(([value, text]) => [value, `${text}`.replace(' ', NBSP)]), ticks(0, 80, 20, value => `${value}`), wide ? 'Čas na dně (min, hodiny, dny)' : 'Čas na dně (min)', 'Hloubka (m)')
-            + label(p.left + 8, p.y(5) + 4, 'Mělko a krátce:', 'start') + label(p.left + 8, p.y(5) + 21, 'skoro žádná data', 'start')
+        $('map').innerHTML = axes(p, times.map(([value, text]) => [value, `${text}`.replace(' ', NBSP)]), ticks(0, 80, 20, value => `${value}`), t(wide ? 'axis.bottomTimeLong' : 'axis.bottomTime'), t('axis.depth'))
+            + label(p.left + 8, p.y(5) + 4, t('mapNow.emptyOne'), 'start') + label(p.left + 8, p.y(5) + 21, t('mapNow.emptyTwo'), 'start')
             + rows.map(row => circle(row, row.divers, 'fill="var(--soft)" fill-opacity="0.14" stroke="var(--soft)" stroke-opacity="0.7"')).join('')
             + rows.filter(({ cases }) => cases).map(row => circle(row, row.cases, 'fill="var(--case)"')).join('')
             + `<rect x="${box[0]}" y="${p.y(state.depth - 3)}" width="${Math.max(box[1] - box[0], 4)}" height="${p.y(6) - p.y(0)}" rx="4" fill="var(--risk-middle)" fill-opacity="0.2" stroke="var(--text)" stroke-width="2.5"/>`;
@@ -715,11 +735,13 @@ export function initRiskExplainer(root, trialsLoading) {
         $('mapDepthValue').textContent = `${Math.round(state.depth)}${NBSP}m ± 3`;
         $('mapTime').value = Math.log(state.bottomTime / 5) / Math.log(72) * 100;
         $('mapTimeValue').textContent = `${Math.round(state.bottomTime)}${NBSP}min ± 20${NBSP}%`;
-        write('nearFact', divers ? `${cases} DCS z ${divers} ponorů` : 'Tady žádné pokusné ponory nejsou.');
+        write('nearFact', divers ? t('mapNow.fact', { cases, divers }) : t('mapNow.none'));
         const [low, high] = divers ? shareRange(cases, divers) : [];
-        write('nearText', `${divers ? `${divers < 30 ? 'To je málo na jakýkoli závěr. ' : ''}Skutečný podíl může být zhruba od ${percent(low)} do ${percent(high)}.` : 'Model procento klidně spočítá, ale opírá se jen o to, co se děje v jiných hloubkách a časech.'} ${
-            wide ? 'Jsou tu ponory se zastávkami i bez nich, na vzduch i na nitrox, takže podobná hloubka a čas ještě neznamenají stejný ponor.' : 'Všechny jsou bez zastávek. Pokud tvůj ponor zastávky má, není to stejný ponor.'}`);
-        write('mapText', `${wide ? 'Přesně na těchhle ponorech se učil Parkerův model. 58 úniků z ponorky se do mapy nevešlo.' : 'Pokusné ponory na vzduch bez zastávek. Na nich jsme nahoře upravovali váhy. 26 z 55 případů pochází z jediné náročné série.'} Čím větší kolečko, tím víc lidí. Červený střed ukazuje, kolik z nich dostalo DCS. Klepni do mapy nebo posuň rámeček.`);
+        write('nearText', [
+            ...(divers ? [...(divers < 30 ? [t('mapNow.few')] : []), t('mapNow.range', { low: percent(low), high: percent(high) })] : [t('mapNow.noneText')]),
+            t(wide ? 'mapNow.parkerNote' : 'mapNow.noStopNote')
+        ].join(' '));
+        write('mapText', `${t(wide ? 'mapNow.parker' : 'mapNow.noStop')} ${t('mapNow.how')}`);
     }
 
     // ---- The guessed pressure ---------------------------------------------------------------------------------
@@ -733,14 +755,14 @@ export function initRiskExplainer(root, trialsLoading) {
         const step = niceStep(top * 100, 4);
         const band = [p.x(model.metabolic - 1.5), p.x(Math.min(model.metabolic + 1.5, 6))];
         $('guess').innerHTML = `<rect x="${band[0]}" y="${p.top}" width="${band[1] - band[0]}" height="${p.bottom - p.top}" fill="var(--risk-middle)" opacity="0.14"/>`
-            + axes(p, [0, 0.05, 0.1, 0.15].map(value => [value / FSW, num(value, 2)]), ticks(0, top * 100, step, value => num(value, step < 0.1 ? 2 : step < 1 ? 1 : 0)).map(([value, text]) => [value / 100, text]), 'Doplněný tlak kyslíku a CO₂ (bar)', 'Riziko DCS (%)')
+            + axes(p, [0, 0.05, 0.1, 0.15].map(value => [value / FSW, num(value, 2)]), ticks(0, top * 100, step, value => num(value, step < 0.1 ? 2 : step < 1 ? 1 : 0)).map(([value, text]) => [value / 100, text]), t('axis.filledIn'), t('axis.risk'))
             + `<path d="${path(guesses.map(([value, probability]) => [p.x(value), p.y(probability)]))}" fill="none" stroke="var(--brand)" stroke-width="3"/>`
             + `<circle cx="${p.x(model.metabolic)}" cy="${p.y(run.probability)}" r="6" fill="var(--surface)" stroke="var(--brand)" stroke-width="2.5"/>`
-            + label(p.x(model.metabolic) - 10, p.y(run.probability) - 10, 'naše volba', 'end') + dot(p.x(state.metabolic), p.y(now), 'var(--case)');
+            + label(p.x(model.metabolic) - 10, p.y(run.probability) - 10, t('guess.choice'), 'end') + dot(p.x(state.metabolic), p.y(now), 'var(--case)');
         const around = [-1.5, 1.5].map(change => percent(followDive(dive, model, model.metabolic + change).probability));
         $('metabolic').value = state.metabolic;
         $('metabolicValue').textContent = `${num(state.metabolic * FSW, 3)}${NBSP}bar`;
-        write('guessFact', `Riziko vyjde ${percent(now)}. Ve vyznačeném pásu ${around[0]} až ${around[1]}.`);
+        write('guessFact', t('guess.fact', { risk: percent(now), low: around[0], high: around[1] }));
     }
 
     // ---- Events ------------------------------------------------------------------------------------------------
@@ -773,7 +795,7 @@ export function initRiskExplainer(root, trialsLoading) {
     const ready = trialsLoading.then(data => {
         trials = readTrials(data);
         for (const id of slowly) $(id).disabled = false;
-        onInput('weight', value => { gains[1] = value / 1e6; state.learning = ''; drawValley(); });
+        onInput('weight', value => { gains[1] = value / 1e6; state.learning = () => ''; drawValley(); });
         onInput('mapDepth', value => { state.depth = value; drawMap(); });
         onInput('mapTime', value => { state.bottomTime = 5 * 72 ** (value / 100); drawMap(); });
         $('nextRecord').addEventListener('click', () => nextRecord(false));
@@ -781,18 +803,21 @@ export function initRiskExplainer(root, trialsLoading) {
         $('oneStep').addEventListener('click', () => learn([1], 1));
         $('toBottom').addEventListener('click', () => learn([1], 50));
         $('allWeights').addEventListener('click', () => learn([0, 1, 2], 50));
-        $('parkerWeights').addEventListener('click', () => { gains = [...parker.gains]; state.learning = undefined; drawValley(); });
+        $('parkerWeights').addEventListener('click', () => { gains = [...parker.gains]; state.learning = atStart; drawValley(); });
         // Opens on the first record with DCS
         state.record = trials.records.findIndex(({ outcome }) => outcome === 1);
         drawTrials();
         drawAll();
     }).catch(error => {
         console.error(error);
-        write('recordFact', 'Data o pokusných ponorech se nenačetla. Zkus stránku obnovit.');
+        state.failed = true;
+        write('recordFact', t('record.failed'));
     });
 
     $('forecast').value = 37; // 1 %
+    nameCharts();
     open();
+    document.addEventListener('languagechange', translatePage);
     let width = root.clientWidth;
     new ResizeObserver(() => {
         if (root.clientWidth === width) return;
@@ -814,35 +839,37 @@ function shareRange(cases, all) {
     return [Math.max(middle - half, 0), middle + half];
 }
 
-const gasName = ({ name, o2 }) => (Math.abs(o2 - 0.21) < 0.005 ? 'vzduch' : name);
+const gasName = ({ name, o2 }) => (Math.abs(o2 - 0.21) < 0.005 ? t('dive.air') : name);
 
 function describe(dive) {
     const deepest = Math.max(...dive.waypoints.map(({ depth }) => depth));
     return { ...dive, depth: deepest, bottomTime: dive.waypoints.findLast(({ depth }) => depth === deepest).time };
 }
 
+/** `name` and the texts that `text()` uses are keys of locales/. */
 function fixedDive(which) {
     return describe({
         ...neduDive(which), surfacePressure: 1.01325, pressurePerMetre: 0.1,
-        name: which === 'shallow' ? 'Pokus s mělkými zastávkami' : 'Pokus s hlubokými zastávkami',
-        text: `52${NBSP}m, 30${NBSP}min na dně, vzduch, 174${NBSP}min zastávek`
+        name: `dive.${which}`, text: () => t('dive.trialText')
     });
 }
 
 /** The dive open in the sandbox, or why it can't be used. */
 function readOwnDive(extraStop) {
     const setup = loadCurrentProfile() ?? loadProfiles()[0];
-    if (hasHelium(setup)) return { error: 'Tvůj ponor používá helium a modely ho neznají. Proto je tu ponor z pokusu.' };
+    if (hasHelium(setup)) return { error: 'dive.helium' };
     try {
         const { waypoints, gases, gfLow, gfHigh, environment } = setupDive(setup, extraStop);
         const dive = describe({
-            waypoints, gases, surfacePressure: environment.surfacePressure, pressurePerMetre: getDiveSetupPressurePerMeter(setup), name: 'Tvůj ponor'
+            waypoints, gases, surfacePressure: environment.surfacePressure, pressurePerMetre: getDiveSetupPressurePerMeter(setup), name: 'dive.own'
         });
         if (!(dive.depth > 0 && waypoints.at(-1).depth === 0)) throw new Error('not a dive');
-        const names = gases.map(gasName).join(' a ');
-        return { dive: { ...dive, text: `${num(dive.depth, 0)}${NBSP}m, ${num(dive.bottomTime, 0)}${NBSP}min na dně, ${names}, GF${NBSP}${gfLow}/${gfHigh}` } };
+        const text = () => t('dive.ownText', {
+            depth: num(dive.depth, 0), time: num(dive.bottomTime, 0), gases: gases.map(gasName).join(t('dive.and')), low: gfLow, high: gfHigh
+        });
+        return { dive: { ...dive, text } };
     } catch (error) {
         console.warn('Own dive not used:', error);
-        return { error: 'Tvůj ponor se nepodařilo přečíst. Proto je tu ponor z pokusu.' };
+        return { error: 'dive.unreadable' };
     }
 }

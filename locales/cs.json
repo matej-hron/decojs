@@ -4081,8 +4081,7 @@
             "total": "Jak tohle procento vzniklo?",
             "data": "Na jakých datech stojí?",
             "learning": "Jak se model učil?",
-            "limits": "Co model neví?",
-            "czechOnly": "Tahle stránka je zatím jen česky."
+            "limits": "Co model neví?"
         },
         "compare": {
             "title": "Kdo měl pravdu?",
@@ -4098,6 +4097,370 @@
             "trust": "Oba modely vznikly z pokusných ponorů amerického námořnictva. Na 1629 bezzastávkových ponorech na vzduch s 55 případy DCS čeká Parker 52 a Howle 44. Část těch ponorů ale posloužila i k jejich výpočtu.",
             "unsure": "Články neuvádějí, kolik k tlaku ve tkáni přidají kyslík a oxid uhličitý, a procenta na tom hodně závisí. Použili jsme hodnoty, se kterými počítalo námořnictvo. U Howlea pak vychází 2% mez lehkých příznaků v 18 m zhruba jako v článku, mez vážných případů ale ne.",
             "sources": "Zdroje"
+        }
+    },
+    "riskModel": {
+        "title": "Jak funguje model rizika",
+        "subtitle": "Odkud se bere procento na stránce Riziko DCS v čase, z jakých dat vychází a co nezahrnuje.",
+        "back": "Zpět ke grafům",
+        "moveTime": "Posuň čas",
+        "tissues": {
+            "title": "Tři tkáně a okolní tlak",
+            "text": "Bühlmann počítá s 16 tkáněmi, tenhle model jen se třemi: rychlou, střední a pomalou. Nejsou to skutečné orgány, jen zjednodušení pro výpočet. Riziko je dáno tím, jak moc je tkáň přesycená proti okolnímu tlaku a jak dlouho to trvá. Přesycení je v grafu část pruhu vpravo od svislé čáry.",
+            "ask": "Tipni si: která tkáň zůstane nad okolním tlakem nejdéle?"
+        },
+        "line": {
+            "title": "Jedna tkáň se vysycuje po přímce",
+            "text": "Všechny tři tkáně se sytí exponenciálně a rychlá a pomalá se tak i vysycují. Střední tkáň se vysycuje po přímce, dokud je její přesycení větší než <span data-line-ends></span>. Pod touto hranicí už i ona klesá exponenciálně.",
+            "diveTitle": "Během ponoru a při výstupu",
+            "diveText": "Rychlost, jakou tkáň po přímce ztrácí plyn, nezávisí na tom, kolik ho v ní je. Rozhoduje jen mezera mezi hranicí a dýchaným tlakem. Hranice je okolní tlak plus <span data-line-ends></span>, takže se při výstupu s každým metrem mění, a s ní i sklon přímky.",
+            "slope": "sklon přímky = (hranice − dýchaný tlak) / časová konstanta",
+            "gapWhy": "<b>Proč je mezera v hloubce větší?</b> Hranice roste s celým okolním tlakem, dýchaný tlak jen s jeho dusíkem, a toho je ve vzduchu 79 %. Mezera je rozdíl obou, v grafu šedý pás. Na vzduchu:",
+            "dotted": "Sklon se mezi zastávkami mění málo. Tečkovaná čára proto ukazuje, kudy by tlak pokračoval, kdyby rychlost ze zvoleného času zůstala stejná.",
+            "slopeAsk": "Tipni si: kde se tkáň vysycuje rychleji, na zastávce, nebo na hladině?",
+            "slopeAnswer": "Na zastávce, pokud je tkáň nad hranicí. Mezera mezi hranicí a dýchaným tlakem je tam větší než na hladině. Takhle to vychází u tohoto ponoru:",
+            "afterTitle": "Po vynoření: přímka proti křivce",
+            "formulaTitle": "Vzorec pro tlak v tkáni",
+            "formulaLine": "Oba vzorce platí, dokud se nemění hloubka ani plyn. Po přímce, když je tlak v tkáni nad hranicí:",
+            "formulaCurve": "Po křivce, jako u Bühlmanna:",
+            "formulaNumbers": "Jak se počítá hranice a dýchaný tlak, je <a href=\"#gapSum\">u grafu výš</a>. Dosazeno pro střední tkáň hned po vynoření z tohoto ponoru:",
+            "whyAsk": "Proč to autoři udělali?",
+            "whyAnswer": "Chtěli, aby plyn odcházel pomaleji a riziko se sčítalo déle. Výsledkům pokusů to ale odpovídalo líp jen u jedné tkáně. Přímka je tedy volba podle dat, v těle ji nikdo nenaměřil."
+        },
+        "legend": {
+            "line": "střední tkáň, po přímce",
+            "curve": "střední tkáň, po křivce",
+            "steady": "stejná rychlost od zvoleného času",
+            "crossover": "hranice",
+            "breathed": "dýchaný tlak"
+        },
+        "area": {
+            "title": "Plocha je riziko",
+            "text": "Výška grafu říká, jak rychle riziko právě přibývá. Kolik ho je celkem, ukazuje plocha pod křivkou. Oranžové špičky jsou ve skutečnosti vyšší, graf je nahoře uříznutý.",
+            "formulaTitle": "Vzorec pro riziko",
+            "formulaRate": "Nejdřív, jak rychle riziko přibývá v jedné tkáni. Když vyjde záporně, počítá se nula:",
+            "formulaSum": "Pak se to sečte přes celý čas a všechny tři tkáně:",
+            "formulaShare": "A součet se převede na pravděpodobnost:",
+            "ask": "Tipni si: kolik rizika přijde až po vynoření?"
+        },
+        "origin": {
+            "title": "Co je z fyziky a co z dat",
+            "text": "Stavbu modelu navrhli autoři: tři tkáně, přesycení a jeho součet v čase. Podle pokusných ponorů se pak nastavilo jen <b id=\"learned\"></b>. V těle je nikdo nenaměřil. Jsou vybraná tak, aby model co nejlíp odpovídal tomu, jak ponory dopadly.",
+            "numbers": "{n} čísel",
+            "dive": "Ponor: hloubka, čas, plyn",
+            "input": "Z dat nic, to je vstup",
+            "tissues": "Tři tkáně se sytí a vysycují",
+            "tissuesData": "Z dat: poločasy tří tkání a přesycení, při kterém střední tkáň přechází z přímky na křivku",
+            "crossover": "přechod při {pressure}",
+            "ratio": "Přesycení se vydělí okolním tlakem",
+            "threshold": "Z dat: od jakého přesycení se riziko začne počítat, jen u pomalé tkáně",
+            "nothing": "Z dat nic",
+            "weight": "Krát váha, a je z toho riziko za minutu",
+            "weightData": "Z dat: tři váhy, v desetitisícinách",
+            "sum": "Sečíst a převést na procento, 1 − e<sup>−<var>R</var></sup>"
+        },
+        "data": {
+            "title": "Na čem se model učil",
+            "text": "Parker měl 2383 pokusných ponorů ve 14 sériích. 131 z nich skončilo DCS. Takhle vypadá jeden záznam:",
+            "next": "Další záznam",
+            "nextCase": "Další s DCS",
+            "note": "Autoři měli navíc celý průběh hloubky a dýchané plyny. Náš seznam obsahuje jen tyhle údaje, proto je výstup nakreslený čárkovaně. Věk ani kondici neuvádí.",
+            "setsTitle": "Čtrnáct sérií pokusů",
+            "setsText": "Délka pruhu je počet ponorů, červená část jsou případy DCS.",
+            "ask": "Tipni si: které ponory ovlivnily model víc, než odpovídá jejich počtu?"
+        },
+        "onset": {
+            "title": "Kdy přišly příznaky",
+            "text": "Model se neučil jen z toho, jestli DCS přišla, ale i kdy. Každá čárka je jeden záznam s DCS. Začíná chvílí, kdy byl člověk ještě v pořádku, a končí, když už příznaky měl."
+        },
+        "error": {
+            "title": "Jak se měří chyba",
+            "weather": "Je to jako hodnotit předpověď počasí. Když meteorolog řekne, že bude pršet s pravděpodobností 1 %, a pak prší, dostane velkou pokutu. Když řekne 50 %, dostane menší. Pokuta je záporný logaritmus pravděpodobnosti, kterou předpověď dala tomu, co se opravdu stalo.",
+            "record": "Vezmi jeden skutečný záznam: 40 m, 20 minut, 84 lidí, 2 případy DCS. Jakou předpověď jim má model dát?",
+            "label": "Předpověď pro každého",
+            "ask": "Tipni si: při jaké předpovědi je chyba nejmenší?",
+            "answer": "Při 2 z 84, tedy 2,4 %. U jednoho záznamu je to snadné. Model ale musí stejnými čísly vystihnout stovky různých ponorů, a proto se u každého trochu splete. Hledá se nejmenší součet."
+        },
+        "learning": {
+            "title": "Jak se váhy upravují",
+            "text": "Teď totéž pro 1629 ponorů najednou. Změň váhu střední tkáně. Model pro každý ponor spočítá novou předpověď a všechny chyby se sečtou. Křivka má tvar údolí a hledá se jeho dno.",
+            "label": "Váha střední tkáně",
+            "one": "Udělej jeden krok",
+            "bottom": "Dojdi na dno",
+            "all": "Uprav všechny tři váhy",
+            "parker": "Zpět na Parkerovy váhy",
+            "how": "Algoritmus se v každém kroku zeptá na sklon: když váhu kousek zvýším, chyba klesne, nebo vzroste? Jde dolů a podle toho, jak se údolí zakřivuje, odhadne, jak daleko je dno. U dna se kroky samy zkrátí. Tahle metoda se jmenuje Marquardtova a použil ji i Parker.",
+            "whyAsk": "Proč tu nevyjdou Parkerova čísla?",
+            "whyData": "Učíme jeho model na jiných datech. Tahle sbírka má jen ponory na vzduch bez zastávek, u kterých známe celý profil. Chybí v ní ponory na celé dny, podle kterých se u Parkera nastavila hlavně pomalá tkáň. Chybí i úniky z ponorky, podle kterých se nejspíš nastavila rychlá. Z jiných dat vyjdou jiné váhy.",
+            "whySimple": "Zjednodušili jsme i učení: počítá se, jestli DCS přišla, ne kdy. Lehké příznaky bereme jako žádné, Parker je počítal jako desetinu případu. Parker nastavoval i rychlost tkání, my jen tři váhy.",
+            "overAsk": "Tipni si: proč nedat modelu 40 takových čísel, když by výsledkům odpovídal ještě líp?",
+            "overAnswer": "Naučil by se nazpaměť náhody v těch pár desítkách případů a u nových ponorů by se pletl. Říká se tomu přeučení. Parker proto přidal další číslo, jen když se chyba zmenšila dost na to, aby to nebyla náhoda."
+        },
+        "map": {
+            "title": "Je tvůj ponor mezi těmi pokusnými?",
+            "depth": "Hloubka",
+            "time": "Čas na dně",
+            "ask": "Tipni si: znamená 0 DCS z 50 ponorů, že je to bezpečné?",
+            "answer": "Ne. I kdyby skutečné riziko bylo několik procent, nula z 50 by mohla vyjít náhodou. Hrubý odhad horní meze je asi 6 %. Rámeček uvnitř mapy říká „podobné ponory někdo zkoušel“, ne „je to v pořádku“."
+        },
+        "unknown": {
+            "title": "Co model neví",
+            "text": "Největší nejistota není na první pohled vidět. V tkáni není jen dusík, trochu tlaku přidává i kyslík a oxid uhličitý. Kolik přesně, články neuvádějí. Doplnili jsme to podle hodnot, se kterými počítalo americké námořnictvo. Zkus tu hodnotu změnit.",
+            "label": "Tlak, který jsme doplnili",
+            "note": "Hodnoty, které jsme zvolili pro Parkera a pro Howlea, se samy liší o 0,046 bar. Tak velký krok je v grafu vyznačený na obě strany.",
+            "risk": "<b>Není to tvoje riziko.</b> Je to podíl ve velké skupině takových ponorů. Věk, kondici, zimu ani námahu model nezná.",
+            "timing": "<b>Načasování není přesné.</b> Howle s kolegy píšou, že jejich model před vynořením čeká příznaků málo a zhruba po třech hodinách moc.",
+            "helium": "<b>Nezná helium</b> a pro ponory ve vyšší nadmořské výšce je výsledek jen hrubý odhad.",
+            "planning": "<b>Plánovat se podle něj nemá.</b> Howle s kolegy před tím varují, dokud ho neověří další pokusy s lidmi.",
+            "sources": "<strong>Zdroje</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (seznam Parkerových ponorů, čtený ze skenu, poslední číslice jsou místy nejisté), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (ponory bez zastávek), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (mělké a hluboké zastávky)"
+        },
+        "aria": {
+            "dive": "Ponor",
+            "model": "Model rizika",
+            "profile": "Profil ponoru a zvolený okamžik",
+            "slope": "Tlak ve střední tkáni, hranice a dýchaný tlak během ponoru",
+            "curve": "Vysycování střední tkáně",
+            "washout": "Přesycení střední tkáně po vynoření",
+            "rate": "Kdy riziko vzniká",
+            "penalty": "Chyba podle předpovědi",
+            "valley": "Součet chyb podle váhy střední tkáně",
+            "collection": "Sbírka ponorů",
+            "map": "Mapa pokusných ponorů podle hloubky a času na dně",
+            "guess": "Jak procento závisí na doplněném tlaku"
+        },
+        "choice": {
+            "own": "Tvůj ponor",
+            "shallow": "Pokus: mělké zastávky",
+            "deep": "Pokus: hluboké zastávky",
+            "line": "Přímka, jak to má model",
+            "curve": "Křivka, jako u Bühlmanna",
+            "parker": "Parkerových 2383 ponorů",
+            "noStop": "1629 ponorů bez zastávek"
+        },
+        "dive": {
+            "own": "Tvůj ponor",
+            "shallow": "Pokus s mělkými zastávkami",
+            "deep": "Pokus s hlubokými zastávkami",
+            "trialText": "52 m, 30 min na dně, vzduch, 174 min zastávek",
+            "ownText": "{depth} m, {time} min na dně, {gases}, GF {low}/{high}",
+            "and": " a ",
+            "air": "vzduch",
+            "helium": "Tvůj ponor používá helium a modely ho neznají. Proto je tu ponor z pokusu.",
+            "unreadable": "Tvůj ponor se nepodařilo přečíst. Proto je tu ponor z pokusu."
+        },
+        "tissue": {
+            "fast": "Rychlá tkáň",
+            "middle": "Střední tkáň",
+            "slow": "Pomalá tkáň"
+        },
+        "short": {
+            "fast": "rychlá",
+            "middle": "střední",
+            "slow": "pomalá"
+        },
+        "index": {
+            "tissue": "tk",
+            "ambient": "okol",
+            "crossover": "hranice",
+            "breathed": "dýchaný",
+            "threshold": "práh"
+        },
+        "risk": "riziko",
+        "gap": "mezera",
+        "days": "{n} dne",
+        "axis": {
+            "fromStart": "Čas od začátku ponoru",
+            "fromStartIn": "Čas od začátku ponoru ({unit})",
+            "fromSurfacing": "Čas po vynoření",
+            "aroundSurfacing": "Čas od vynoření",
+            "depth": "Hloubka (m)",
+            "pressure": "Tlak (bar)",
+            "supersaturation": "Přesycení (bar)",
+            "rate": "Riziko (% za hodinu)",
+            "records": "Záznamy s DCS",
+            "forecast": "Předpověď pro každého z 84 lidí",
+            "error": "Chyba",
+            "weight": "Váha střední tkáně (desetitisíciny)",
+            "errors": "Součet chyb",
+            "bottomTime": "Čas na dně (min)",
+            "bottomTimeLong": "Čas na dně (min, hodiny, dny)",
+            "filledIn": "Doplněný tlak kyslíku a CO₂ (bar)",
+            "risk": "Riziko DCS (%)"
+        },
+        "surfacing": "vynoření",
+        "total": {
+            "text": "je riziko DCS podle modelu {model}. {name}: {text}. Klepni na to, co chceš vysvětlit, nebo čti odshora."
+        },
+        "jump": {
+            "total": "Celé procento",
+            "totalAsk": "Jak vzniklo?",
+            "lineAsk": "Proč klesá po přímce?",
+            "tissueAsk": "Co je to za tkáň?",
+            "numbers": "Čísla v modelu",
+            "numbersAsk": "Odkud jsou?",
+            "trials": "Pokusné ponory",
+            "trialsAsk": "Na čem se učil?",
+            "error": "Chyba a váhy",
+            "errorAsk": "Jak se učil?",
+            "similar": "Podobné ponory",
+            "similarAsk": "Je tvůj mezi nimi?",
+            "certainty": "Jistota",
+            "certaintyAsk": "Co model neví?"
+        },
+        "after": "U tohoto ponoru asi {share}. V tkáních je i po vynoření plyn navíc a odchází z nich ještě hodiny. Přesné rozdělení v čase ale ber s rezervou. Model se učil z doby, kdy se příznaky ozvaly, ne kdy škoda vznikla.",
+        "trained": {
+            "text": "{model} se učil na {dives} ponorech, ve kterých bylo {cases} případů DCS.",
+            "parker": "Přesně tyhle ponory vidíš o kousek níž.",
+            "howle": "Jeho seznam ponorů nemáme. Níž proto ukazujeme Parkerův."
+        },
+        "lineTerm": {
+            "start": "tlak inertního plynu v tkáni na začátku, {value} bar",
+            "breathed": "dýchaný tlak na hladině, {value} bar",
+            "crossover": "hranice na hladině, {value} bar",
+            "constant": "časová konstanta, {halfTime} min / {ln2} = {value} min",
+            "time": "čas v minutách"
+        },
+        "lineExample": {
+            "line": "Přímka: {formula}. Za hodinu klesne na {line} bar, po křivce by to bylo {curve} bar. Hranici přímka protne za {sum} ≈ {time}. Zbytek jde po křivce.",
+            "curve": "U tohoto ponoru je tkáň po vynoření pod hranicí, takže klesá po křivce od začátku."
+        },
+        "riskTerm": {
+            "rate": "riziko, které přibude za minutu",
+            "tissue": "tlak inertního plynu v tkáni",
+            "ambient": "okolní tlak",
+            "threshold": "přesycení, od kterého se riziko začne počítat: pomalá tkáň {value} bar, ostatní 0",
+            "weight": "váha za minutu: {list}"
+        },
+        "riskExample": {
+            "triangle": "Přesycení klesne z {over} bar na nulu za {minutes} min. Plocha pod ním je skoro trojúhelník: {over} · {minutes} / 2 ≈ {area} bar·min.",
+            "area": "Plocha pod přesycením je {area} bar·min.",
+            "text": "Příklad, střední tkáň po vynoření z tohoto ponoru. {shape} Z toho {formula} a riziko je {risk}.",
+            "nothing": "U tohoto ponoru střední tkáň po vynoření nemá skoro žádné přesycení.",
+            "total": "Celý ponor a všechny tkáně: {formula} a riziko je <b>{risk}</b>."
+        },
+        "longest": {
+            "none": "U tohoto ponoru žádná, po vynoření už nad okolním tlakem není ani jedna.",
+            "first": "U tohoto ponoru {tissue} tkáň. Nad okolním tlakem bude ještě {time} po vynoření.",
+            "reasonNext": "Hlavní důvod je, že se jako jediná vysycuje <a href=\"#primka\">po přímce</a>. Po křivce by na okolní tlak klesla už za {curve} a nejdéle by vydržela {next} tkáň, {time}.",
+            "reasonStill": "Tak dlouho proto, že se jako jediná vysycuje <a href=\"#primka\">po přímce</a>. Po křivce by byla taky poslední, ale už za {curve}.",
+            "reasonMiddle": "Střední vydrží {time}, a to hlavně proto, že se jako jediná vysycuje <a href=\"#primka\">po přímce</a>. Po křivce by to bylo jen {curve}.",
+            "caution": "Pozor, pod okolním tlakem ještě neznamená vysycená. Úplné vysycení trvá nejdéle pomalé tkáni."
+        },
+        "moment": {
+            "fromStart": "{time} od začátku",
+            "afterSurfacing": "{time} po vynoření"
+        },
+        "tube": {
+            "halfTime": "poločas {time}",
+            "over": "o {value} bar víc",
+            "under": "pod okolním tlakem",
+            "note": "Okolní tlak {ambient} bar. Pruh sahá do {highest} bar."
+        },
+        "people": "Z 1000 takových ponorů by se příznaky do této chvíle objevily asi u <b>{now}</b>. Do 24 hodin po vynoření u {all}, tedy {risk}. Je to odhad modelu, ne výsledek pokusu.",
+        "slope": {
+            "surface": "na hladině",
+            "depth": "hloubka {depth} m",
+            "lineFact": "Ubývá {rate} bar za hodinu, po přímce",
+            "lineText": "Sklon: {sum} = {rate} bar za minutu. V tkáni je teď {gas} bar, ale do výpočtu to nevstupuje.",
+            "riseFact": "Přibývá {rate} bar za hodinu, po křivce",
+            "fallFact": "Ubývá {rate} bar za hodinu, po křivce",
+            "curveText": "Po křivce je změna za minutu (dýchaný tlak − tlak v tkáni) / časová konstanta, a tak se zpomaluje, jak se k sobě oba tlaky blíží. V tkáni je {gas} bar a hranice je {boundary} bar. Tkáň je pod ní, takže přímka teď neplatí.",
+            "terms": "Dýchaný tlak je tlak dusíku ve vdechovaném plynu a k němu plyny z látkové výměny. Časová konstanta střední tkáně je {constant} min, tedy její poločas vydělený {ln2}. U Bühlmanna má úlohu dýchaného tlaku alveolární tlak {alveolar}. Ten plyny z látkové výměny neobsahuje a počítá s vodní párou.",
+            "axisNote": "Osa tlaku začíná na {bottom} bar, aby byly vidět i malé změny sklonu.",
+            "peakNote": "Na dně je hranice mimo graf, nejvýš {peak} bar."
+        },
+        "table": {
+            "place": "Hloubka a plyn",
+            "loss": "Úbytek za hodinu",
+            "gap": "Mezera",
+            "surface": "hladina",
+            "under": "tkáň je pod hranicí"
+        },
+        "gapText": {
+            "why": "Číslo {n2} je objemový zlomek dusíku {symbol} ve vzduchu a {rest} je zbytek, {sum}, tedy hlavně kyslík. Kyslík z vdechovaného plynu model do dýchaného tlaku nepočítá, a proto mezera s hloubkou roste.",
+            "stop": "Na první zastávce ({depth} m, {gas}) je {stop}, na hladině {surface}.",
+            "surface": "Na hladině je {surface}.",
+            "formula": "Pro jiný plyn platí {formula}.",
+            "gas": "U {gas} je {symbol} = {n2}, a tak je mezera v 6 m {value} bar, na vzduchu jen {air} bar."
+        },
+        "washout": {
+            "nothing": "U tohoto ponoru střední tkáň po vynoření nemá skoro žádné přesycení, není tedy co kreslit. Zkus jeden z pokusných ponorů nahoře.",
+            "line": "přímka",
+            "curve": "křivka",
+            "lineFact": "Přímka: {risk} z této tkáně po vynoření",
+            "curveFact": "Křivka: {risk} z této tkáně po vynoření",
+            "note": "Na okolní tlak klesne po přímce za {line}, po křivce za {curve}. Křivku jsme jen vyměnili a ostatní čísla nechali, autoři by je pro ni nastavili znovu."
+        },
+        "saturation": "Ponory, které trvaly celé dny (poslední tři řádky). Je jich jen {divers}, ale patří k nim {cases} případů DCS. Rekreačním ponorům se nepodobají, a přesto ovlivňují i jejich procento. Hlavně podle nich se nastavila pomalá tkáň.",
+        "trialCases": "{cases} z {divers}",
+        "persons": {
+            "one": "{n} člověk",
+            "few": "{n} lidé",
+            "other": "{n} lidí"
+        },
+        "record": {
+            "symptoms": "příznaky",
+            "fact": "{people}, {outcome}",
+            "none": "bez příznaků",
+            "dcs": "DCS",
+            "marginal": "jen lehké příznaky",
+            "text": "{set}: {depth} m, na dně do {bottom}, zpátky na hladině v čase {surface}.",
+            "onset": "V čase {fine} ještě nic, v čase {ill} už příznaky.",
+            "failed": "Data o pokusných ponorech se nenačetla. Zkus stránku obnovit."
+        },
+        "onsetText": "U {under} ze {sick} případů přišly příznaky ještě před vynořením, u poloviny nejpozději {half} po něm. Některé čárky jsou dlouhé, protože se lékař na příznaky ptal až po několika hodinách. I tohle je důvod, proč model dává většinu rizika až po vynoření. Čárky delší než graf jsou uříznuté.",
+        "penalty": {
+            "fact": "Chyba {error}",
+            "text": "Za {well} lidí bez DCS po {perWell} je to {sumWell}, za {ill} lidi s DCS po {perIll} je to {sumIll}. Dohromady {error}."
+        },
+        "learningNow": {
+            "fact": "Součet chyb {error}",
+            "text": "Model čeká {cases} případů DCS, doopravdy jich bylo 55.",
+            "start": "Začínáme s Parkerovými vahami.",
+            "done": "Jsme na dně, další krok už nepomůže.",
+            "step": "Krok zmenšil chybu o {value}.",
+            "fast": "Rychlá tkáň skončila na nule, tahle data ji k ničemu nepotřebují."
+        },
+        "steps": {
+            "one": "Na dno stačil {n} krok.",
+            "few": "Na dno stačily {n} kroky.",
+            "other": "Na dno stačilo {n} kroků."
+        },
+        "mapNow": {
+            "day": "1 den",
+            "days": "5 dnů",
+            "emptyOne": "Mělko a krátce:",
+            "emptyTwo": "skoro žádná data",
+            "fact": "{cases} DCS z {divers} ponorů",
+            "none": "Tady žádné pokusné ponory nejsou.",
+            "few": "To je málo na jakýkoli závěr.",
+            "range": "Skutečný podíl může být zhruba od {low} do {high}.",
+            "noneText": "Model procento klidně spočítá, ale opírá se jen o to, co se děje v jiných hloubkách a časech.",
+            "parkerNote": "Jsou tu ponory se zastávkami i bez nich, na vzduch i na nitrox, takže podobná hloubka a čas ještě neznamenají stejný ponor.",
+            "noStopNote": "Všechny jsou bez zastávek. Pokud tvůj ponor zastávky má, není to stejný ponor.",
+            "parker": "Přesně na těchhle ponorech se učil Parkerův model. 58 úniků z ponorky se do mapy nevešlo.",
+            "noStop": "Pokusné ponory na vzduch bez zastávek. Na nich jsme nahoře upravovali váhy. 26 z 55 případů pochází z jediné náročné série.",
+            "how": "Čím větší kolečko, tím víc lidí. Červený střed ukazuje, kolik z nich dostalo DCS. Klepni do mapy nebo posuň rámeček."
+        },
+        "guess": {
+            "choice": "naše volba",
+            "fact": "Riziko vyjde {risk}. Ve vyznačeném pásu {low} až {high}."
+        },
+        "trial": {
+            "EDU885A": "Vzduch, dlouhé ponory se zastávkami, studená voda a práce, 1984",
+            "DC4W": "Kanada: vzduch ve vodě až do 81 m, 1978–1986",
+            "SUBX87": "Únik z ponorky u Norska: až 184 m, pod 2 minuty, 1987",
+            "NMRNSW": "19 m bez zastávek, 80 minut až 6 hodin, 1988–1989",
+            "EDU885AR": "Opakované ponory na vzduch, studená voda a práce, 1984",
+            "DC4WR": "Kanada: opakované ponory na vzduch ve vodě",
+            "NMR8697": "Nitrox s málo i hodně kyslíku, 30 až 240 minut",
+            "EDU885M": "Přístroj Mk-15 se stálým tlakem kyslíku, 1984",
+            "EDU885S": "Střídání vzduchu a Mk-15, 1984",
+            "EDU1180S": "Mk-15: delší ponory s kratší dekompresí, 1978",
+            "EDU184": "Mk-15: opakované ponory s prací, 1980 a 1982",
+            "ASATEDU": "Dny pod tlakem v hloubce 15 až 18 m, 1979–1988",
+            "ASATNSM": "Dny pod tlakem v hloubce 8 až 41 m, 1977–1988",
+            "ASATNMR": "Dny pod tlakem v hloubce 6 až 7 m, 1986 a 1988"
         }
     }
 }

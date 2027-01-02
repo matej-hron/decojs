@@ -96,19 +96,22 @@ describe('learning', () => {
 describe('the page', () => {
     const html = read('lab/risk-model.html');
 
-    const withPage = async ({ query = '', stored, data = Promise.resolve(trials) }, check) => {
+    const withPage = async ({ query = '', stored, data = Promise.resolve(trials), lang = 'cs' }, check) => {
         const { window } = new JSDOM(html, { url: `https://example.test/lab/risk-model.html${query}` });
         const scrolled = [];
         window.Element.prototype.scrollIntoView = function () { scrolled.push(this.id); };
         if (stored) window.localStorage.setItem('sandbox-current-profile', JSON.stringify(stored));
-        const globals = { window, document: window.document, localStorage: window.localStorage, ResizeObserver: class { observe() {} } };
+        const fetch = async url => ({ ok: true, json: async () => JSON.parse(read(url.replace('../', ''))) });
+        const globals = { window, document: window.document, localStorage: window.localStorage, CustomEvent: window.CustomEvent, ResizeObserver: class { observe() {} }, fetch };
         const before = Object.fromEntries(Object.keys(globals).map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
         for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
         try {
+            const { setLanguage } = await import('../js/i18n.js');
+            await setLanguage(lang);
             const { initRiskExplainer } = await import('../js/components/RiskExplainer.js');
             await initRiskExplainer(window.document.getElementById('why'), data);
             const text = id => window.document.getElementById(id).textContent;
-            await check({ window, text, scrolled, click: selector => window.document.querySelector(selector).click() });
+            await check({ window, text, scrolled, setLanguage, click: selector => window.document.querySelector(selector).click() });
         } finally {
             for (const [name, descriptor] of Object.entries(before)) {
                 if (descriptor) Object.defineProperty(globalThis, name, descriptor); else delete globalThis[name];
@@ -195,7 +198,7 @@ describe('the page', () => {
         // The worked numbers are those of the table, for air at the surface and the richer gas at the stops
         assert.ok(text('gapText').endsWith(`= ${window.document.querySelector('#slopeTable tr:last-child td:nth-child(2)').textContent}.`), text('gapText'));
         assert.ok(text('gapText').includes(`= ${window.document.querySelector('#slopeTable tbody td:nth-child(2)').textContent},`), text('gapText'));
-        assert.match(text('gapGas'), /EAN50\smá\sfN₂\s=\s0,50, a\stak\sje\smezera\sv\s6\sm\s0,71\sbar, na\svzduchu\sjen\s0,24\sbar/);
+        assert.match(text('gapGas'), /U\sEAN50\sje\sfN₂\s=\s0,50, a\stak\sje\smezera\sv\s6\sm\s0,71\sbar, na\svzduchu\sjen\s0,24\sbar/);
         click('[data-set=model][data-value=howle2017]');
         assert.deepEqual(rowsOfGap(), ['=1,00·pokol+0,008', '=0,79·pokol+0,086', '=0,21·pokol−0,078']);
         click('[data-set=model][data-value=parker1992]');
@@ -277,6 +280,76 @@ describe('the page', () => {
             console.error = error;
         }
     });
+
+    const LANGS = ['cs', 'en', 'es'];
+    const texts = lang => {
+        const flat = (value, key = '') => (typeof value === 'string' ? [[key, value]] : Object.entries(value).flatMap(([part, inner]) => flat(inner, key ? `${key}.${part}` : part)));
+        return Object.fromEntries(flat(JSON.parse(read(`locales/${lang}.json`)).riskModel));
+    };
+
+    it('has the same texts, gaps and tags in every language, and all of them are used', () => {
+        const parts = (text, pattern) => [...text.matchAll(pattern)].map(([part]) => part).sort();
+        const czechTexts = texts('cs');
+        const keys = Object.keys(czechTexts);
+        for (const lang of LANGS) {
+            const own = texts(lang);
+            assert.deepEqual(Object.keys(own), keys, lang);
+            for (const key of keys) {
+                for (const pattern of [/\{\w+\}/g, /<[^>]+>/g]) assert.deepEqual(parts(own[key], pattern), parts(czechTexts[key], pattern), `${lang} ${key}`);
+                if (lang !== 'cs') assert.doesNotMatch(own[key], /[ěščřžýůťďň]/i, `${lang} ${key}`);
+            }
+        }
+        const code = read('js/components/RiskExplainer.js');
+        // Keys put together from parts: aria.${...}, trial.${...}
+        const built = [...code.matchAll(/`([a-zA-Z]+)\.\$\{/g)].map(([, group]) => group).concat('persons', 'steps');
+        for (const key of keys) assert.ok(html.includes(`riskModel.${key}"`) || code.includes(`'${key}'`) || built.includes(key.split('.')[0]), `${key} is not used`);
+        for (const [, key] of code.matchAll(/\bt\('([\w.]+)'/g)) assert.ok(key in czechTexts, key);
+    });
+
+    it('shows the English texts before the translations load', () => {
+        const english = texts('en');
+        const { document } = new JSDOM(html).window;
+        for (const element of document.querySelectorAll('[data-i18n^="riskModel."]')) {
+            assert.equal(element.innerHTML.replaceAll('=""', '').replaceAll('&nbsp;', '\u00a0'), english[element.dataset.i18n.slice('riskModel.'.length)]);
+        }
+        for (const element of document.querySelectorAll('[data-aria]')) assert.equal(element.getAttribute('aria-label'), english[`aria.${element.dataset.aria}`]);
+    });
+
+    it('is whole in every language, with its decimal sign', async () => {
+        for (const lang of LANGS) {
+            await withPage({ stored: setup({ gases: [AIR, EAN50] }), lang }, ({ window, text, click }) => {
+                for (const dive of ['own', 'shallow']) {
+                    click(`[data-set=dive][data-value=${dive}]`);
+                    for (const model of Object.keys(MODELS)) {
+                        click(`[data-set=model][data-value=${model}]`);
+                        for (const button of ['#allWeights', '#nextRecord', '#nextCase', '[data-set=curve][data-value=curve]', '[data-set=map][data-value=noStop]']) click(button);
+                        clean(window);
+                        const shown = window.document.getElementById('why').textContent;
+                        assert.doesNotMatch(shown, lang === 'en' ? /\d,\d/ : /\d\.\d(?!\d*\/)/, lang);
+                        // No gap left empty and no key instead of its text
+                        assert.doesNotMatch(shown, /[{}]/);
+                        for (const key of Object.keys(texts(lang))) if (key.includes('.')) assert.ok(!shown.includes(key), `${lang} ${key}`);
+                        if (lang !== 'cs') assert.doesNotMatch(shown, /[ěščřžýůťďň]/i);
+                    }
+                }
+                assert.equal(window.document.querySelector('[data-line-ends]').textContent, texts(lang)['origin.crossover'] && text('origin').match(/[\d.,]+\u00a0bar/)[0]);
+            });
+        }
+    });
+
+    it('changes the language and keeps what the reader has set', () => withPage({ query: '?dive=deep&model=howle2017' }, async ({ window, text, click, setLanguage }) => {
+        click('#allWeights');
+        const czechError = text('learningFact').match(/[\d,]+/)[0];
+        await setLanguage('en');
+        assert.match(text('totalText'), /Howle.*deep stops/);
+        assert.equal(text('learningFact').match(/[\d.]+/)[0], czechError.replace(',', '.'));
+        assert.match(text('learningText'), /steps were enough to reach the bottom\. The fast tissue ended at zero/);
+        assert.equal(window.document.getElementById('slope').getAttribute('aria-label'), texts('en')['aria.slope']);
+        assert.match(text('rateFormula'), /p\s*t − p\s*amb/);
+        assert.match(text('learned'), /^\d numbers$/);
+        assert.match(window.document.title, /^How the risk model works/);
+        clean(window);
+    }));
 
     it('has every section and text that is linked to', () => {
         const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id));

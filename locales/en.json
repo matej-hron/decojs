@@ -4077,12 +4077,11 @@
             "tooLong": "One stop would take more than 5 hours. Try a shorter or shallower dive."
         },
         "explain": {
-            "page": "How the model works, step by step (in Czech)",
+            "page": "How the model works, step by step",
             "total": "How did this percentage add up?",
             "data": "What data is it built on?",
             "learning": "How did the model learn?",
-            "limits": "What doesn't the model know?",
-            "czechOnly": "This page is only in Czech so far."
+            "limits": "What doesn't the model know?"
         },
         "compare": {
             "title": "Who was right?",
@@ -4098,6 +4097,370 @@
             "trust": "Both models come from trial dives of the US Navy. On 1629 no-stop air dives with 55 cases of DCS, Parker expects 52 and Howle 44. Some of those dives were also used to build the models, though.",
             "unsure": "The papers don't say how much oxygen and carbon dioxide add to the pressure in a tissue, and the percentages depend on it heavily. We used the values the Navy worked with. For Howle, the 2 % limit for mild cases at 18 m then comes out roughly as in the paper, but the limit for serious cases doesn't.",
             "sources": "Sources"
+        }
+    },
+    "riskModel": {
+        "title": "How the risk model works",
+        "subtitle": "Where the percentage on the DCS risk over time page comes from, what data it is built on and what it leaves out.",
+        "back": "Back to the charts",
+        "moveTime": "Move the time",
+        "tissues": {
+            "title": "Three tissues and ambient pressure",
+            "text": "Bühlmann works with 16 tissues, this model with only three: fast, middle and slow. They are not real organs, just a simplification for the calculation. The risk depends on how supersaturated a tissue is against ambient pressure and for how long. In the chart, supersaturation is the part of the bar to the right of the vertical line.",
+            "ask": "Take a guess: which tissue stays above ambient pressure the longest?"
+        },
+        "line": {
+            "title": "One tissue off-gasses along a straight line",
+            "text": "All three tissues on-gas exponentially, and the fast and slow ones off-gas that way too. The middle tissue off-gasses along a straight line as long as its supersaturation is more than <span data-line-ends></span>. Below that it falls exponentially as well.",
+            "diveTitle": "During the dive and the ascent",
+            "diveText": "How fast a tissue loses gas along the straight line doesn't depend on how much gas is in it. Only the gap between the crossover pressure and the breathed pressure matters. The crossover pressure is ambient pressure plus <span data-line-ends></span>, so it changes with every metre of the ascent, and the slope of the line changes with it.",
+            "slope": "slope of the line = (crossover pressure − breathed pressure) / time constant",
+            "gapWhy": "<b>Why is the gap larger at depth?</b> The crossover pressure grows with all of the ambient pressure, the breathed pressure only with its nitrogen, which is 79 % of air. The gap is the difference of the two, the grey band in the chart. On air:",
+            "dotted": "The slope changes only a little between stops. That is why the dotted line shows where the pressure would go if the rate at the chosen time stayed the same.",
+            "slopeAsk": "Take a guess: where does the tissue off-gas faster, at a stop or at the surface?",
+            "slopeAnswer": "At a stop, if the tissue is above the crossover pressure. The gap between the crossover pressure and the breathed pressure is larger there than at the surface. For this dive it comes out like this:",
+            "afterTitle": "After surfacing: line against curve",
+            "formulaTitle": "Formula for the pressure in the tissue",
+            "formulaLine": "Both formulas hold as long as neither depth nor gas changes. Along the straight line, when the pressure in the tissue is above the crossover pressure:",
+            "formulaCurve": "Along the curve, as in Bühlmann:",
+            "formulaNumbers": "How the crossover and breathed pressures are calculated is shown <a href=\"#gapSum\">at the chart above</a>. With the numbers of the middle tissue right after surfacing from this dive:",
+            "whyAsk": "Why did the authors do this?",
+            "whyAnswer": "They wanted the gas to leave more slowly and the risk to add up for longer. But it matched the results of the trials better in only one tissue. So the straight line is a choice based on data, nobody has measured it in the body."
+        },
+        "legend": {
+            "line": "middle tissue, straight line",
+            "curve": "middle tissue, curve",
+            "steady": "same rate from the chosen time",
+            "crossover": "crossover pressure",
+            "breathed": "breathed pressure"
+        },
+        "area": {
+            "title": "The area is the risk",
+            "text": "The height of the chart says how fast risk is being added at that moment. How much there is in total is the area under the curve. The orange peaks are really higher, the chart is cut off at the top.",
+            "formulaTitle": "Formula for the risk",
+            "formulaRate": "First, how fast risk is added in one tissue. If it comes out negative, it counts as zero:",
+            "formulaSum": "Then it is summed over the whole time and all three tissues:",
+            "formulaShare": "And the sum is turned into a probability:",
+            "ask": "Take a guess: how much of the risk comes only after surfacing?"
+        },
+        "origin": {
+            "title": "What comes from physics and what from data",
+            "text": "The authors designed the structure of the model: three tissues, supersaturation and its sum over time. Only <b id=\"learned\"></b> were then set by the trial dives. Nobody measured them in the body. They are chosen so that the model matches the outcomes of the dives as well as possible.",
+            "numbers": "{n} numbers",
+            "dive": "The dive: depth, time, gas",
+            "input": "Nothing from data, this is the input",
+            "tissues": "Three tissues on-gas and off-gas",
+            "tissuesData": "From data: the half-times of the three tissues and the supersaturation at which the middle tissue passes from the line to the curve",
+            "crossover": "crossover at {pressure}",
+            "ratio": "Supersaturation is divided by ambient pressure",
+            "threshold": "From data: the supersaturation from which risk starts to count, only in the slow tissue",
+            "nothing": "Nothing from data",
+            "weight": "Times the weight, and it becomes risk per minute",
+            "weightData": "From data: three weights, in ten-thousandths",
+            "sum": "Add up and turn into a percentage, 1 − e<sup>−<var>R</var></sup>"
+        },
+        "data": {
+            "title": "What the model learned from",
+            "text": "Parker had 2383 trial dives in 14 series. 131 of them ended in DCS. This is what one record looks like:",
+            "next": "Next record",
+            "nextCase": "Next with DCS",
+            "note": "The authors also had the whole depth profile and the gases breathed. Our list only has these values, so the ascent is drawn dashed. It gives neither age nor fitness.",
+            "setsTitle": "Fourteen series of trials",
+            "setsText": "The length of a bar is the number of dives, the red part is the cases of DCS.",
+            "ask": "Take a guess: which dives shaped the model more than their number suggests?"
+        },
+        "onset": {
+            "title": "When the symptoms came",
+            "text": "The model learned not only from whether DCS came, but also from when. Each line is one record with DCS. It starts when the person was still fine and ends when they already had symptoms."
+        },
+        "error": {
+            "title": "How the error is measured",
+            "weather": "It is like scoring a weather forecast. When the forecaster says there is a 1 % chance of rain and it rains, the penalty is large. When they say 50 %, it is smaller. The penalty is the negative logarithm of the probability that the forecast gave to what really happened.",
+            "record": "Take one real record: 40 m, 20 minutes, 84 people, 2 cases of DCS. What forecast should the model give them?",
+            "label": "Forecast for each person",
+            "ask": "Take a guess: which forecast gives the smallest error?",
+            "answer": "2 in 84, that is 2.4 %. For one record it is easy. But the model has to describe hundreds of different dives with the same numbers, so it is a little wrong about each. What is looked for is the smallest sum."
+        },
+        "learning": {
+            "title": "How the weights are adjusted",
+            "text": "Now the same for 1629 dives at once. Change the weight of the middle tissue. The model works out a new forecast for every dive and all the errors are added up. The curve has the shape of a valley and we are looking for its bottom.",
+            "label": "Weight of the middle tissue",
+            "one": "Take one step",
+            "bottom": "Go to the bottom",
+            "all": "Adjust all three weights",
+            "parker": "Back to Parker's weights",
+            "how": "At each step the algorithm asks about the slope: if I raise the weight a little, does the error fall or grow? It goes downhill and estimates from the curvature of the valley how far the bottom is. Near the bottom the steps get shorter by themselves. This is called Marquardt's method, and Parker used it too.",
+            "whyAsk": "Why don't Parker's numbers come out here?",
+            "whyData": "We are training his model on other data. This collection only has no-stop air dives for which we know the whole profile. It lacks the dives lasting whole days, which mostly set the slow tissue in Parker's model. It also lacks the submarine escapes, which most likely set the fast one. Different data give different weights.",
+            "whySimple": "We also simplified the learning: it counts whether DCS came, not when. We treat marginal symptoms as none, Parker counted them as a tenth of a case. Parker also adjusted the speed of the tissues, we only adjust the three weights.",
+            "overAsk": "Take a guess: why not give the model 40 such numbers, if it would match the results even better?",
+            "overAnswer": "It would learn by heart the chance events in those few dozen cases and get new dives wrong. This is called overfitting. That is why Parker added another number only when the error fell by enough for it not to be chance."
+        },
+        "map": {
+            "title": "Is your dive among the trial dives?",
+            "depth": "Depth",
+            "time": "Bottom time",
+            "ask": "Take a guess: does 0 DCS in 50 dives mean that it is safe?",
+            "answer": "No. Even if the real risk were a few percent, zero in 50 could come out by chance. A rough estimate of the upper limit is about 6 %. The frame on the map says “someone has tried similar dives”, not “it is all right”."
+        },
+        "unknown": {
+            "title": "What the model doesn't know",
+            "text": "The largest uncertainty can't be seen at first sight. Nitrogen isn't the only gas in a tissue, oxygen and carbon dioxide add a little pressure too. The papers don't say exactly how much. We filled it in from the values the US Navy worked with. Try changing it.",
+            "label": "The pressure we filled in",
+            "note": "The values we chose for Parker and for Howle differ by 0.046 bar. A step of that size is marked on both sides in the chart.",
+            "risk": "<b>It isn't your risk.</b> It is the share in a large group of such dives. The model knows nothing about age, fitness, cold or exertion.",
+            "timing": "<b>The timing isn't exact.</b> Howle and colleagues write that their model expects too few symptoms before surfacing and too many after about three hours.",
+            "helium": "<b>It doesn't know helium</b>, and for dives at altitude the result is only a rough estimate.",
+            "planning": "<b>It isn't meant for planning.</b> Howle and colleagues warn against that until further trials with people confirm it.",
+            "sources": "<strong>Sources</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (list of Parker's dives, read from a scan, the last digits are uncertain in places), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (no-stop dives), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (shallow and deep stops)"
+        },
+        "aria": {
+            "dive": "Dive",
+            "model": "Risk model",
+            "profile": "Dive profile and the chosen moment",
+            "slope": "Pressure in the middle tissue, crossover pressure and breathed pressure during the dive",
+            "curve": "Off-gassing of the middle tissue",
+            "washout": "Supersaturation of the middle tissue after surfacing",
+            "rate": "When the risk arises",
+            "penalty": "Error by forecast",
+            "valley": "Sum of errors by the weight of the middle tissue",
+            "collection": "Collection of dives",
+            "map": "Map of the trial dives by depth and bottom time",
+            "guess": "How the percentage depends on the pressure filled in"
+        },
+        "choice": {
+            "own": "Your dive",
+            "shallow": "Trial: shallow stops",
+            "deep": "Trial: deep stops",
+            "line": "Straight line, as in the model",
+            "curve": "Curve, as in Bühlmann",
+            "parker": "Parker's 2383 dives",
+            "noStop": "1629 no-stop dives"
+        },
+        "dive": {
+            "own": "Your dive",
+            "shallow": "The trial with shallow stops",
+            "deep": "The trial with deep stops",
+            "trialText": "52 m, 30 min bottom time, air, 174 min of stops",
+            "ownText": "{depth} m, {time} min bottom time, {gases}, GF {low}/{high}",
+            "and": " and ",
+            "air": "air",
+            "helium": "Your dive uses helium and the models don't know it. That is why a dive from the trial is shown here.",
+            "unreadable": "Your dive couldn't be read. That is why a dive from the trial is shown here."
+        },
+        "tissue": {
+            "fast": "Fast tissue",
+            "middle": "Middle tissue",
+            "slow": "Slow tissue"
+        },
+        "short": {
+            "fast": "fast",
+            "middle": "middle",
+            "slow": "slow"
+        },
+        "index": {
+            "tissue": "t",
+            "ambient": "amb",
+            "crossover": "crossover",
+            "breathed": "breathed",
+            "threshold": "threshold"
+        },
+        "risk": "risk",
+        "gap": "gap",
+        "days": "{n} days",
+        "axis": {
+            "fromStart": "Time since the start of the dive",
+            "fromStartIn": "Time since the start of the dive ({unit})",
+            "fromSurfacing": "Time after surfacing",
+            "aroundSurfacing": "Time relative to surfacing",
+            "depth": "Depth (m)",
+            "pressure": "Pressure (bar)",
+            "supersaturation": "Supersaturation (bar)",
+            "rate": "Risk (% per hour)",
+            "records": "Records with DCS",
+            "forecast": "Forecast for each of the 84 people",
+            "error": "Error",
+            "weight": "Weight of the middle tissue (ten-thousandths)",
+            "errors": "Sum of errors",
+            "bottomTime": "Bottom time (min)",
+            "bottomTimeLong": "Bottom time (min, hours, days)",
+            "filledIn": "Filled-in pressure of oxygen and CO₂ (bar)",
+            "risk": "DCS risk (%)"
+        },
+        "surfacing": "surfacing",
+        "total": {
+            "text": "is the DCS risk by the {model} model. {name}: {text}. Tap what you want explained, or read from the top."
+        },
+        "jump": {
+            "total": "The whole percentage",
+            "totalAsk": "How did it come about?",
+            "lineAsk": "Why does it fall along a line?",
+            "tissueAsk": "What tissue is it?",
+            "numbers": "The numbers in the model",
+            "numbersAsk": "Where are they from?",
+            "trials": "The trial dives",
+            "trialsAsk": "What did it learn from?",
+            "error": "The error and the weights",
+            "errorAsk": "How did it learn?",
+            "similar": "Similar dives",
+            "similarAsk": "Is yours among them?",
+            "certainty": "Certainty",
+            "certaintyAsk": "What doesn't the model know?"
+        },
+        "after": "About {share} for this dive. The tissues still hold extra gas after surfacing and it keeps leaving them for hours. But take the exact distribution over time with caution. The model learned from when the symptoms appeared, not from when the damage was done.",
+        "trained": {
+            "text": "{model} learned from {dives} dives with {cases} cases of DCS.",
+            "parker": "Those are the very dives you see a little further down.",
+            "howle": "We don't have its list of dives. That is why we show Parker's below."
+        },
+        "lineTerm": {
+            "start": "inert gas pressure in the tissue at the start, {value} bar",
+            "breathed": "breathed pressure at the surface, {value} bar",
+            "crossover": "crossover pressure at the surface, {value} bar",
+            "constant": "time constant, {halfTime} min / {ln2} = {value} min",
+            "time": "time in minutes"
+        },
+        "lineExample": {
+            "line": "Straight line: {formula}. In an hour it falls to {line} bar, along the curve it would be {curve} bar. The line reaches the crossover pressure after {sum} ≈ {time}. The rest follows the curve.",
+            "curve": "After this dive the tissue is below the crossover pressure at the surface, so it follows the curve from the start."
+        },
+        "riskTerm": {
+            "rate": "risk added per minute",
+            "tissue": "inert gas pressure in the tissue",
+            "ambient": "ambient pressure",
+            "threshold": "supersaturation from which risk starts to count: slow tissue {value} bar, the others 0",
+            "weight": "weight per minute: {list}"
+        },
+        "riskExample": {
+            "triangle": "Supersaturation falls from {over} bar to zero in {minutes} min. The area under it is almost a triangle: {over} · {minutes} / 2 ≈ {area} bar·min.",
+            "area": "The area under the supersaturation is {area} bar·min.",
+            "text": "An example, the middle tissue after surfacing from this dive. {shape} That gives {formula} and the risk is {risk}.",
+            "nothing": "After this dive the middle tissue has almost no supersaturation at the surface.",
+            "total": "The whole dive and all tissues: {formula} and the risk is <b>{risk}</b>."
+        },
+        "longest": {
+            "none": "None after this dive, all of them are already below ambient pressure at the surface.",
+            "first": "After this dive, the {tissue} tissue. It will stay above ambient pressure for {time} after surfacing.",
+            "reasonNext": "The main reason is that it is the only one to off-gas <a href=\"#primka\">along a straight line</a>. Along a curve it would fall to ambient pressure in {curve} and the {next} tissue would last longest, {time}.",
+            "reasonStill": "It takes so long because it is the only one to off-gas <a href=\"#primka\">along a straight line</a>. Along a curve it would be the last one too, but after only {curve}.",
+            "reasonMiddle": "The middle one lasts {time}, mainly because it is the only one to off-gas <a href=\"#primka\">along a straight line</a>. Along a curve it would be only {curve}.",
+            "caution": "Note that below ambient pressure does not mean fully off-gassed. That takes the slow tissue the longest."
+        },
+        "moment": {
+            "fromStart": "{time} from the start",
+            "afterSurfacing": "{time} after surfacing"
+        },
+        "tube": {
+            "halfTime": "half-time {time}",
+            "over": "{value} bar more",
+            "under": "below ambient pressure",
+            "note": "Ambient pressure {ambient} bar. The bar reaches to {highest} bar."
+        },
+        "people": "Of 1000 such dives, symptoms would have appeared by this moment in about <b>{now}</b>. Within 24 hours of surfacing in {all}, that is {risk}. This is an estimate by the model, not the result of a trial.",
+        "slope": {
+            "surface": "at the surface",
+            "depth": "depth {depth} m",
+            "lineFact": "Falling by {rate} bar per hour, straight line",
+            "lineText": "Slope: {sum} = {rate} bar per minute. There is {gas} bar in the tissue now, but that does not enter the calculation.",
+            "riseFact": "Rising by {rate} bar per hour, curve",
+            "fallFact": "Falling by {rate} bar per hour, curve",
+            "curveText": "Along the curve, the change per minute is (breathed pressure − pressure in the tissue) / time constant, so it slows down as the two pressures approach each other. There is {gas} bar in the tissue and the crossover pressure is {boundary} bar. The tissue is below it, so the straight line does not apply now.",
+            "terms": "The breathed pressure is the pressure of nitrogen in the breathed gas plus the metabolic gases. The time constant of the middle tissue is {constant} min, which is its half-time divided by {ln2}. In Bühlmann, the alveolar pressure {alveolar} plays the part of the breathed pressure. It does not contain the metabolic gases and it accounts for water vapour.",
+            "axisNote": "The pressure axis starts at {bottom} bar so that small changes of slope can be seen.",
+            "peakNote": "At the bottom the crossover pressure is off the chart, {peak} bar at most."
+        },
+        "table": {
+            "place": "Depth and gas",
+            "loss": "Loss per hour",
+            "gap": "Gap",
+            "surface": "surface",
+            "under": "tissue is below crossover"
+        },
+        "gapText": {
+            "why": "The number {n2} is the nitrogen fraction {symbol} of air and {rest} is the remainder, {sum}, which is mostly oxygen. The model does not count the oxygen of the breathed gas in the breathed pressure, and that is why the gap grows with depth.",
+            "stop": "At the first stop ({depth} m, {gas}) it is {stop}, at the surface {surface}.",
+            "surface": "At the surface it is {surface}.",
+            "formula": "For another gas, {formula}.",
+            "gas": "{gas} has {symbol} = {n2}, so the gap at 6 m is {value} bar, on air only {air} bar."
+        },
+        "washout": {
+            "nothing": "After this dive the middle tissue has almost no supersaturation at the surface, so there is nothing to draw. Try one of the trial dives at the top.",
+            "line": "line",
+            "curve": "curve",
+            "lineFact": "Line: {risk} from this tissue after surfacing",
+            "curveFact": "Curve: {risk} from this tissue after surfacing",
+            "note": "It falls to ambient pressure in {line} along the line and in {curve} along the curve. We only swapped in the curve and left the other numbers, the authors would set them anew for it."
+        },
+        "saturation": "Dives that lasted whole days (the last three rows). They are only {divers} of the dives but {cases} of the DCS cases. They are nothing like recreational dives, and yet they affect the percentage of those too. The slow tissue was set mainly by them.",
+        "trialCases": "{cases} of {divers}",
+        "persons": {
+            "one": "{n} person",
+            "few": "{n} people",
+            "other": "{n} people"
+        },
+        "record": {
+            "symptoms": "symptoms",
+            "fact": "{people}, {outcome}",
+            "none": "no symptoms",
+            "dcs": "DCS",
+            "marginal": "only marginal symptoms",
+            "text": "{set}: {depth} m, at the bottom until {bottom}, back at the surface after {surface}.",
+            "onset": "Nothing yet at {fine}, symptoms by {ill}.",
+            "failed": "The data on the trial dives did not load. Try reloading the page."
+        },
+        "onsetText": "In {under} of the {sick} cases symptoms came before surfacing. Half of all the cases had them within {half} after it. Some lines are long because the doctor asked about symptoms only after several hours. This too is why the model puts most of the risk after surfacing. Lines longer than the chart are cut off.",
+        "penalty": {
+            "fact": "Error {error}",
+            "text": "{well} people without DCS at {perWell} each make {sumWell}, {ill} people with DCS at {perIll} each make {sumIll}. Together {error}."
+        },
+        "learningNow": {
+            "fact": "Sum of errors {error}",
+            "text": "The model expects {cases} cases of DCS, there were really 55.",
+            "start": "We start with Parker's weights.",
+            "done": "We are at the bottom, another step does not help.",
+            "step": "The step reduced the error by {value}.",
+            "fast": "The fast tissue ended at zero, these data do not need it for anything."
+        },
+        "steps": {
+            "one": "{n} step was enough to reach the bottom.",
+            "few": "{n} steps were enough to reach the bottom.",
+            "other": "{n} steps were enough to reach the bottom."
+        },
+        "mapNow": {
+            "day": "1 day",
+            "days": "5 days",
+            "emptyOne": "Shallow and short:",
+            "emptyTwo": "almost no data",
+            "fact": "{cases} DCS in {divers} dives",
+            "none": "There are no trial dives here.",
+            "few": "That is too few for any conclusion.",
+            "range": "The true share may be roughly from {low} to {high}.",
+            "noneText": "The model will still give a percentage, but it relies only on what happens at other depths and times.",
+            "parkerNote": "There are dives with and without stops here, on air and on nitrox, so a similar depth and time does not yet mean the same dive.",
+            "noStopNote": "All of them are without stops. If your dive has stops, it is not the same dive.",
+            "parker": "These are the very dives Parker's model learned from. 58 submarine escapes did not fit on the map.",
+            "noStop": "No-stop trial dives on air. We adjusted the weights on them above. 26 of the 55 cases come from a single demanding series.",
+            "how": "The larger the circle, the more people. The red centre shows how many of them got DCS. Tap the map or move the frame."
+        },
+        "guess": {
+            "choice": "our choice",
+            "fact": "The risk comes out at {risk}. Within the marked band, {low} to {high}."
+        },
+        "trial": {
+            "EDU885A": "Air, long dives with stops, cold water and work, 1984",
+            "DC4W": "Canada: air in water down to 81 m, 1978–1986",
+            "SUBX87": "Submarine escape off Norway: down to 184 m, under 2 minutes, 1987",
+            "NMRNSW": "19 m without stops, 80 minutes to 6 hours, 1988–1989",
+            "EDU885AR": "Repetitive air dives, cold water and work, 1984",
+            "DC4WR": "Canada: repetitive air dives in water",
+            "NMR8697": "Nitrox with little and much oxygen, 30 to 240 minutes",
+            "EDU885M": "Mk-15 rebreather with constant oxygen pressure, 1984",
+            "EDU885S": "Switching between air and Mk-15, 1984",
+            "EDU1180S": "Mk-15: longer dives with shorter decompression, 1978",
+            "EDU184": "Mk-15: repetitive dives with work, 1980 and 1982",
+            "ASATEDU": "Days under pressure at 15 to 18 m, 1979–1988",
+            "ASATNSM": "Days under pressure at 8 to 41 m, 1977–1988",
+            "ASATNMR": "Days under pressure at 6 to 7 m, 1986 and 1988"
         }
     }
 }
