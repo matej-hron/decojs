@@ -4015,7 +4015,13 @@
     },
     "risk": {
         "title": "Riesgo de ED en el tiempo",
-        "subtitle": "Bühlmann dice hasta dónde puedes subir. Los modelos estadísticos estiman la probabilidad de enfermedad descompresiva. Aquí ves ambos para la misma inmersión.",
+        "subtitle": "Qué probabilidad hay de enfermedad descompresiva tras una inmersión y cuándo surge su riesgo.",
+        "intro": {
+            "title": "Qué muestra esta página",
+            "question": "El modelo de Bühlmann con GF vigila un límite: dice hasta dónde puedes subir. Pero no dice cuánto riesgo de enfermedad descompresiva (ED) queda si lo respetas. Los modelos estadísticos estiman justo eso, en porcentaje, y muestran también cuándo surge el riesgo durante la inmersión y después de ella. Aquí ves ambas cosas, una debajo de la otra, para la misma inmersión.",
+            "origin": "Hay dos modelos, Parker de 1992 y Howle de 2017. Sus autores los ajustaron según los resultados de inmersiones de ensayo reunidas por la Marina de EE. UU. Tomamos sus números sin cambiarlos; solo añadimos un valor que los artículos no dan.",
+            "planning": "No planifiques una inmersión con ello. El porcentaje vale para un grupo grande de inmersiones iguales, no para una persona."
+        },
         "disclaimer": "<strong>Esto es un experimento.</strong> Los porcentajes son inciertos y no valen para una persona concreta. No planifiques inmersiones con ellos.",
         "dive": "Inmersión",
         "dives": {
@@ -4104,6 +4110,19 @@
         "subtitle": "De dónde sale el porcentaje de la página Riesgo de ED en el tiempo, en qué datos se basa y qué no incluye.",
         "back": "Volver a los gráficos",
         "moveTime": "Mueve el tiempo",
+        "intro": {
+            "title": "Qué calcula el modelo y de dónde viene",
+            "what": "El modelo estima la probabilidad de enfermedad descompresiva (ED) tras una inmersión. El modelo de Bühlmann con GF no responde a eso. Calcula un límite que la presión en los tejidos no debe superar y no dice cuánto riesgo queda si lo respetas.",
+            "how": "Funciona en tres pasos. Se calcula la presión del gas inerte en tres tejidos, la sobresaturación indica a qué ritmo aumenta el riesgo en cada momento y eso se suma durante toda la inmersión y las 24 horas siguientes.",
+            "origin": "Los autores ajustaron los números del modelo con inmersiones de ensayo de las que se sabe quién sufrió ED. Las había reunido la Marina de EE. UU. Tomamos los números de los artículos sin cambiarlos; solo <a href=\"#nevi\">añadimos</a> un valor que los artículos no dan.",
+            "planning": "No planifiques una inmersión con ello. La página sirve para entender el modelo y lo muestra todo con una inmersión que eliges más abajo.",
+            "modelsTitle": "Parker 1992 y Howle 2017",
+            "models": "Son el mismo tipo de modelo: tres tejidos, de los que el medio se desgasifica en línea recta. Parker y sus colegas lo describieron en 1992. Howle y sus colegas lo ajustaron de nuevo en 2017, y tres cosas son distintas:",
+            "dives": "<b>Más inmersiones.</b> Tienen 3322 inmersiones y 190 casos de ED; Parker tenía 2383 y 131.",
+            "marginal": "<b>Los síntomas marginales no cuentan.</b> Son sobre todo dolores leves y breves que no se trataron en cámara. Parker los contaba como una décima de caso. Howle y sus colegas los estudiaron en 2009 y lo mejor resultó ser cero.",
+            "threshold": "<b>El tejido lento no tiene umbral.</b> En Parker su riesgo empieza a contar solo a partir de una sobresaturación de 0,054 bar; en Howle, desde cero.",
+            "why": "<b>¿Por qué volvieron a ello tras tantos años?</b> Querían estimar por separado la ED leve y la grave, porque la Marina de EE. UU. admite un 2 % para la leve, pero solo un 0,1 % para la grave. Aquí usamos la versión suya que cuenta ambas juntas."
+        },
         "tissues": {
             "title": "Tres tejidos y la presión ambiente",
             "text": "Bühlmann trabaja con 16 tejidos; este modelo, solo con tres: rápido, medio y lento. No son órganos reales, sino una simplificación para el cálculo. El riesgo depende de cuánto está sobresaturado un tejido respecto a la presión ambiente y durante cuánto tiempo. En el gráfico, la sobresaturación es la parte de la barra a la derecha de la línea vertical.",
@@ -4192,7 +4211,7 @@
             "how": "En cada paso, el algoritmo pregunta por la pendiente: si subo un poco el peso, ¿el error baja o crece? Va cuesta abajo y, según la curvatura del valle, estima a qué distancia está el fondo. Cerca del fondo los pasos se acortan solos. Es el método de Marquardt, y también lo usó Parker.",
             "whyAsk": "¿Por qué aquí no salen los números de Parker?",
             "whyData": "Entrenamos su modelo con otros datos. Esta colección solo tiene inmersiones con aire y sin paradas de las que conocemos todo el perfil. Faltan las inmersiones de días enteros, que en Parker fijaron sobre todo el tejido lento. Faltan también los escapes de submarino, que probablemente fijaron el rápido. Con otros datos salen otros pesos.",
-            "whySimple": "También simplificamos el aprendizaje: cuenta si hubo ED, no cuándo. Tratamos los síntomas leves como si no los hubiera; Parker los contaba como una décima de caso. Parker ajustaba además la velocidad de los tejidos; nosotros, solo los tres pesos.",
+            "whySimple": "También simplificamos el aprendizaje: cuenta si hubo ED, no cuándo. Tratamos los síntomas marginales como si no los hubiera; Parker los contaba como una décima de caso. Parker ajustaba además la velocidad de los tejidos; nosotros, solo los tres pesos.",
             "overAsk": "Adivina: ¿por qué no darle al modelo 40 números así, si encajaría aún mejor con los resultados?",
             "overAnswer": "Se aprendería de memoria las casualidades de esas pocas decenas de casos y fallaría con inmersiones nuevas. Se llama sobreajuste. Por eso Parker solo añadía otro número cuando el error bajaba lo suficiente para no ser casualidad."
         },
@@ -4212,7 +4231,7 @@
             "timing": "<b>El momento no es exacto.</b> Howle y sus colegas escriben que su modelo espera pocos síntomas antes de salir y demasiados a partir de unas tres horas.",
             "helium": "<b>No conoce el helio</b>, y para inmersiones en altitud el resultado es solo una estimación aproximada.",
             "planning": "<b>No sirve para planificar.</b> Howle y sus colegas lo desaconsejan hasta que otros ensayos con personas lo confirmen.",
-            "sources": "<strong>Fuentes</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (modelo), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (modelo), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (lista de las inmersiones de Parker, leída de un escaneo; las últimas cifras son dudosas en algunos casos), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (inmersiones sin paradas), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (paradas someras y profundas)"
+            "sources": "<strong>Fuentes</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (modelo), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (modelo), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (síntomas marginales), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (lista de las inmersiones de Parker, leída de un escaneo; las últimas cifras son dudosas en algunos casos), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (inmersiones sin paradas), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (paradas someras y profundas)"
         },
         "aria": {
             "dive": "Inmersión",
@@ -4403,7 +4422,7 @@
             "fact": "{people}, {outcome}",
             "none": "sin síntomas",
             "dcs": "ED",
-            "marginal": "solo síntomas leves",
+            "marginal": "solo síntomas marginales",
             "text": "{set}: {depth} m, en el fondo hasta {bottom}, de vuelta en la superficie al cabo de {surface}.",
             "onset": "Al cabo de {fine}, aún nada; al cabo de {ill}, ya con síntomas.",
             "failed": "No se han cargado los datos de las inmersiones de ensayo. Prueba a recargar la página."

@@ -4015,7 +4015,13 @@
     },
     "risk": {
         "title": "Riziko DCS v čase",
-        "subtitle": "Bühlmann říká, kam až smíš. Statistické modely odhadují, s jakou pravděpodobností přijde dekompresní nemoc. Tady je vidíš nad sebou na jednom ponoru.",
+        "subtitle": "Jak pravděpodobná je po ponoru dekompresní nemoc a kdy její riziko vzniká.",
+        "intro": {
+            "title": "Co tahle stránka ukazuje",
+            "question": "Bühlmannův model s GF hlídá mez: říká, kam až smíš vystoupat. Neříká ale, jak velké riziko dekompresní nemoci (DCS) zbývá, když ji dodržíš. Statistické modely odhadují právě to, v procentech, a ukážou i to, kdy během ponoru a po něm riziko vzniká. Tady vidíš obojí pod sebou na jednom ponoru.",
+            "origin": "Modely jsou dva, Parker z roku 1992 a Howle z roku 2017. Autoři je nastavili podle výsledků pokusných ponorů, které shromáždilo americké námořnictvo. Jejich čísla jsme převzali a neměnili, jen jednu hodnotu, kterou články neuvádějí, jsme doplnili.",
+            "planning": "Ponor podle toho neplánuj. Procento platí pro velkou skupinu stejných ponorů, ne pro jednoho člověka."
+        },
         "disclaimer": "<strong>Tohle je experiment.</strong> Procenta jsou nejistá a neplatí pro konkrétního člověka. Neplánuj podle nich ponor.",
         "dive": "Ponor",
         "dives": {
@@ -4104,6 +4110,19 @@
         "subtitle": "Odkud se bere procento na stránce Riziko DCS v čase, z jakých dat vychází a co nezahrnuje.",
         "back": "Zpět ke grafům",
         "moveTime": "Posuň čas",
+        "intro": {
+            "title": "Co model počítá a odkud je",
+            "what": "Model odhaduje, s jakou pravděpodobností po ponoru přijde dekompresní nemoc (DCS). Bühlmannův model s GF na to neodpovídá. Ten počítá mez, kterou tlak v tkáních nemá překročit, a neříká, jak velké riziko zbývá, když ji dodržíš.",
+            "how": "Postup má tři kroky. Spočítá se tlak inertního plynu ve třech tkáních, z přesycení se určí, jak rychle riziko právě přibývá, a to se sečte za celý ponor a 24 hodin po něm.",
+            "origin": "Čísla v modelu nastavili autoři podle pokusných ponorů, u kterých se ví, kdo DCS dostal. Shromáždilo je americké námořnictvo. My jsme čísla převzali z článků a neměnili je, jen jednu hodnotu, kterou články neuvádějí, jsme <a href=\"#nevi\">doplnili</a>.",
+            "planning": "Ponor podle toho neplánuj. Stránka je na pochopení modelu a všechno v ní ukazuje na jednom ponoru, který si vybereš níž.",
+            "modelsTitle": "Parker 1992 a Howle 2017",
+            "models": "Je to stejný typ modelu: tři tkáně, ze kterých se střední vysycuje po přímce. Parker s kolegy ho popsali v roce 1992. Howle s kolegy ho v roce 2017 nastavili znovu a tři věci mají jinak:",
+            "dives": "<b>Víc ponorů.</b> Mají 3322 ponorů a 190 případů DCS, Parker měl 2383 a 131.",
+            "marginal": "<b>Hraniční příznaky se nepočítají.</b> Jsou to hlavně mírné a krátké bolesti, které se neléčily v komoře. Parker je bral jako desetinu případu. Howle s kolegy je v roce 2009 prověřili a nejlíp vyšla nula.",
+            "threshold": "<b>Pomalá tkáň nemá práh.</b> U Parkera se její riziko začíná počítat až od přesycení 0,054 bar, u Howlea od nuly.",
+            "why": "<b>Proč se k tomu po tolika letech vrátili?</b> Chtěli odhadovat lehkou a vážnou DCS zvlášť, protože americké námořnictvo připouští 2 % u lehké, ale jen 0,1 % u vážné. Tady používáme tu jejich verzi, která počítá obě dohromady."
+        },
         "tissues": {
             "title": "Tři tkáně a okolní tlak",
             "text": "Bühlmann počítá s 16 tkáněmi, tenhle model jen se třemi: rychlou, střední a pomalou. Nejsou to skutečné orgány, jen zjednodušení pro výpočet. Riziko je dáno tím, jak moc je tkáň přesycená proti okolnímu tlaku a jak dlouho to trvá. Přesycení je v grafu část pruhu vpravo od svislé čáry.",
@@ -4192,7 +4211,7 @@
             "how": "Algoritmus se v každém kroku zeptá na sklon: když váhu kousek zvýším, chyba klesne, nebo vzroste? Jde dolů a podle toho, jak se údolí zakřivuje, odhadne, jak daleko je dno. U dna se kroky samy zkrátí. Tahle metoda se jmenuje Marquardtova a použil ji i Parker.",
             "whyAsk": "Proč tu nevyjdou Parkerova čísla?",
             "whyData": "Učíme jeho model na jiných datech. Tahle sbírka má jen ponory na vzduch bez zastávek, u kterých známe celý profil. Chybí v ní ponory na celé dny, podle kterých se u Parkera nastavila hlavně pomalá tkáň. Chybí i úniky z ponorky, podle kterých se nejspíš nastavila rychlá. Z jiných dat vyjdou jiné váhy.",
-            "whySimple": "Zjednodušili jsme i učení: počítá se, jestli DCS přišla, ne kdy. Lehké příznaky bereme jako žádné, Parker je počítal jako desetinu případu. Parker nastavoval i rychlost tkání, my jen tři váhy.",
+            "whySimple": "Zjednodušili jsme i učení: počítá se, jestli DCS přišla, ne kdy. Hraniční příznaky bereme jako žádné, Parker je počítal jako desetinu případu. Parker nastavoval i rychlost tkání, my jen tři váhy.",
             "overAsk": "Tipni si: proč nedat modelu 40 takových čísel, když by výsledkům odpovídal ještě líp?",
             "overAnswer": "Naučil by se nazpaměť náhody v těch pár desítkách případů a u nových ponorů by se pletl. Říká se tomu přeučení. Parker proto přidal další číslo, jen když se chyba zmenšila dost na to, aby to nebyla náhoda."
         },
@@ -4212,7 +4231,7 @@
             "timing": "<b>Načasování není přesné.</b> Howle s kolegy píšou, že jejich model před vynořením čeká příznaků málo a zhruba po třech hodinách moc.",
             "helium": "<b>Nezná helium</b> a pro ponory ve vyšší nadmořské výšce je výsledek jen hrubý odhad.",
             "planning": "<b>Plánovat se podle něj nemá.</b> Howle s kolegy před tím varují, dokud ho neověří další pokusy s lidmi.",
-            "sources": "<strong>Zdroje</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (seznam Parkerových ponorů, čtený ze skenu, poslední číslice jsou místy nejisté), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (ponory bez zastávek), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (mělké a hluboké zastávky)"
+            "sources": "<strong>Zdroje</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (hraniční příznaky), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (seznam Parkerových ponorů, čtený ze skenu, poslední číslice jsou místy nejisté), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (ponory bez zastávek), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (mělké a hluboké zastávky)"
         },
         "aria": {
             "dive": "Ponor",
@@ -4403,7 +4422,7 @@
             "fact": "{people}, {outcome}",
             "none": "bez příznaků",
             "dcs": "DCS",
-            "marginal": "jen lehké příznaky",
+            "marginal": "jen hraniční příznaky",
             "text": "{set}: {depth} m, na dně do {bottom}, zpátky na hladině v čase {surface}.",
             "onset": "V čase {fine} ještě nic, v čase {ill} už příznaky.",
             "failed": "Data o pokusných ponorech se nenačetla. Zkus stránku obnovit."

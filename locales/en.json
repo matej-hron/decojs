@@ -4015,7 +4015,13 @@
     },
     "risk": {
         "title": "DCS risk over time",
-        "subtitle": "Bühlmann says how far up you may go. Statistical models estimate how likely decompression sickness is. Here you see both for the same dive.",
+        "subtitle": "How likely decompression sickness is after a dive, and when its risk arises.",
+        "intro": {
+            "title": "What this page shows",
+            "question": "Bühlmann's model with GF guards a limit: it says how far up you may go. But it doesn't say how much risk of decompression sickness (DCS) is left when you keep to it. Statistical models estimate exactly that, in percent, and also show when during and after the dive the risk arises. Here you see both, one below the other, for the same dive.",
+            "origin": "There are two models, Parker from 1992 and Howle from 2017. Their authors set them by the results of trial dives that the US Navy had collected. We took over their numbers and didn't change them, we only filled in one value that the papers don't give.",
+            "planning": "Don't plan a dive with it. The percentage holds for a large group of the same dives, not for one person."
+        },
         "disclaimer": "<strong>This is an experiment.</strong> The percentages are uncertain and don't apply to any one person. Don't plan a dive with them.",
         "dive": "Dive",
         "dives": {
@@ -4104,6 +4110,19 @@
         "subtitle": "Where the percentage on the DCS risk over time page comes from, what data it is built on and what it leaves out.",
         "back": "Back to the charts",
         "moveTime": "Move the time",
+        "intro": {
+            "title": "What the model calculates and where it comes from",
+            "what": "The model estimates how likely decompression sickness (DCS) is after a dive. Bühlmann's model with GF doesn't answer that. It calculates a limit that the pressure in the tissues should not exceed, and doesn't say how much risk is left when you keep to it.",
+            "how": "It works in three steps. The inert gas pressure in three tissues is calculated, supersaturation gives how fast risk is being added at that moment, and that is summed over the whole dive and 24 hours after it.",
+            "origin": "The authors set the numbers in the model by trial dives for which it is known who got DCS. The US Navy had collected them. We took the numbers over from the papers and didn't change them, we only <a href=\"#nevi\">filled in</a> one value that the papers don't give.",
+            "planning": "Don't plan a dive with it. The page is for understanding the model and shows everything on one dive that you choose below.",
+            "modelsTitle": "Parker 1992 and Howle 2017",
+            "models": "They are the same type of model: three tissues, of which the middle one off-gasses along a straight line. Parker and colleagues described it in 1992. Howle and colleagues set it anew in 2017, and three things are different:",
+            "dives": "<b>More dives.</b> They have 3322 dives and 190 cases of DCS, Parker had 2383 and 131.",
+            "marginal": "<b>Marginal symptoms don't count.</b> They are mostly mild, short pains that were not treated in a chamber. Parker took them as a tenth of a case. Howle and colleagues examined them in 2009 and zero came out best.",
+            "threshold": "<b>The slow tissue has no threshold.</b> In Parker its risk starts to count only from a supersaturation of 0.054 bar, in Howle from zero.",
+            "why": "<b>Why did they return to it after so many years?</b> They wanted to estimate mild and serious DCS separately, because the US Navy accepts 2 % for mild but only 0.1 % for serious. Here we use their version that counts both together."
+        },
         "tissues": {
             "title": "Three tissues and ambient pressure",
             "text": "Bühlmann works with 16 tissues, this model with only three: fast, middle and slow. They are not real organs, just a simplification for the calculation. The risk depends on how supersaturated a tissue is against ambient pressure and for how long. In the chart, supersaturation is the part of the bar to the right of the vertical line.",
@@ -4212,7 +4231,7 @@
             "timing": "<b>The timing isn't exact.</b> Howle and colleagues write that their model expects too few symptoms before surfacing and too many after about three hours.",
             "helium": "<b>It doesn't know helium</b>, and for dives at altitude the result is only a rough estimate.",
             "planning": "<b>It isn't meant for planning.</b> Howle and colleagues warn against that until further trials with people confirm it.",
-            "sources": "<strong>Sources</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (list of Parker's dives, read from a scan, the last digits are uncertain in places), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (no-stop dives), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (shallow and deep stops)"
+            "sources": "<strong>Sources</strong>: <a href=\"https://apps.dtic.mil/sti/pdfs/ADA257613.pdf\">Parker et al. 1992</a> (model), <a href=\"https://doi.org/10.1371/journal.pone.0172665\">Howle et al. 2017</a> (model), <a href=\"https://scholars.duke.edu/publication/730405\">Howle et al. 2009</a> (marginal symptoms), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA259090.pdf\">Weathersby et al. 1992</a> (list of Parker's dives, read from a scan, the last digits are uncertain in places), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA540674.pdf\">DTIC ADA540674</a> (no-stop dives), <a href=\"https://apps.dtic.mil/sti/pdfs/ADA561618.pdf\">NEDU TR 11‑06</a> (shallow and deep stops)"
         },
         "aria": {
             "dive": "Dive",
