@@ -21,6 +21,9 @@
         .risk { max-width: 1000px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
         .risk [hidden] { display: none; }
         .risk p { max-width: 70ch; }
+        .risk-intro { margin-bottom: var(--space-6); }
+        .risk-intro h2 { font-size: var(--text-xl); margin: 0 0 var(--space-2); }
+        .risk-intro p { margin: 0 0 var(--space-3); }
         .risk-controls { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-3); }
         .risk-choice { display: flex; flex-direction: column; gap: var(--space-1); }
         .risk-label { font-size: var(--text-xs); font-weight: 600; color: var(--gray-600); }
@@ -119,6 +122,14 @@
     </header>
 
     <main class="risk" id="risk">
+        <div class="risk-intro">
+            <h2 data-i18n="risk.intro.title">What this page shows</h2>
+            <p data-i18n="risk.intro.question">Bühlmann's model with GF guards a limit: it says how far up you may go. But it doesn't say how much risk of decompression sickness (DCS) is left when you keep to it. Statistical models estimate exactly that, in percent, and also show when during and after the dive the risk arises. Here you see both, one below the other, for the same dive.</p>
+            <p data-i18n="risk.intro.origin">There are two models, Parker from 1992 and Howle from 2017. Their authors set them by the results of trial dives that the US Navy had collected. We took over their numbers and didn't change them, we only filled in one value that the papers don't give.</p>
+            <p data-i18n="risk.intro.planning">Don't plan a dive with it. The percentage holds for a large group of the same dives, not for one person.</p>
+            <p><a data-explain="uvod" href="risk-model.html#uvod" data-i18n="risk.explain.page">How the model works, step by step</a></p>
+        </div>
+
         <div class="risk-controls">
             <div class="risk-choice">
                 <span class="risk-label" id="risk-dive" data-i18n="risk.dive">Dive</span>
