@@ -4206,6 +4206,25 @@
             "formulaWhyNot": "Why is the dose alone not enough? When it is small, the probability comes out almost the same: <var>R</var> = 0.02 gives 1.98 %. For a large one it does not: <var>R</var> = 1 gives 63 %, not 100 %. The dose can grow without limit, the probability never above 100 %.",
             "ask": "Take a guess: how much of the risk dose comes only after surfacing?"
         },
+        "compound": {
+            "ask": "Try it: where does the number e in the formula come from?",
+            "idea": "Forget e for a moment. Split the dive into equal parts, give each an equal share of the dose <var>R</var> and take that share directly as the probability that DCS comes in that part. With a single part you just add up the dose, so a dose of 1 is certain DCS. With more parts you compound the probability. Each further part takes only from what is left, so DCS comes out less likely.",
+            "dose": "Risk dose",
+            "limit": "The more parts, the less the result changes, until it settles. Meanwhile the probability of getting through <var>n</var> parts without DCS approaches the number in the formula:",
+            "e": "So the number e belongs to compounding in infinitely small steps. Compound interest is calculated the same way, only there the amount grows and here the probability falls. The article <a href=\"https://betterexplained.com/articles/an-intuitive-guide-to-exponential-functions-e/\">An Intuitive Guide To Exponential Functions &amp; e</a> on BetterExplained explains it well on interest.",
+            "steps": "part by part",
+            "smooth": "infinitely many parts",
+            "fact": "The probability of DCS comes out at {risk}",
+            "one": "The single part has the whole dose of {dose}, so the probability of DCS is the same as the dose.",
+            "many": "Each part has a dose of {part}. You get through it without DCS with a probability of 1 − {value} = {stay}, and through all of them with {power} ≈ {all}. The probability of DCS is what is left up to 1, {risk}.",
+            "exact": "With infinitely many parts, that is by the formula: {formula}, that is {risk}."
+        },
+        "parts": {
+            "1": "1 part",
+            "3": "3 parts",
+            "10": "10 parts",
+            "1000": "1000 parts"
+        },
         "origin": {
             "title": "What the authors chose and what they set by the dives",
             "shapeTitle": "First they chose the shape of the model",
@@ -4285,6 +4304,8 @@
             "curve": "Off-gassing of the middle tissue",
             "washout": "Supersaturation of the middle tissue after surfacing",
             "rate": "How fast the risk dose grows",
+            "parts": "How the probability of getting through without DCS falls",
+            "partsChoice": "Number of parts",
             "penalty": "Error by forecast",
             "valley": "Sum of errors by the weight of the middle tissue",
             "collection": "Collection of dives",
@@ -4355,6 +4376,8 @@
             "pressure": "Pressure (bar)",
             "supersaturation": "Supersaturation (bar)",
             "rate": "Risk dose (% per hour)",
+            "doseShare": "How much of the dose has been added (%)",
+            "withoutDcs": "No DCS so far (%)",
             "records": "Records with DCS",
             "forecast": "Forecast for each of the 84 people",
             "error": "Error",

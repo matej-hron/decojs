@@ -4206,6 +4206,25 @@
             "formulaWhyNot": "Proč nestačí samotná dávka? Když je malá, vyjde pravděpodobnost skoro stejně: <var>R</var> = 0,02 dá 1,98 %. U velké už ne: <var>R</var> = 1 dá 63 %, ne 100 %. Dávka může růst bez omezení, pravděpodobnost přes 100 % nikdy.",
             "ask": "Tipni si: jaká část dávky rizika přijde až po vynoření?"
         },
+        "compound": {
+            "ask": "Vyzkoušej si: kde se ve vzorci vzalo číslo e?",
+            "idea": "Na chvíli na e zapomeň. Rozděl ponor na stejné úseky, do každého dej stejný díl dávky <var>R</var> a ber ho rovnou jako pravděpodobnost, že v tom úseku přijde DCS. S jediným úsekem dávku jen sečteš, a dávka 1 je tak jistá DCS. S více úseky pravděpodobnost skládáš. Každý další úsek ubírá už jen z toho, co zbylo, a proto DCS vyjde méně pravděpodobná.",
+            "dose": "Dávka rizika",
+            "limit": "Čím víc úseků, tím méně se výsledek mění, až se ustálí. Pravděpodobnost, že projdeš <var>n</var> úseky bez DCS, se při tom blíží číslu, které je ve vzorci:",
+            "e": "Číslo e tedy patří ke skládání po nekonečně malých krocích. Stejně se počítá složené úročení, jen tam částka roste a tady pravděpodobnost klesá. Na úrocích ho názorně vysvětluje článek <a href=\"https://betterexplained.com/articles/an-intuitive-guide-to-exponential-functions-e/\">An Intuitive Guide To Exponential Functions &amp; e</a> na webu BetterExplained (anglicky).",
+            "steps": "po úsecích",
+            "smooth": "nekonečně mnoho úseků",
+            "fact": "Pravděpodobnost DCS vyjde {risk}",
+            "one": "Jediný úsek má celou dávku {dose}, a tak je pravděpodobnost DCS stejná jako dávka.",
+            "many": "Každý úsek má dávku {part}. Projdeš jím bez DCS s pravděpodobností 1 − {value} = {stay} a všemi s {power} ≈ {all}. Pravděpodobnost DCS je zbytek do 1, tedy {risk}.",
+            "exact": "S nekonečně mnoha úseky, tedy podle vzorce: {formula}, tedy {risk}."
+        },
+        "parts": {
+            "1": "1 úsek",
+            "3": "3 úseky",
+            "10": "10 úseků",
+            "1000": "1000 úseků"
+        },
         "origin": {
             "title": "Co autoři zvolili a co nastavili podle ponorů",
             "shapeTitle": "Nejdřív zvolili tvar modelu",
@@ -4285,6 +4304,8 @@
             "curve": "Vysycování střední tkáně",
             "washout": "Přesycení střední tkáně po vynoření",
             "rate": "Jak rychle přibývá dávka rizika",
+            "parts": "Jak klesá pravděpodobnost, že projdeš bez DCS",
+            "partsChoice": "Počet úseků",
             "penalty": "Chyba podle předpovědi",
             "valley": "Součet chyb podle váhy střední tkáně",
             "collection": "Sbírka ponorů",
@@ -4355,6 +4376,8 @@
             "pressure": "Tlak (bar)",
             "supersaturation": "Přesycení (bar)",
             "rate": "Dávka rizika (% za hodinu)",
+            "doseShare": "Kolik dávky už přibylo (%)",
+            "withoutDcs": "Zatím bez DCS (%)",
             "records": "Záznamy s DCS",
             "forecast": "Předpověď pro každého z 84 lidí",
             "error": "Chyba",

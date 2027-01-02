@@ -4206,6 +4206,25 @@
             "formulaWhyNot": "¿Por qué no basta la dosis sola? Cuando es pequeña, la probabilidad sale casi igual: <var>R</var> = 0,02 da un 1,98 %. Con una grande ya no: <var>R</var> = 1 da un 63 %, no un 100 %. La dosis puede crecer sin límite; la probabilidad nunca pasa del 100 %.",
             "ask": "Adivina: ¿qué parte de la dosis de riesgo llega después de salir a superficie?"
         },
+        "compound": {
+            "ask": "Pruébalo: ¿de dónde sale el número e de la fórmula?",
+            "idea": "Olvida e por un momento. Divide la inmersión en partes iguales, da a cada una la misma parte de la dosis <var>R</var> y tómala directamente como la probabilidad de que la ED llegue en esa parte. Con una sola parte solo sumas la dosis, así que una dosis de 1 es una ED segura. Con más partes compones la probabilidad. Cada parte siguiente quita solo de lo que queda, y por eso la ED sale menos probable.",
+            "dose": "Dosis de riesgo",
+            "limit": "Cuantas más partes, menos cambia el resultado, hasta que se estabiliza. Mientras tanto, la probabilidad de pasar <var>n</var> partes sin ED se acerca al número de la fórmula:",
+            "e": "El número e corresponde, pues, a componer en pasos infinitamente pequeños. El interés compuesto se calcula igual, solo que allí la cantidad crece y aquí la probabilidad baja. Lo explica muy bien con intereses el artículo <a href=\"https://betterexplained.com/articles/an-intuitive-guide-to-exponential-functions-e/\">An Intuitive Guide To Exponential Functions &amp; e</a>, en la web BetterExplained (en inglés).",
+            "steps": "por partes",
+            "smooth": "infinitas partes",
+            "fact": "La probabilidad de ED sale del {risk}",
+            "one": "La única parte tiene toda la dosis, {dose}, así que la probabilidad de ED es igual a la dosis.",
+            "many": "Cada parte tiene una dosis de {part}. La pasas sin ED con una probabilidad de 1 − {value} = {stay}, y todas con {power} ≈ {all}. La probabilidad de ED es lo que falta hasta 1, un {risk}.",
+            "exact": "Con infinitas partes, es decir, según la fórmula: {formula}, o sea, un {risk}."
+        },
+        "parts": {
+            "1": "1 parte",
+            "3": "3 partes",
+            "10": "10 partes",
+            "1000": "1000 partes"
+        },
         "origin": {
             "title": "Qué eligieron los autores y qué ajustaron con las inmersiones",
             "shapeTitle": "Primero eligieron la forma del modelo",
@@ -4285,6 +4304,8 @@
             "curve": "Desgasificación del tejido medio",
             "washout": "Sobresaturación del tejido medio tras salir",
             "rate": "A qué ritmo aumenta la dosis de riesgo",
+            "parts": "Cómo baja la probabilidad de pasar sin ED",
+            "partsChoice": "Número de partes",
             "penalty": "Error según el pronóstico",
             "valley": "Suma de errores según el peso del tejido medio",
             "collection": "Colección de inmersiones",
@@ -4355,6 +4376,8 @@
             "pressure": "Presión (bar)",
             "supersaturation": "Sobresaturación (bar)",
             "rate": "Dosis de riesgo (% por hora)",
+            "doseShare": "Cuánta dosis se ha añadido ya (%)",
+            "withoutDcs": "Sin ED hasta ahora (%)",
             "records": "Registros con ED",
             "forecast": "Pronóstico para cada una de las 84 personas",
             "error": "Error",

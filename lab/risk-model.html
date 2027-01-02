@@ -86,6 +86,8 @@
         .why-sum > :nth-last-child(-n + 3) { border-top: 1px solid var(--border-strong); margin-right: calc(-1 * var(--space-2)); font-weight: 600; }
         .why-terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-4); }
         .why-terms dd { margin: 0; }
+        .why .try { padding: 0 var(--space-4); }
+        .why details .try p:not(.why-math) { padding: 0; }
         .why h3 + .row { margin-top: var(--space-3); }
         .why-legend { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: 0 0 var(--space-2); padding: 0; list-style: none; font-size: var(--text-sm); }
         .why .why-legend svg { display: inline-block; flex: none; width: 24px; height: 24px; margin-right: var(--space-2); }
@@ -229,6 +231,23 @@
             <p class="why-math"><span data-i18n="riskModel.risk">probability of DCS</span> = 1 − e<sup>−<var>R</var></sup></p>
             <p data-i18n="riskModel.area.formulaWhy">What does compounding mean? Imagine one diver and one dive split into three parts, each with a dose of 0.1. The diver gets through one part without DCS with a probability of e<sup>−0.1</sup>&nbsp;≈&nbsp;0.905. To stay without DCS they must get through all three, so the probabilities are multiplied: 0.905&nbsp;· 0.905&nbsp;· 0.905&nbsp;≈&nbsp;0.74. The power gives the same from the summed dose: e<sup>−(0.1&nbsp;+&nbsp;0.1&nbsp;+&nbsp;0.1)</sup>&nbsp;=&nbsp;e<sup>−0.3</sup>&nbsp;≈&nbsp;0.74. What is left up to&nbsp;1 is the probability of DCS, 26&nbsp;%.</p>
             <p data-i18n="riskModel.area.formulaWhyNot">Why is the dose alone not enough? When it is small, the probability comes out almost the same: <var>R</var>&nbsp;=&nbsp;0.02 gives 1.98&nbsp;%. For a large one it does not: <var>R</var>&nbsp;=&nbsp;1 gives 63&nbsp;%, not 100&nbsp;%. The dose can grow without limit, the probability never above 100&nbsp;%.</p>
+            <details id="compound"><summary data-i18n="riskModel.compound.ask">Try it: where does the number e in the formula come from?</summary><div class="try">
+                <p data-i18n="riskModel.compound.idea">Forget e for a moment. Split the dive into equal parts, give each an equal share of the dose <var>R</var> and take that share directly as the probability that DCS comes in that part. With a single part you just add up the dose, so a dose of&nbsp;1 is certain DCS. With more parts you compound the probability. Each further part takes only from what is left, so DCS comes out less likely.</p>
+                <div class="row" data-choices="parts" role="group" aria-label="Number of parts" data-aria="partsChoice"></div>
+                <div class="now"><label for="dose" data-i18n="riskModel.compound.dose">Risk dose</label><span id="doseValue"></span></div>
+                <input type="range" id="dose" min="0.02" max="1" step="0.02">
+                <ul class="why-legend">
+                    <li><i style="border-top: 3px solid var(--brand)"></i><span data-i18n="riskModel.compound.steps">part by part</span></li>
+                    <li><i style="border-top: 2px dashed var(--text)"></i><span data-i18n="riskModel.compound.smooth">infinitely many parts</span></li>
+                </ul>
+                <svg id="parts" height="230" role="img" aria-label="How the probability of getting through without DCS falls" data-aria="parts"></svg>
+                <p class="fact" id="partsFact"></p>
+                <p id="partsText"></p>
+                <p id="partsExact"></p>
+                <p data-i18n="riskModel.compound.limit">The more parts, the less the result changes, until it settles. Meanwhile the probability of getting through <var>n</var>&nbsp;parts without DCS approaches the number in the formula:</p>
+                <p class="why-math">(1 − <var>R</var> / <var>n</var>)<sup><var>n</var></sup> → e<sup>−<var>R</var></sup></p>
+                <p data-i18n="riskModel.compound.e">So the number e belongs to compounding in infinitely small steps. Compound interest is calculated the same way, only there the amount grows and here the probability falls. The article <a href="https://betterexplained.com/articles/an-intuitive-guide-to-exponential-functions-e/">An Intuitive Guide To Exponential Functions &amp; e</a> on BetterExplained explains it well on interest.</p>
+            </div></details>
             <dl class="why-terms" id="riskTerms"></dl>
             <p id="riskExample"></p>
             <p id="riskTotal"></p>
