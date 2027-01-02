@@ -10,6 +10,7 @@ import {
 } from '../risk/riskModel.js';
 import { hasHelium, neduDive, setupDive, valueAt } from '../risk/riskDive.js';
 import { getDiveSetupPressurePerMeter } from '../diveSetup.js';
+import { WATER_VAPOR_PRESSURE } from '../deco/constants.js';
 import { loadCurrentProfile, loadProfiles } from '../sandboxProfiles.js';
 import { currentLang, fmtNum } from '../format.js';
 import { translate } from '../i18n.js';
@@ -20,6 +21,8 @@ const METRES_PER_FOOT = 0.3048;
 const SHOWN_AFTER = 240;
 const TISSUES = ['fast', 'middle', 'slow'];
 const COLORS = ['var(--risk-fast)', 'var(--risk-middle)', 'var(--risk-slow)'];
+/** Metabolic gases in the tissues as the US Navy counted them, in fsw (DTIC ADA443070); it took water vapour as zero. */
+const METABOLIC = { oxygen: 2.0, carbonDioxide: 2.3 };
 const SATURATION = ['ASATEDU', 'ASATNSM', 'ASATNMR'];
 
 /** The 14 data sets of Parker 1992 in the order of the page. What the reports say about them is in locales/. */
@@ -503,6 +506,17 @@ export function initRiskExplainer(root, trialsLoading) {
         const signed = value => `${value < 0 ? '−' : '+'} ${num(Math.abs(value), 3)}`;
         const row = (name, share, constant) => `<span>${name}</span><span>= ${num(share, 2)} · ${around}</span><span>${signed(constant)}</span>`;
         $('gapSum').innerHTML = row(pressure('crossover'), 1, crossover) + row(pressure('breathed'), 0.79, metabolic) + row(t('gap'), 0.21, crossover - metabolic);
+        const fsw = value => num(value * FSW, 3);
+        const inLungs = METABOLIC.oxygen + METABOLIC.carbonDioxide - model.metabolic;
+        write('gapConstants', t('gapText.constants', {
+            crossover: num(crossover, 3), metabolic: num(metabolic, 3),
+            sum: t(inLungs > 0.01 ? 'gapText.lungs' : 'gapText.gases', { oxygen: fsw(METABOLIC.oxygen), carbon: fsw(METABOLIC.carbonDioxide), lungs: fsw(inLungs) })
+        }));
+        const water = WATER_VAPOR_PRESSURE;
+        write('gapWater', `${t('gapText.water', {
+            alveolar: `<var>p</var><sub>alv</sub> = (${num(surfacePressure, 3)} − ${num(water, 3)}) · ${num(0.79, 2)} = ${num((surfacePressure - water) * 0.7902, 2)} bar`,
+            breathed: `${pressure('breathed')} = ${num(0.79, 2)} · ${num(surfacePressure, 3)} + ${num(metabolic, 3)} = ${num(breathedAtSurface(), 2)} bar`
+        })} ${t('gapText.waterZero', { sum: `${num(0.21, 2)} · ${num(water, 3)} = ${num(0.2098 * water, 3)} bar` })}`);
 
         const worked = (depth, n2) => {
             const ambient = surfacePressure + depth * pressurePerMetre;
