@@ -308,6 +308,7 @@ export function initRiskExplainer(root, trialsLoading) {
             [pressure('tissue'), t('riskTerm.tissue')],
             [pressure('ambient'), t('riskTerm.ambient')],
             ...(threshold ? [[pressure('threshold'), t('riskTerm.threshold', { value: num(threshold, 3) })]] : []),
+            ['<var>R</var>', t('riskTerm.sum')],
             ['<var>w</var>', t('riskTerm.weight', { list: model.gains.map((gain, i) => `${tissueShort(i)} ${significant(gain)}`).join(', ') })]
         ]);
         const surfaced = at(run.surfacing);
@@ -322,8 +323,9 @@ export function initRiskExplainer(root, trialsLoading) {
         write('riskExample', area < 1 ? t('riskExample.nothing') : t('riskExample.text', {
             shape, formula: `<var>R</var> = ${significant(model.gains[1])} · ${num(area, 0)} / ${num(surfacePressure, 3)} ≈ ${num(summed, 4)}`, risk: percent(-Math.expm1(-summed), 2)
         }));
+        const total = num(last[0] + last[1] + last[2], 4);
         write('riskTotal', t('riskExample.total', {
-            formula: `<var>R</var> = ${last.map(value => num(value, 4)).join(' + ')} ≈ ${num(last[0] + last[1] + last[2], 4)}`, risk: percent(run.probability)
+            formula: `<var>R</var> = ${last.map(value => num(value, 4)).join(' + ')} ≈ ${total}`, share: `1 − e<sup>−${total}</sup> ≈ ${num(run.probability, 4)}`, risk: percent(run.probability)
         }));
     }
 

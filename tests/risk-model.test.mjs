@@ -162,8 +162,10 @@ describe('the page', () => {
             assert.match(text('washoutFact'), /^Střední tkáň přidá po vynoření [\d,]+\s% rizika DCS$/);
             assert.ok(text('washoutNote').includes(`Celý ponor má podle modelu ${text('total')}.`), text('washoutNote'));
             const [, share] = text('washoutFact').match(/([\d,]+)\u00a0%/);
-            assert.ok(text('riskExample').endsWith(`riziko je ${share}\u00a0%.`), text('riskExample'));
+            assert.ok(text('riskExample').endsWith(`pravděpodobnost DCS je ${share}\u00a0%.`), text('riskExample'));
             assert.ok(text('riskTotal').endsWith(`${text('total')}.`), text('riskTotal'));
+            const [, total, share4] = text('riskTotal').match(/1 − e−([\d,]+) ≈ ([\d,]+), tedy/).map((part, i) => (i ? value(part) : part));
+            near(1 - Math.exp(-total), share4, 0.00011);
             const [, gain, area, ambient, summed] = text('riskExample').match(/R = ([\d,]+) · (\d+) \/ ([\d,]+) ≈ ([\d,]+)/).map((part, i) => (i ? value(part) : part));
             near(gain * area / ambient, summed, summed * 0.02);
             const [, start, slope, hour] = text('lineExample').match(/= ([\d,]+) − ([\d,]+) · t\. Za hodinu klesne na ([\d,]+)/).map((part, i) => (i ? value(part) : part));
@@ -172,7 +174,7 @@ describe('the page', () => {
         click('[data-set=dive][data-value=shallow]');
         checkDive();
         assert.match(text('rateFormula'), /práh/);
-        assert.match(text('origin'), /od jakého přesycení se riziko začne počítat/);
+        assert.match(text('origin'), /od jakého přesycení se dávka rizika začne počítat/);
         click('[data-set=model][data-value=howle2017]');
         checkDive();
         // Howle has no threshold

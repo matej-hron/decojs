@@ -4081,12 +4081,12 @@
         "totals": {
             "model": "riesgo según el modelo",
             "gf": "GF máximo alcanzado",
-            "after": "del riesgo llega tras salir a superficie"
+            "after": "de la dosis de riesgo llega tras salir a superficie"
         },
         "charts": {
             "profile": "Bühlmann: profundidad y techo (m)",
-            "rate": "Cuándo surge el riesgo (% por hora)",
-            "total": "Cuánto se ha acumulado (%)",
+            "rate": "A qué ritmo aumenta la dosis de riesgo (% por hora)",
+            "total": "Probabilidad de ED hasta ese momento (%)",
             "depth": "profundidad",
             "ceiling": "techo",
             "surfacing": "salida"
@@ -4094,11 +4094,11 @@
         "axis": "Tiempo desde el inicio de la inmersión",
         "units": {
             "depth": "Profundidad (m)",
-            "rate": "Riesgo (% / h)",
+            "rate": "Dosis de riesgo (% / h)",
             "total": "Total (%)"
         },
         "peak": "El tejido rápido llega un instante a {value} % por hora; el gráfico está cortado por arriba.",
-        "area": "El área es el riesgo. Un cuadro es {width} × {height} % por hora = {square} %. Toda el área suma aproximadamente {total}.",
+        "area": "El área es la dosis de riesgo. Un cuadro es {width} × {height} % por hora = {square} %. Toda el área equivale a una probabilidad de ED de aproximadamente {total}.",
         "areaLater": "De ese total, {later} llega más allá del borde derecho del gráfico.",
         "tissue": "{name} (semiperíodo {halfTime}): {risk}",
         "tissues": {
@@ -4109,7 +4109,7 @@
         "atSurfacing": "Al salir",
         "afterSurfacing": "{time} tras salir",
         "readout": {
-            "rate": "el riesgo surge a",
+            "rate": "la dosis de riesgo aumenta",
             "total": "hasta ahora"
         },
         "hint": "Pasa sobre un gráfico para ver los valores en un momento.",
@@ -4138,7 +4138,7 @@
         "trialResult": "{dcs} de {divers} ({percent})",
         "about": {
             "title": "Qué hay detrás",
-            "how": "Cada uno de los tres tejidos añade riesgo mientras contiene más gas del que corresponde a la presión ambiente. El riesgo se suma desde el inicio hasta 24 h después de salir.",
+            "how": "Cada uno de los tres tejidos añade dosis de riesgo mientras contiene más gas del que corresponde a la presión ambiente. La dosis se suma desde el inicio hasta 24 h después de salir y al final se <a href=\"risk-model.html#soucet\">convierte en una probabilidad de ED</a>.",
             "trust": "Ambos modelos provienen de inmersiones de ensayo de la Marina de EE. UU. En 1629 inmersiones con aire sin paradas y 55 casos de ED, Parker espera 52 y Howle 44. Parte de ellas también sirvió para crear los modelos.",
             "unsure": "Los artículos no dicen cuánto añaden el oxígeno y el dióxido de carbono a la presión del tejido, y los porcentajes dependen mucho de ello. Usamos los valores con que trabajaba la Marina. En Howle, el límite del 2 % de casos leves a 18 m sale aproximadamente como en el artículo, pero el de casos graves no.",
             "sources": "Fuentes",
@@ -4154,20 +4154,20 @@
         "intro": {
             "title": "Qué calcula el modelo y de dónde viene",
             "what": "El modelo estima la probabilidad de enfermedad descompresiva (ED) tras una inmersión. El modelo de Bühlmann con GF no responde a eso. Calcula un límite que la presión en los tejidos no debe superar y no dice cuánto riesgo queda si lo respetas.",
-            "how": "Funciona en tres pasos. Se calcula la presión del gas inerte en tres tejidos, la sobresaturación indica a qué ritmo aumenta el riesgo en cada momento y eso se suma durante toda la inmersión y las 24 horas siguientes.",
+            "how": "Funciona en tres pasos. Se calcula la presión de los gases en tres tejidos. La sobresaturación indica a qué ritmo aumenta la dosis de riesgo en cada momento, y la dosis se suma durante toda la inmersión y las 24 horas siguientes. Al final, la dosis se convierte en una probabilidad de ED.",
             "origin": "Los autores ajustaron los números del modelo con inmersiones de ensayo de las que se sabe quién sufrió ED. Las había reunido la Marina de EE. UU. Tomamos los números de los artículos sin cambiarlos; solo <a href=\"#nevi\">añadimos</a> un valor que los artículos no dan.",
             "planning": "No planifiques una inmersión con ello. La página sirve para entender el modelo y lo muestra todo con una inmersión que eliges más abajo.",
             "modelsTitle": "Parker 1992 y Howle 2017",
             "models": "Son el mismo tipo de modelo: tres tejidos, de los que el medio se desgasifica en línea recta. Parker y sus colegas lo describieron en 1992. Howle y sus colegas lo ajustaron de nuevo en 2017, y tres cosas son distintas:",
             "dives": "<b>Más inmersiones.</b> Tienen 3322 inmersiones y 190 casos de ED; Parker tenía 2383 y 131.",
             "marginal": "<b>Los síntomas marginales no se toman como ED.</b> Tras algunas inmersiones el buceador solo tuvo síntomas marginales, sobre todo un dolor leve y breve que no se trató en cámara. Cuando un modelo se ajusta con datos, hay que decidir si esa inmersión acabó en ED o no. Parker eligió un punto intermedio y la contó como 0,1 casos, es decir, diez inmersiones así como una con ED y nueve sin ED. En 2009, Howle y sus colegas calcularon qué peso es el mejor y les salió cero: con otro, el modelo se ajusta peor a los casos reales de ED. Por eso el modelo más nuevo toma estas inmersiones como inmersiones sin ED.",
-            "threshold": "<b>El tejido lento no tiene umbral.</b> En el tejido lento, Parker no cuenta como riesgo una sobresaturación pequeña, de hasta 0,054 bar. Solo cuenta la parte que supera ese umbral. Howle no tiene umbral, así que cualquier sobresaturación del tejido lento añade riesgo, aunque sea pequeña.",
+            "threshold": "<b>El tejido lento no tiene umbral.</b> En el tejido lento, Parker no cuenta en la dosis de riesgo una sobresaturación pequeña, de hasta 0,054 bar. Solo cuenta la parte que supera ese umbral. Howle no tiene umbral, así que cualquier sobresaturación del tejido lento aumenta la dosis, aunque sea pequeña.",
             "why": "<b>¿Por qué volvieron a ello tras tantos años?</b> El modelo de Parker solo dice qué probabilidad hay de ED, no lo grave que será. Sin embargo, la Marina de EE. UU. admite ED leve como máximo en el 2 % de las inmersiones, pero ED grave solo en el 0,1 %. Por eso Howle y sus colegas querían estimar por separado la ED leve y la grave.",
             "used": "<b>¿Qué usamos nosotros?</b> Howle y sus colegas tienen en el artículo dos versiones del modelo. La binomial distingue dos resultados de una inmersión: con ED o sin ED. Tiene 7 números ajustados con las inmersiones de ensayo: tres constantes de tiempo, tres pesos y la sobresaturación por encima de la cual vale la recta. La trinomial distingue tres resultados: sin ED, ED leve o ED grave, y tiene un número más. Nosotros calculamos con la binomial y los siete números de la tabla 2 del artículo. Su porcentaje es, por tanto, la probabilidad de cualquier ED, leve y grave juntas."
         },
         "tissues": {
             "title": "Tres tejidos y la presión ambiente",
-            "text": "Bühlmann trabaja con 16 tejidos; este modelo, solo con tres: rápido, medio y lento. No son órganos reales, sino una simplificación para el cálculo. El riesgo depende de cuánto está sobresaturado un tejido respecto a la presión ambiente y durante cuánto tiempo. En el gráfico, la sobresaturación es la parte de la barra a la derecha de la línea vertical.",
+            "text": "Bühlmann trabaja con 16 tejidos; este modelo, solo con tres: rápido, medio y lento. No son órganos reales, sino una simplificación para el cálculo. La dosis de riesgo depende de cuánto está sobresaturado un tejido respecto a la presión ambiente y durante cuánto tiempo. En el gráfico, la sobresaturación es la parte de la barra a la derecha de la línea vertical.",
             "ask": "Adivina: ¿qué tejido permanece más tiempo por encima de la presión ambiente?"
         },
         "line": {
@@ -4186,7 +4186,7 @@
             "formulaCurve": "En curva, como en Bühlmann:",
             "formulaNumbers": "El cálculo de la presión de transición y de la respirada está <a href=\"#gapSum\">junto al gráfico de arriba</a>. Con los números del tejido medio justo al salir de esta inmersión:",
             "whyAsk": "¿Por qué lo hicieron los autores?",
-            "whyAnswer": "Querían que el gas saliera más despacio y el riesgo se acumulara durante más tiempo. Pero solo en un tejido encajaba mejor con los resultados de los ensayos. La recta es, pues, una elección basada en datos; nadie la ha medido en el cuerpo."
+            "whyAnswer": "Querían que el gas saliera más despacio y la dosis de riesgo se acumulara durante más tiempo. Pero solo en un tejido encajaba mejor con los resultados de los ensayos. La recta es, pues, una elección basada en datos; nadie la ha medido en el cuerpo."
         },
         "legend": {
             "line": "tejido medio, en recta",
@@ -4196,13 +4196,15 @@
             "breathed": "presión respirada"
         },
         "area": {
-            "title": "El área es el riesgo",
-            "text": "La altura del gráfico indica a qué ritmo aumenta el riesgo en cada momento. El total es el área bajo la curva. Los picos naranjas son en realidad más altos; el gráfico está cortado por arriba.",
-            "formulaTitle": "Fórmula del riesgo",
-            "formulaRate": "Primero, a qué ritmo aumenta el riesgo en un tejido. Si sale negativo, cuenta como cero:",
-            "formulaSum": "Después se suma a lo largo de todo el tiempo y en los tres tejidos:",
-            "formulaShare": "Y la suma se convierte en una probabilidad:",
-            "ask": "Adivina: ¿cuánto riesgo llega después de salir a superficie?"
+            "title": "El área es la dosis de riesgo",
+            "text": "La altura del gráfico indica a qué ritmo aumenta la dosis de riesgo en cada momento. El total es el área bajo la curva. Los picos naranjas son en realidad más altos; el gráfico está cortado por arriba.",
+            "formulaTitle": "Fórmulas de la dosis de riesgo y de la probabilidad de ED",
+            "formulaRate": "Primero, a qué ritmo aumenta la dosis de riesgo en un tejido. Si sale negativo, cuenta como cero:",
+            "formulaSum": "Después se suma a lo largo de todo el tiempo y en los tres tejidos. Así se obtiene la dosis de riesgo total <var>R</var> (en estadística, riesgo acumulado, en inglés <i>cumulative hazard</i>):",
+            "formulaShare": "Para la dosis bastaba con sumar. La probabilidad de ED hay que componerla a partir de ella:",
+            "formulaWhy": "¿Qué significa componer? Imagina a una persona y una sola inmersión dividida en tres partes, cada una con una dosis de 0,1. Pasa una parte sin ED con una probabilidad de e<sup>−0,1</sup> ≈ 0,905. Para quedar sin ED tiene que pasar así las tres, y por eso las probabilidades se multiplican: 0,905 · 0,905 · 0,905 ≈ 0,74. La potencia da lo mismo con la dosis sumada: e<sup>−(0,1 + 0,1 + 0,1)</sup> = e<sup>−0,3</sup> ≈ 0,74. Lo que falta hasta 1 es la probabilidad de ED, un 26 %.",
+            "formulaWhyNot": "¿Por qué no basta la dosis sola? Cuando es pequeña, la probabilidad sale casi igual: <var>R</var> = 0,02 da un 1,98 %. Con una grande ya no: <var>R</var> = 1 da un 63 %, no un 100 %. La dosis puede crecer sin límite; la probabilidad nunca pasa del 100 %.",
+            "ask": "Adivina: ¿qué parte de la dosis de riesgo llega después de salir a superficie?"
         },
         "origin": {
             "title": "Qué viene de la física y qué de los datos",
@@ -4214,9 +4216,9 @@
             "tissuesData": "De los datos: los semiperíodos de los tres tejidos y la sobresaturación a la que el tejido medio pasa de la recta a la curva",
             "crossover": "transición a {pressure}",
             "ratio": "La sobresaturación se divide por la presión ambiente",
-            "threshold": "De los datos: la sobresaturación a partir de la cual empieza a contar el riesgo, solo en el tejido lento",
+            "threshold": "De los datos: la sobresaturación a partir de la cual empieza a contar la dosis de riesgo, solo en el tejido lento",
             "nothing": "Nada de los datos",
-            "weight": "Por el peso, y se obtiene el riesgo por minuto",
+            "weight": "Por el peso, y se obtiene la dosis de riesgo por minuto",
             "weightData": "De los datos: tres pesos, en diezmilésimas",
             "sum": "Sumar y convertir en porcentaje, 1 − e<sup>−<var>R</var></sup>"
         },
@@ -4282,7 +4284,7 @@
             "slope": "Presión en el tejido medio, presión de transición y presión respirada durante la inmersión",
             "curve": "Desgasificación del tejido medio",
             "washout": "Sobresaturación del tejido medio tras salir",
-            "rate": "Cuándo surge el riesgo",
+            "rate": "A qué ritmo aumenta la dosis de riesgo",
             "penalty": "Error según el pronóstico",
             "valley": "Suma de errores según el peso del tejido medio",
             "collection": "Colección de inmersiones",
@@ -4334,7 +4336,7 @@
             "breathed": "breathed",
             "threshold": "threshold"
         },
-        "risk": "riesgo",
+        "risk": "probabilidad de ED",
         "gap": "diferencia",
         "days": "{n} días",
         "axis": {
@@ -4345,7 +4347,7 @@
             "depth": "Profundidad (m)",
             "pressure": "Presión (bar)",
             "supersaturation": "Sobresaturación (bar)",
-            "rate": "Riesgo (% por hora)",
+            "rate": "Dosis de riesgo (% por hora)",
             "records": "Registros con ED",
             "forecast": "Pronóstico para cada una de las 84 personas",
             "error": "Error",
@@ -4383,7 +4385,7 @@
             "howle": "No tenemos su lista de inmersiones. Por eso más abajo mostramos la de Parker."
         },
         "lineTerm": {
-            "start": "presión del gas inerte en el tejido al principio, {value} bar",
+            "start": "presión de los gases en el tejido al principio, {value} bar",
             "breathed": "presión respirada en la superficie, {value} bar",
             "crossover": "presión de transición en la superficie, {value} bar",
             "constant": "constante de tiempo, {halfTime} min / {ln2} = {value} min",
@@ -4394,18 +4396,19 @@
             "curve": "Tras esta inmersión, el tejido está por debajo de la presión de transición al salir, así que sigue la curva desde el principio."
         },
         "riskTerm": {
-            "rate": "riesgo que se añade por minuto",
-            "tissue": "presión del gas inerte en el tejido",
+            "rate": "dosis de riesgo que se añade por minuto",
+            "sum": "dosis de riesgo total, en todo el tiempo y todos los tejidos",
+            "tissue": "presión del nitrógeno y de los gases metabólicos en el tejido",
             "ambient": "presión ambiente",
-            "threshold": "sobresaturación a partir de la cual empieza a contar el riesgo: tejido lento {value} bar, los demás 0",
+            "threshold": "sobresaturación a partir de la cual empieza a contar la dosis de riesgo: tejido lento {value} bar, los demás 0",
             "weight": "peso por minuto: {list}"
         },
         "riskExample": {
             "triangle": "La sobresaturación baja de {over} bar a cero en {minutes} min. El área bajo ella es casi un triángulo: {over} · {minutes} / 2 ≈ {area} bar·min.",
             "area": "El área bajo la sobresaturación es de {area} bar·min.",
-            "text": "Un ejemplo, el tejido medio tras salir de esta inmersión. {shape} De ahí, {formula} y el riesgo es del {risk}.",
+            "text": "Un ejemplo, el tejido medio tras salir de esta inmersión. {shape} De ahí, {formula} y la probabilidad de ED es del {risk}.",
             "nothing": "Tras esta inmersión, el tejido medio casi no tiene sobresaturación al salir.",
-            "total": "Toda la inmersión y todos los tejidos: {formula} y el riesgo es del <b>{risk}</b>."
+            "total": "Toda la inmersión y todos los tejidos: {formula}. La probabilidad de ED es {share}, es decir, <b>{risk}</b>."
         },
         "longest": {
             "none": "Tras esta inmersión, ninguno: al salir ya no hay ninguno por encima de la presión ambiente.",
@@ -4483,7 +4486,7 @@
             "onset": "Al cabo de {fine}, aún nada; al cabo de {ill}, ya con síntomas.",
             "failed": "No se han cargado los datos de las inmersiones de ensayo. Prueba a recargar la página."
         },
-        "onsetText": "En {under} de los {sick} casos los síntomas llegaron antes de salir; en la mitad, como máximo {half} después. Algunas líneas son largas porque el médico no preguntó por los síntomas hasta pasadas varias horas. También por eso el modelo sitúa la mayor parte del riesgo después de salir. Las líneas más largas que el gráfico están cortadas.",
+        "onsetText": "En {under} de los {sick} casos los síntomas llegaron antes de salir; en la mitad, como máximo {half} después. Algunas líneas son largas porque el médico no preguntó por los síntomas hasta pasadas varias horas. También por eso el modelo sitúa la mayor parte de la dosis de riesgo después de salir. Las líneas más largas que el gráfico están cortadas.",
         "penalty": {
             "fact": "Error {error}",
             "text": "{well} personas sin ED a {perWell} cada una suman {sumWell}; {ill} personas con ED a {perIll} cada una, {sumIll}. En total, {error}."

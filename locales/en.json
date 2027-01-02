@@ -4081,12 +4081,12 @@
         "totals": {
             "model": "risk by the model",
             "gf": "highest GF reached",
-            "after": "of the risk comes after surfacing"
+            "after": "of the risk dose comes after surfacing"
         },
         "charts": {
             "profile": "Bühlmann: depth and ceiling (m)",
-            "rate": "When the risk arises (% per hour)",
-            "total": "How much has added up (%)",
+            "rate": "How fast the risk dose grows (% per hour)",
+            "total": "Probability of DCS up to that moment (%)",
             "depth": "depth",
             "ceiling": "ceiling",
             "surfacing": "surfacing"
@@ -4094,11 +4094,11 @@
         "axis": "Time since the start of the dive",
         "units": {
             "depth": "Depth (m)",
-            "rate": "Risk (% / h)",
+            "rate": "Risk dose (% / h)",
             "total": "Total (%)"
         },
         "peak": "The fast tissue briefly peaks at {value} % per hour; the chart is cut off at the top.",
-        "area": "The area is the risk. One square is {width} × {height} % per hour = {square} %. The whole area adds up to about {total}.",
+        "area": "The area is the risk dose. One square is {width} × {height} % per hour = {square} %. The whole area means a probability of DCS of about {total}.",
         "areaLater": "Of that, {later} comes beyond the right edge of the chart.",
         "tissue": "{name} (half-time {halfTime}): {risk}",
         "tissues": {
@@ -4109,7 +4109,7 @@
         "atSurfacing": "On surfacing",
         "afterSurfacing": "{time} after surfacing",
         "readout": {
-            "rate": "risk arises at",
+            "rate": "risk dose grows by",
             "total": "so far"
         },
         "hint": "Move over a chart to see the values at one moment.",
@@ -4138,7 +4138,7 @@
         "trialResult": "{dcs} of {divers} ({percent})",
         "about": {
             "title": "What is behind it",
-            "how": "Each of three tissues adds risk for as long as it holds more gas than the pressure around it. The risk adds up from the start of the dive to 24 h after surfacing.",
+            "how": "Each of three tissues adds to the risk dose for as long as it holds more gas than the pressure around it. The dose adds up from the start of the dive to 24 h after surfacing, and in the end it is <a href=\"risk-model.html#soucet\">turned into a probability of DCS</a>.",
             "trust": "Both models come from trial dives of the US Navy. On 1629 no-stop air dives with 55 cases of DCS, Parker expects 52 and Howle 44. Some of those dives were also used to build the models, though.",
             "unsure": "The papers don't say how much oxygen and carbon dioxide add to the pressure in a tissue, and the percentages depend on it heavily. We used the values the Navy worked with. For Howle, the 2 % limit for mild cases at 18 m then comes out roughly as in the paper, but the limit for serious cases doesn't.",
             "sources": "Sources",
@@ -4154,20 +4154,20 @@
         "intro": {
             "title": "What the model calculates and where it comes from",
             "what": "The model estimates how likely decompression sickness (DCS) is after a dive. Bühlmann's model with GF doesn't answer that. It calculates a limit that the pressure in the tissues should not exceed, and doesn't say how much risk is left when you keep to it.",
-            "how": "It works in three steps. The inert gas pressure in three tissues is calculated, supersaturation gives how fast risk is being added at that moment, and that is summed over the whole dive and 24 hours after it.",
+            "how": "It works in three steps. The pressure of the gases in three tissues is calculated. Supersaturation gives how fast the risk dose is growing at that moment, and the dose is summed over the whole dive and 24 hours after it. In the end the dose is turned into a probability of DCS.",
             "origin": "The authors set the numbers in the model by trial dives for which it is known who got DCS. The US Navy had collected them. We took the numbers over from the papers and didn't change them, we only <a href=\"#nevi\">filled in</a> one value that the papers don't give.",
             "planning": "Don't plan a dive with it. The page is for understanding the model and shows everything on one dive that you choose below.",
             "modelsTitle": "Parker 1992 and Howle 2017",
             "models": "They are the same type of model: three tissues, of which the middle one off-gasses along a straight line. Parker and colleagues described it in 1992. Howle and colleagues set it anew in 2017, and three things are different:",
             "dives": "<b>More dives.</b> They have 3322 dives and 190 cases of DCS, Parker had 2383 and 131.",
             "marginal": "<b>Marginal symptoms are not taken as DCS.</b> After some dives the diver had only marginal symptoms, mostly a mild, short pain that was not treated in a chamber. When a model is set from data, someone has to decide whether such a dive led to DCS or not. Parker chose a compromise and counted it as 0.1 of a case, so ten such dives count as one with DCS and nine without. In 2009 Howle and colleagues worked out which weight is best, and it came out as zero: with any other, the model fits the real DCS cases less well. That is why the newer model takes these dives as dives without DCS.",
-            "threshold": "<b>The slow tissue has no threshold.</b> In the slow tissue, Parker does not count a small supersaturation, up to 0.054 bar, as a risk. Only the part above this threshold counts. Howle has no threshold, so every supersaturation of the slow tissue adds risk, even a small one.",
+            "threshold": "<b>The slow tissue has no threshold.</b> In the slow tissue, Parker does not count a small supersaturation, up to 0.054 bar, into the risk dose. Only the part above this threshold counts. Howle has no threshold, so every supersaturation of the slow tissue adds to the dose, even a small one.",
             "why": "<b>Why did they return to it after so many years?</b> Parker's model only says how likely DCS is, not how serious it will be. Yet the US Navy accepts mild DCS in at most 2 % of dives, but serious DCS in only 0.1 %. So Howle and colleagues wanted to estimate mild and serious DCS separately.",
             "used": "<b>What do we use from it?</b> Howle and colleagues have two versions of the model in the paper. The binomial one knows two outcomes of a dive: DCS or no DCS. It has 7 numbers set by the trial dives: three time constants, three weights and the supersaturation above which the straight line applies. The trinomial one knows three outcomes: no, mild or serious DCS, and has one number more. We calculate with the binomial one and all seven numbers from table 2 of the paper. So its percentage is the probability of any DCS, mild and serious together."
         },
         "tissues": {
             "title": "Three tissues and ambient pressure",
-            "text": "Bühlmann works with 16 tissues, this model with only three: fast, middle and slow. They are not real organs, just a simplification for the calculation. The risk depends on how supersaturated a tissue is against ambient pressure and for how long. In the chart, supersaturation is the part of the bar to the right of the vertical line.",
+            "text": "Bühlmann works with 16 tissues, this model with only three: fast, middle and slow. They are not real organs, just a simplification for the calculation. The risk dose depends on how supersaturated a tissue is against ambient pressure and for how long. In the chart, supersaturation is the part of the bar to the right of the vertical line.",
             "ask": "Take a guess: which tissue stays above ambient pressure the longest?"
         },
         "line": {
@@ -4186,7 +4186,7 @@
             "formulaCurve": "Along the curve, as in Bühlmann:",
             "formulaNumbers": "How the crossover and breathed pressures are calculated is shown <a href=\"#gapSum\">at the chart above</a>. With the numbers of the middle tissue right after surfacing from this dive:",
             "whyAsk": "Why did the authors do this?",
-            "whyAnswer": "They wanted the gas to leave more slowly and the risk to add up for longer. But it matched the results of the trials better in only one tissue. So the straight line is a choice based on data, nobody has measured it in the body."
+            "whyAnswer": "They wanted the gas to leave more slowly and the risk dose to add up for longer. But it matched the results of the trials better in only one tissue. So the straight line is a choice based on data, nobody has measured it in the body."
         },
         "legend": {
             "line": "middle tissue, straight line",
@@ -4196,13 +4196,15 @@
             "breathed": "breathed pressure"
         },
         "area": {
-            "title": "The area is the risk",
-            "text": "The height of the chart says how fast risk is being added at that moment. How much there is in total is the area under the curve. The orange peaks are really higher, the chart is cut off at the top.",
-            "formulaTitle": "Formula for the risk",
-            "formulaRate": "First, how fast risk is added in one tissue. If it comes out negative, it counts as zero:",
-            "formulaSum": "Then it is summed over the whole time and all three tissues:",
-            "formulaShare": "And the sum is turned into a probability:",
-            "ask": "Take a guess: how much of the risk comes only after surfacing?"
+            "title": "The area is the risk dose",
+            "text": "The height of the chart says how fast the risk dose is growing at that moment. How much there is in total is the area under the curve. The orange peaks are really higher, the chart is cut off at the top.",
+            "formulaTitle": "Formulas for the risk dose and the probability of DCS",
+            "formulaRate": "First, how fast the risk dose grows in one tissue. If it comes out negative, it counts as zero:",
+            "formulaSum": "Then it is summed over the whole time and all three tissues. That gives the total risk dose <var>R</var> (in statistics, the <i>cumulative hazard</i>):",
+            "formulaShare": "The dose only had to be added up. The probability of DCS has to be compounded from it:",
+            "formulaWhy": "What does compounding mean? Imagine one diver and one dive split into three parts, each with a dose of 0.1. The diver gets through one part without DCS with a probability of e<sup>−0.1</sup> ≈ 0.905. To stay without DCS they must get through all three, so the probabilities are multiplied: 0.905 · 0.905 · 0.905 ≈ 0.74. The power gives the same from the summed dose: e<sup>−(0.1 + 0.1 + 0.1)</sup> = e<sup>−0.3</sup> ≈ 0.74. What is left up to 1 is the probability of DCS, 26 %.",
+            "formulaWhyNot": "Why is the dose alone not enough? When it is small, the probability comes out almost the same: <var>R</var> = 0.02 gives 1.98 %. For a large one it does not: <var>R</var> = 1 gives 63 %, not 100 %. The dose can grow without limit, the probability never above 100 %.",
+            "ask": "Take a guess: how much of the risk dose comes only after surfacing?"
         },
         "origin": {
             "title": "What comes from physics and what from data",
@@ -4214,9 +4216,9 @@
             "tissuesData": "From data: the half-times of the three tissues and the supersaturation at which the middle tissue passes from the line to the curve",
             "crossover": "crossover at {pressure}",
             "ratio": "Supersaturation is divided by ambient pressure",
-            "threshold": "From data: the supersaturation from which risk starts to count, only in the slow tissue",
+            "threshold": "From data: the supersaturation from which the risk dose starts to count, only in the slow tissue",
             "nothing": "Nothing from data",
-            "weight": "Times the weight, and it becomes risk per minute",
+            "weight": "Times the weight, and it becomes the risk dose per minute",
             "weightData": "From data: three weights, in ten-thousandths",
             "sum": "Add up and turn into a percentage, 1 − e<sup>−<var>R</var></sup>"
         },
@@ -4282,7 +4284,7 @@
             "slope": "Pressure in the middle tissue, crossover pressure and breathed pressure during the dive",
             "curve": "Off-gassing of the middle tissue",
             "washout": "Supersaturation of the middle tissue after surfacing",
-            "rate": "When the risk arises",
+            "rate": "How fast the risk dose grows",
             "penalty": "Error by forecast",
             "valley": "Sum of errors by the weight of the middle tissue",
             "collection": "Collection of dives",
@@ -4334,7 +4336,7 @@
             "breathed": "breathed",
             "threshold": "threshold"
         },
-        "risk": "risk",
+        "risk": "probability of DCS",
         "gap": "gap",
         "days": "{n} days",
         "axis": {
@@ -4345,7 +4347,7 @@
             "depth": "Depth (m)",
             "pressure": "Pressure (bar)",
             "supersaturation": "Supersaturation (bar)",
-            "rate": "Risk (% per hour)",
+            "rate": "Risk dose (% per hour)",
             "records": "Records with DCS",
             "forecast": "Forecast for each of the 84 people",
             "error": "Error",
@@ -4383,7 +4385,7 @@
             "howle": "We don't have its list of dives. That is why we show Parker's below."
         },
         "lineTerm": {
-            "start": "inert gas pressure in the tissue at the start, {value} bar",
+            "start": "pressure of the gases in the tissue at the start, {value} bar",
             "breathed": "breathed pressure at the surface, {value} bar",
             "crossover": "crossover pressure at the surface, {value} bar",
             "constant": "time constant, {halfTime} min / {ln2} = {value} min",
@@ -4394,18 +4396,19 @@
             "curve": "After this dive the tissue is below the crossover pressure at the surface, so it follows the curve from the start."
         },
         "riskTerm": {
-            "rate": "risk added per minute",
-            "tissue": "inert gas pressure in the tissue",
+            "rate": "risk dose added per minute",
+            "sum": "total risk dose, over the whole time and all tissues",
+            "tissue": "pressure of nitrogen and metabolic gases in the tissue",
             "ambient": "ambient pressure",
-            "threshold": "supersaturation from which risk starts to count: slow tissue {value} bar, the others 0",
+            "threshold": "supersaturation from which the risk dose starts to count: slow tissue {value} bar, the others 0",
             "weight": "weight per minute: {list}"
         },
         "riskExample": {
             "triangle": "Supersaturation falls from {over} bar to zero in {minutes} min. The area under it is almost a triangle: {over} · {minutes} / 2 ≈ {area} bar·min.",
             "area": "The area under the supersaturation is {area} bar·min.",
-            "text": "An example, the middle tissue after surfacing from this dive. {shape} That gives {formula} and the risk is {risk}.",
+            "text": "An example, the middle tissue after surfacing from this dive. {shape} That gives {formula} and the probability of DCS is {risk}.",
             "nothing": "After this dive the middle tissue has almost no supersaturation at the surface.",
-            "total": "The whole dive and all tissues: {formula} and the risk is <b>{risk}</b>."
+            "total": "The whole dive and all tissues: {formula}. The probability of DCS is {share}, that is <b>{risk}</b>."
         },
         "longest": {
             "none": "None after this dive, all of them are already below ambient pressure at the surface.",
@@ -4483,7 +4486,7 @@
             "onset": "Nothing yet at {fine}, symptoms by {ill}.",
             "failed": "The data on the trial dives did not load. Try reloading the page."
         },
-        "onsetText": "In {under} of the {sick} cases symptoms came before surfacing. Half of all the cases had them within {half} after it. Some lines are long because the doctor asked about symptoms only after several hours. This too is why the model puts most of the risk after surfacing. Lines longer than the chart are cut off.",
+        "onsetText": "In {under} of the {sick} cases symptoms came before surfacing. Half of all the cases had them within {half} after it. Some lines are long because the doctor asked about symptoms only after several hours. This too is why the model puts most of the risk dose after surfacing. Lines longer than the chart are cut off.",
         "penalty": {
             "fact": "Error {error}",
             "text": "{well} people without DCS at {perWell} each make {sumWell}, {ill} people with DCS at {perIll} each make {sumIll}. Together {error}."
