@@ -21,6 +21,7 @@
         .risk { max-width: 1000px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
         .risk [hidden] { display: none; }
         .risk p { max-width: 70ch; }
+        .risk a { color: var(--link); }
         .risk-intro { margin-bottom: var(--space-6); }
         .risk-intro h2 { font-size: var(--text-xl); margin: 0 0 var(--space-2); }
         .risk-intro p { margin: 0 0 var(--space-3); }
@@ -45,8 +46,12 @@
             .risk-editor .dse-wrapper { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
             .risk-editor .dse-wrapper > * { grid-column: 2; }
             .risk-editor .dse-profiles { grid-column: 1 / -1; }
-            .risk-editor .dse-quick-setup { grid-column: 1; grid-row: 2 / span 7; }
+            .risk-editor .dse-quick-setup { grid-column: 1; grid-row: 1 / span 4; }
+            /* The list of saved dives is there only when some are saved */
+            .risk-editor .dse-profiles + .dse-quick-setup { grid-row: 2 / span 4; }
         }
+        /* Study modes are switched on in the sandbox; here they show only when one is on */
+        .risk-editor .dse-study-settings:not(.is-active) { display: none; }
         .risk-extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0 var(--space-4); font-size: var(--text-sm); font-weight: 600; }
         .risk-extra input { width: 90px; }
         .risk-error { padding: var(--space-3) var(--space-4); border: 1px solid var(--red-500); border-radius: var(--radius-md); }
@@ -58,7 +63,8 @@
 
         .risk-explain { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
         .risk-explain a { display: inline-flex; align-items: center; min-height: 44px; }
-        .risk-explain a, .risk-tissues a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+        .risk-explain a, .risk-tissues a { text-decoration: underline; text-underline-offset: 3px; }
+        .risk-tissues a { color: inherit; }
 
         .risk-plots { touch-action: pan-y; }
         .risk-plots:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--radius-sm); }
