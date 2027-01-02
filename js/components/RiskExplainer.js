@@ -8,7 +8,7 @@
 import {
     errorOf, expectedCases, followDive, forecastError, FSW, learningStep, MODELS, probabilityOf, squareDiveDoses, tissueAfter
 } from '../risk/riskModel.js';
-import { hasHelium, METRES_PER_FSW, neduDive, setupDive, valueAt } from '../risk/riskDive.js';
+import { EXAMPLE_DIVE, hasHelium, METRES_PER_FSW, neduDive, setupDive, valueAt } from '../risk/riskDive.js';
 import { decodeTablePlan, encodeTablePlan, tableDives } from '../risk/tableDives.js';
 import { getDiveSetupPressurePerMeter } from '../diveSetup.js';
 import { WATER_VAPOR_PRESSURE } from '../deco/constants.js';
@@ -94,7 +94,9 @@ function plot(svg, { x: [x0, x1], y: [y0, y1], left = 56, bottom = 40, top = 12,
 /** Grid, numbers and the name of each axis. Ticks are [value, text]. */
 function axes(p, xTicks, yTicks, xTitle, yTitle) {
     const middle = (p.top + p.bottom) / 2;
-    return xTicks.map(([value, text]) => ruler(p.x(value), p.top, p.x(value), p.bottom) + label(p.x(value), p.bottom + 17, text)).join('')
+    const edge = p.right + 12; // a label that would be cut off there ends at it instead
+    const under = (x, text) => (x + `${text}`.length * 3.8 > edge ? label(edge, p.bottom + 17, text, 'end') : label(x, p.bottom + 17, text));
+    return xTicks.map(([value, text]) => ruler(p.x(value), p.top, p.x(value), p.bottom) + under(p.x(value), text)).join('')
         + yTicks.map(([value, text]) => ruler(p.left, p.y(value), p.right, p.y(value)) + label(p.left - 7, p.y(value) + 4, text, 'end')).join('')
         + label((p.left + p.right) / 2, p.bottom + 35, xTitle)
         + `<g class="y-title" transform="rotate(-90 12 ${middle})">${label(12, middle + 4, yTitle)}</g>`;
@@ -120,12 +122,12 @@ const dot = (x, y, color, radius = 7) => `<circle cx="${x}" cy="${y}" r="${radiu
 export function initRiskExplainer(root, trialsLoading) {
     const $ = id => root.querySelector(`#${id}`);
     const asked = new URLSearchParams(window.location.search);
-    const own = readOwnDive(Number(asked.get('stop')) || 0);
+    const own = readOwnDive(Number(asked.get('stop')) || 0, asked.get('dive') === 'own');
     const plan = decodeTablePlan(asked.get('table'));
     const single = plan?.length === 1 ? plan : null; // this page follows one dive, not a series
-    const dives = { ...(single ? { table: tableDive(single) } : {}), shallow: fixedDive('shallow'), deep: fixedDive('deep'), ...(own.dive ? { own: own.dive } : {}) };
+    const dives = { ...(single ? { table: tableDive(single) } : {}), example: exampleDive(), shallow: fixedDive('shallow'), deep: fixedDive('deep'), ...(own.dive ? { own: own.dive } : {}) };
     const state = {
-        dive: dives[asked.get('dive')] ? asked.get('dive') : own.dive ? 'own' : 'shallow',
+        dive: dives[asked.get('dive')] ? asked.get('dive') : own.dive ? 'own' : 'example',
         model: MODELS[asked.get('model')] ? asked.get('model') : 'parker1992',
         curve: 'line', map: 'parker', time: 0, metabolic: 0, depth: 0, bottomTime: 0, record: 0
     };
@@ -195,7 +197,7 @@ export function initRiskExplainer(root, trialsLoading) {
 
     function drawChoices() {
         const options = {
-            dive: [...(own.dive ? [['own', t('choice.own')]] : []), ...(single ? [['table', t('choice.table')]] : []), ['shallow', t('choice.shallow')], ['deep', t('choice.deep')]],
+            dive: [...(own.dive ? [['own', t('choice.own')]] : []), ...(single ? [['table', t('choice.table')]] : []), ['example', t('choice.example')], ['shallow', t('choice.shallow')], ['deep', t('choice.deep')]],
             model: Object.entries(MODELS).map(([id, { name }]) => [id, name]),
             curve: [['line', t('choice.line')], ['curve', t('choice.curve')]],
             map: [['parker', t('choice.parker')], ['noStop', t('choice.noStop')]]
@@ -222,7 +224,7 @@ export function initRiskExplainer(root, trialsLoading) {
         $('total').textContent = percent(run.probability);
         write('totalText', t('total.text', { model: model.name, name: t(dive.name), text: dive.text() }));
         write('barText', `<b>${percent(run.probability)}</b> ${t(dive.name)}`);
-        const back = new URLSearchParams({ dive: state.dive, model: state.model, ...(single ? { table: encodeTablePlan(single) } : {}) });
+        const back = new URLSearchParams({ ...(state.dive === 'example' ? {} : { dive: state.dive }), model: state.model, ...(single ? { table: encodeTablePlan(single) } : {}) });
         $('back').href = `risk.html?${back}`;
         $('jumps').innerHTML = [
             ['soucet', t('jump.total'), t('jump.totalAsk')],
@@ -876,6 +878,10 @@ function fixedDive(which) {
     });
 }
 
+const exampleDive = () => describe({
+    ...EXAMPLE_DIVE, surfacePressure: 1.01325, pressurePerMetre: 0.1, name: 'dive.example', text: () => t('dive.exampleText')
+});
+
 /** @param {Array} plan - one dive from the decompression tables */
 function tableDive(plan) {
     const [{ depth, time, stop }] = plan;
@@ -885,9 +891,13 @@ function tableDive(plan) {
     });
 }
 
-/** The dive open in the sandbox, or why it can't be used. */
-function readOwnDive(extraStop) {
-    const setup = loadCurrentProfile() ?? loadProfiles()[0];
+/**
+ * The dive open in the sandbox, or why it can't be used; neither when the reader hasn't set any.
+ * @param {boolean} linked - the risk page sent its dive here, which can be the sandbox's first one
+ */
+function readOwnDive(extraStop, linked) {
+    const setup = loadCurrentProfile() ?? (linked ? loadProfiles()[0] : null);
+    if (!setup) return {};
     if (hasHelium(setup)) return { error: 'dive.helium' };
     try {
         const { waypoints, gases, gfLow, gfHigh, environment } = setupDive(setup, extraStop);

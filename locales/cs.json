@@ -4292,6 +4292,7 @@
         "choice": {
             "own": "Tvůj ponor",
             "table": "Ponor z tabulek",
+            "example": "Příklad ponoru",
             "shallow": "Pokus: mělké zastávky",
             "deep": "Pokus: hluboké zastávky",
             "line": "Přímka, jak to má model",
@@ -4304,6 +4305,8 @@
             "table": "Ponor z tabulek",
             "tableText": "{depth} m, {time} min na dně, vzduch, zastávka {stop} min v 5 m",
             "tableNoStop": "{depth} m, {time} min na dně, vzduch, bez zastávky",
+            "example": "Příklad ponoru",
+            "exampleText": "30 m, 40 min na dně, vzduch, GF 60/90, zastávky 3 min v 9 m, 7 min v 6 m a 16 min ve 3 m",
             "shallow": "Pokus s mělkými zastávkami",
             "deep": "Pokus s hlubokými zastávkami",
             "feet": "{feet} stop",
@@ -4311,8 +4314,8 @@
             "ownText": "{depth} m, {time} min na dně, {gases}, GF {low}/{high}",
             "and": " a ",
             "air": "vzduch",
-            "helium": "Tvůj ponor používá helium a modely ho neznají. Proto je tu ponor z pokusu.",
-            "unreadable": "Tvůj ponor se nepodařilo přečíst. Proto je tu ponor z pokusu."
+            "helium": "Tvůj ponor používá helium a modely ho neznají. Proto je tu příklad.",
+            "unreadable": "Tvůj ponor se nepodařilo přečíst. Proto je tu příklad."
         },
         "tissue": {
             "fast": "Rychlá tkáň",
@@ -4455,7 +4458,7 @@
             "gas": "U {gas} je {symbol} = {n2}, a tak je mezera v 6 m {value} bar, na vzduchu jen {air} bar."
         },
         "washout": {
-            "nothing": "U tohoto ponoru střední tkáň po vynoření nemá skoro žádné přesycení, není tedy co kreslit. Zkus jeden z pokusných ponorů nahoře.",
+            "nothing": "U tohoto ponoru střední tkáň po vynoření nemá skoro žádné přesycení, není tedy co kreslit. Zkus nahoře příklad ponoru.",
             "line": "přímka",
             "curve": "křivka",
             "lineFact": "Střední tkáň přidá po vynoření {risk} rizika DCS",

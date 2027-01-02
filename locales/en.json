@@ -4292,6 +4292,7 @@
         "choice": {
             "own": "Your dive",
             "table": "Dive from the tables",
+            "example": "Example dive",
             "shallow": "Trial: shallow stops",
             "deep": "Trial: deep stops",
             "line": "Straight line, as in the model",
@@ -4304,6 +4305,8 @@
             "table": "The dive from the tables",
             "tableText": "{depth} m, {time} min bottom time, air, {stop} min stop at 5 m",
             "tableNoStop": "{depth} m, {time} min bottom time, air, no stop",
+            "example": "The example dive",
+            "exampleText": "30 m, 40 min bottom time, air, GF 60/90, stops of 3 min at 9 m, 7 min at 6 m and 16 min at 3 m",
             "shallow": "The trial with shallow stops",
             "deep": "The trial with deep stops",
             "feet": "{feet} ft",
@@ -4311,8 +4314,8 @@
             "ownText": "{depth} m, {time} min bottom time, {gases}, GF {low}/{high}",
             "and": " and ",
             "air": "air",
-            "helium": "Your dive uses helium and the models don't know it. That is why a dive from the trial is shown here.",
-            "unreadable": "Your dive couldn't be read. That is why a dive from the trial is shown here."
+            "helium": "Your dive uses helium and the models don't know it. That is why an example is shown here.",
+            "unreadable": "Your dive couldn't be read. That is why an example is shown here."
         },
         "tissue": {
             "fast": "Fast tissue",
@@ -4455,7 +4458,7 @@
             "gas": "{gas} has {symbol} = {n2}, so the gap at 6 m is {value} bar, on air only {air} bar."
         },
         "washout": {
-            "nothing": "After this dive the middle tissue has almost no supersaturation at the surface, so there is nothing to draw. Try one of the trial dives at the top.",
+            "nothing": "After this dive the middle tissue has almost no supersaturation at the surface, so there is nothing to draw. Try the example dive at the top.",
             "line": "line",
             "curve": "curve",
             "lineFact": "The middle tissue adds {risk} risk of DCS after surfacing",

@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { analyseDive, neduDive, setupDive } from '../js/risk/riskDive.js';
+import { analyseDive, EXAMPLE_DIVE, neduDive, setupDive } from '../js/risk/riskDive.js';
 import { generateDecoProfile, getDiveSetupPressurePerMeter } from '../js/diveSetup.js';
 import {
     errorOf, expectedCases, followDive, forecastError, learningStep, MODELS, squareDiveDoses
@@ -133,7 +133,7 @@ describe('the page', () => {
     ));
 
     it('draws every dive and model without a hole', () => withPage({ stored: setup() }, ({ window, click }) => {
-        for (const dive of ['own', 'shallow', 'deep']) {
+        for (const dive of ['own', 'example', 'shallow', 'deep']) {
             for (const model of Object.keys(MODELS)) {
                 click(`[data-set=dive][data-value=${dive}]`);
                 click(`[data-set=model][data-value=${model}]`);
@@ -270,9 +270,20 @@ describe('the page', () => {
         const trimix = { id: 'tx', name: 'Tx 21/35', o2: 0.21, n2: 0.44, he: 0.35 };
         return withPage({ query: '?dive=own', stored: { ...setup(), gases: [trimix] } }, ({ window, text }) => {
             assert.match(text('ownError'), /helium/);
-            assert.equal(window.document.querySelector('[data-set=dive][aria-pressed=true]').dataset.value, 'shallow');
+            assert.equal(window.document.querySelector('[data-set=dive][aria-pressed=true]').dataset.value, 'example');
         });
     });
+
+    it('explains on an example with round stops when the reader has set no dive', () => withPage({}, ({ window, text }) => {
+        const { waypoints } = generateDecoProfile(30, 40, EXAMPLE_DIVE.gases, EXAMPLE_DIVE.gfLow, EXAMPLE_DIVE.gfHigh);
+        assert.deepEqual(EXAMPLE_DIVE.waypoints, waypoints.map(({ time, depth }) => ({ time, depth })));
+        assert.deepEqual([...window.document.querySelectorAll('[data-set=dive]')].map(button => button.dataset.value), ['example', 'shallow', 'deep']);
+        assert.match(text('gapText'), /první zastávka je v\u00a0hloubce 9\u00a0m\./);
+        // The middle tissue is above the crossover pressure at every stop, so the table has no empty row
+        const losses = [...window.document.querySelectorAll('#slopeTable tbody td:last-child')].map(cell => cell.textContent);
+        assert.equal(losses.length, 4);
+        for (const loss of losses) assert.match(loss, /bar$/);
+    }));
 
     it('shows the trial stops in whole metres and the feet they were planned in', () => withPage({ query: '?dive=shallow' }, ({ window, text, click }) => {
         assert.match(text('gapText'), /první zastávka je v\u00a0hloubce 12\u00a0m \(40\u00a0stop\)/);
@@ -343,7 +354,7 @@ describe('the page', () => {
     it('is whole in every language, with its decimal sign', async () => {
         for (const lang of LANGS) {
             await withPage({ stored: setup({ gases: [AIR, EAN50] }), lang }, ({ window, text, click }) => {
-                for (const dive of ['own', 'shallow']) {
+                for (const dive of ['own', 'example', 'shallow']) {
                     click(`[data-set=dive][data-value=${dive}]`);
                     for (const model of Object.keys(MODELS)) {
                         click(`[data-set=model][data-value=${model}]`);

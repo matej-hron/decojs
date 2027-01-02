@@ -15,6 +15,18 @@ export const RISK_MODELS = ['parker1992', 'howle2017'];
 const AIR = { id: 'air', name: 'Air', o2: 0.21, n2: 0.79 };
 
 /**
+ * The dive that explains the model to a reader without their own: 30 m, 40 min on air, as the site's planner
+ * gives it for GF 60/90 (tests compare them). On all its stops Parker's middle tissue is on the straight line.
+ */
+export const EXAMPLE_DIVE = {
+    waypoints: [[0, 0], [1.5, 30], [40, 30], [42.1, 9], [45.1, 9], [45.4, 6], [52.4, 6], [52.7, 3], [68.7, 3], [69, 0]]
+        .map(([time, depth]) => ({ time, depth })),
+    gases: [AIR],
+    gfLow: 60,
+    gfHigh: 90
+};
+
+/**
  * The two schedules the US Navy compared in NEDU TR 11-06: 170 fsw for 30 minutes on air and the same
  * 174 minutes of stops, once shallow and once deep. Stops are [fsw, minutes]. The trial was stopped at 11 DCS
  * on the deep stops; the report's review excluded one and counts 10.

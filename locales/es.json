@@ -4292,6 +4292,7 @@
         "choice": {
             "own": "Tu inmersión",
             "table": "Inmersión de las tablas",
+            "example": "Inmersión de ejemplo",
             "shallow": "Ensayo: paradas someras",
             "deep": "Ensayo: paradas profundas",
             "line": "Recta, como en el modelo",
@@ -4304,6 +4305,8 @@
             "table": "La inmersión de las tablas",
             "tableText": "{depth} m, {time} min de fondo, aire, parada de {stop} min a 5 m",
             "tableNoStop": "{depth} m, {time} min de fondo, aire, sin parada",
+            "example": "La inmersión de ejemplo",
+            "exampleText": "30 m, 40 min de fondo, aire, GF 60/90, paradas de 3 min a 9 m, 7 min a 6 m y 16 min a 3 m",
             "shallow": "El ensayo con paradas someras",
             "deep": "El ensayo con paradas profundas",
             "feet": "{feet} pies",
@@ -4311,8 +4314,8 @@
             "ownText": "{depth} m, {time} min de fondo, {gases}, GF {low}/{high}",
             "and": " y ",
             "air": "aire",
-            "helium": "Tu inmersión usa helio y los modelos no lo conocen. Por eso aquí aparece una inmersión del ensayo.",
-            "unreadable": "No se ha podido leer tu inmersión. Por eso aquí aparece una inmersión del ensayo."
+            "helium": "Tu inmersión usa helio y los modelos no lo conocen. Por eso aquí aparece un ejemplo.",
+            "unreadable": "No se ha podido leer tu inmersión. Por eso aquí aparece un ejemplo."
         },
         "tissue": {
             "fast": "Tejido rápido",
@@ -4455,7 +4458,7 @@
             "gas": "{gas} tiene {symbol} = {n2}, así que la diferencia a 6 m es de {value} bar; con aire, solo de {air} bar."
         },
         "washout": {
-            "nothing": "Tras esta inmersión, el tejido medio casi no tiene sobresaturación al salir, así que no hay nada que dibujar. Prueba una de las inmersiones de ensayo de arriba.",
+            "nothing": "Tras esta inmersión, el tejido medio casi no tiene sobresaturación al salir, así que no hay nada que dibujar. Prueba la inmersión de ejemplo de arriba.",
             "line": "recta",
             "curve": "curva",
             "lineFact": "El tejido medio añade un {risk} de riesgo de ED tras salir",
