@@ -4429,7 +4429,8 @@
             "curve": "křivka",
             "lineFact": "Střední tkáň přidá po vynoření {risk} rizika DCS",
             "curveFact": "Po křivce by střední tkáň přidala po vynoření {risk} rizika DCS",
-            "note": "Je to pravděpodobnost DCS jen z této tkáně a jen po vynoření, spočítaná z plochy pod čárou. Celý ponor má podle modelu {total}. Tlak v tkáni klesne na okolní tlak po přímce za {line}, po křivce za {curve}. Křivku jsme jen vyměnili a ostatní čísla nechali, autoři by je pro ni nastavili znovu."
+            "note": "Je to pravděpodobnost DCS jen z této tkáně a jen po vynoření, spočítaná z plochy pod čárou. Celý ponor má podle modelu {total}. Tlak v tkáni klesne na okolní tlak po přímce za {line}, po křivce za {curve}.",
+            "swap": "Graf ukazuje, co udělá samotná přímka. Pro křivku jsme vyměnili jen ji, poločasy a váhy tkání zůstaly stejné. Ty ale autoři nastavili podle pokusných ponorů společně s přímkou, takže pro křivku by se musely nastavit znovu. Parker to zkusil a model jen s křivkami odpovídal pokusům hůř."
         },
         "saturation": "Ponory, které trvaly celé dny (poslední tři řádky). Je jich jen {divers}, ale patří k nim {cases} případů DCS. Rekreačním ponorům se nepodobají, a přesto ovlivňují i jejich procento. Hlavně podle nich se nastavila pomalá tkáň.",
         "trialCases": "{cases} z {divers}",

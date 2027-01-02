@@ -559,7 +559,7 @@ export function initRiskExplainer(root, trialsLoading) {
         const curve = follow(null);
         const nothing = line.over[0] <= model.crossover * FSW;
         $('washout').style.display = nothing ? 'none' : '';
-        $('washoutFact').hidden = nothing;
+        $('washoutFact').hidden = $('washoutSwap').hidden = nothing;
         if (nothing) {
             write('washoutNote', t('washout.nothing'));
             return;
@@ -577,6 +577,7 @@ export function initRiskExplainer(root, trialsLoading) {
             + label(p.x(max * 0.42) + 6, p.y(overAt(line, 0.42)) - 10, t('washout.line'), 'start') + label(p.x(max * 0.13) + 8, p.y(overAt(curve, 0.13)) - 2, t('washout.curve'), 'start');
         write('washoutFact', t(state.curve === 'line' ? 'washout.lineFact' : 'washout.curveFact', { risk: percent(chosen.risk, 2) }));
         write('washoutNote', t('washout.note', { total: percent(run.probability), line: duration(line.gone), curve: duration(curve.gone) }));
+        write('washoutSwap', t('washout.swap'));
     }
 
     // ---- Trial dives ------------------------------------------------------------------------------------------
