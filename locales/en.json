@@ -4427,9 +4427,9 @@
             "nothing": "After this dive the middle tissue has almost no supersaturation at the surface, so there is nothing to draw. Try one of the trial dives at the top.",
             "line": "line",
             "curve": "curve",
-            "lineFact": "Line: {risk} from this tissue after surfacing",
-            "curveFact": "Curve: {risk} from this tissue after surfacing",
-            "note": "It falls to ambient pressure in {line} along the line and in {curve} along the curve. We only swapped in the curve and left the other numbers, the authors would set them anew for it."
+            "lineFact": "The middle tissue adds {risk} risk of DCS after surfacing",
+            "curveFact": "Along the curve, the middle tissue would add {risk} risk of DCS after surfacing",
+            "note": "This is the probability of DCS from this tissue alone and only after surfacing, calculated from the area under the line. The whole dive has {total} according to the model. The pressure in the tissue falls to ambient pressure in {line} along the line and in {curve} along the curve. We only swapped in the curve and left the other numbers, the authors would set them anew for it."
         },
         "saturation": "Dives that lasted whole days (the last three rows). They are only {divers} of the dives but {cases} of the DCS cases. They are nothing like recreational dives, and yet they affect the percentage of those too. The slow tissue was set mainly by them.",
         "trialCases": "{cases} of {divers}",

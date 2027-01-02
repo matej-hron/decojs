@@ -1,5 +1,5 @@
 // Service Worker for Deco Theory PWA
-const CACHE_NAME = 'deco-theory-0.6.390';
+const CACHE_NAME = 'deco-theory-0.6.391';
 
 // Files to cache for offline use
 const STATIC_ASSETS = [

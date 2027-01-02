@@ -159,6 +159,8 @@ describe('the page', () => {
         const value = string => Number(string.replace(',', '.'));
         const checkDive = () => {
             // Every result equals what the rest of the page shows
+            assert.match(text('washoutFact'), /^Střední tkáň přidá po vynoření [\d,]+\s% rizika DCS$/);
+            assert.ok(text('washoutNote').includes(`Celý ponor má podle modelu ${text('total')}.`), text('washoutNote'));
             const [, share] = text('washoutFact').match(/([\d,]+)\u00a0%/);
             assert.ok(text('riskExample').endsWith(`riziko je ${share}\u00a0%.`), text('riskExample'));
             assert.ok(text('riskTotal').endsWith(`${text('total')}.`), text('riskTotal'));

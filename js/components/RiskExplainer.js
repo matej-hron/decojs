@@ -576,7 +576,7 @@ export function initRiskExplainer(root, trialsLoading) {
             <path d="${path(points(line))}" fill="none" stroke="var(--risk-middle)" stroke-width="3"/>`
             + label(p.x(max * 0.42) + 6, p.y(overAt(line, 0.42)) - 10, t('washout.line'), 'start') + label(p.x(max * 0.13) + 8, p.y(overAt(curve, 0.13)) - 2, t('washout.curve'), 'start');
         write('washoutFact', t(state.curve === 'line' ? 'washout.lineFact' : 'washout.curveFact', { risk: percent(chosen.risk, 2) }));
-        write('washoutNote', t('washout.note', { line: duration(line.gone), curve: duration(curve.gone) }));
+        write('washoutNote', t('washout.note', { total: percent(run.probability), line: duration(line.gone), curve: duration(curve.gone) }));
     }
 
     // ---- Trial dives ------------------------------------------------------------------------------------------

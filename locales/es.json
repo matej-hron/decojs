@@ -4427,9 +4427,9 @@
             "nothing": "Tras esta inmersión, el tejido medio casi no tiene sobresaturación al salir, así que no hay nada que dibujar. Prueba una de las inmersiones de ensayo de arriba.",
             "line": "recta",
             "curve": "curva",
-            "lineFact": "Recta: {risk} de este tejido tras salir",
-            "curveFact": "Curva: {risk} de este tejido tras salir",
-            "note": "Baja a la presión ambiente en {line} en recta y en {curve} en curva. Solo hemos cambiado la curva y dejado los demás números; los autores los ajustarían de nuevo."
+            "lineFact": "El tejido medio añade un {risk} de riesgo de ED tras salir",
+            "curveFact": "En curva, el tejido medio añadiría un {risk} de riesgo de ED tras salir",
+            "note": "Es la probabilidad de ED solo de este tejido y solo después de salir, calculada a partir del área bajo la línea. Toda la inmersión tiene un {total} según el modelo. La presión en el tejido baja a la presión ambiente en {line} en recta y en {curve} en curva. Solo hemos cambiado la curva y dejado los demás números; los autores los ajustarían de nuevo."
         },
         "saturation": "Las inmersiones que duraron días enteros (las tres últimas filas). Son solo el {divers}, pero les corresponde el {cases} de los casos de ED. No se parecen a las inmersiones recreativas y aun así influyen en su porcentaje. El tejido lento se ajustó sobre todo con ellas.",
         "trialCases": "{cases} de {divers}",
