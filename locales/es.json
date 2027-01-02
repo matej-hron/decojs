@@ -805,7 +805,8 @@
                 "gf0label": "GF 0 %",
                 "gf0value": "Presión ambiente",
                 "gf0desc": "No se permite sobresaturación (inviable)",
-                "text2": "Un factor de gradiente de <strong>GF 80 %</strong> significa que solo permites al tejido alcanzar el 80 % del camino entre la presión ambiente y el valor-<var>M</var>."
+                "text2": "Un factor de gradiente de <strong>GF 80 %</strong> significa que solo permites al tejido alcanzar el 80 % del camino entre la presión ambiente y el valor-<var>M</var>.",
+                "instant": "El <strong>GF instantáneo</strong> (GF<sub>inst</sub>) indica dónde está ahora mismo un tejido entre la presión ambiente y el valor-<var>M</var>: con 0 % la presión en el tejido es igual a la presión ambiente y con 100 % es igual al valor-<var>M</var>. Los ordenadores Shearwater muestran el GF instantáneo más alto de todos los tejidos como <strong>GF99</strong>. Su <strong>SurfGF</strong> es el GF que tendrías si estuvieras en ese instante en la superficie, sin contar el ascenso."
             },
             "sandboxCTA": "Abrir GF sandbox — manipula las fórmulas en vivo →",
             "lowHigh": {

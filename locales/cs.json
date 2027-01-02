@@ -805,7 +805,8 @@
                 "gf0label": "GF 0 %",
                 "gf0value": "Okolní tlak",
                 "gf0desc": "Žádné přesycení povoleno (nepraktické)",
-                "text2": "Gradient faktor <strong>GF 80 %</strong> znamená, že tkáni dovolíte dosáhnout pouze 80 % vzdálenosti od okolního tlaku k <var>M</var>-hodnotě."
+                "text2": "Gradient faktor <strong>GF 80 %</strong> znamená, že tkáni dovolíte dosáhnout pouze 80 % vzdálenosti od okolního tlaku k <var>M</var>-hodnotě.",
+                "instant": "<strong>Okamžitý GF</strong> (GF<sub>inst</sub>) říká, kde mezi okolním tlakem a <var>M</var>-hodnotou je tkáň právě teď: při 0 % se tlak v tkáni rovná okolnímu tlaku, při 100 % <var>M</var>-hodnotě. Počítače Shearwater ukazují nejvyšší okamžitý GF ze všech tkání jako <strong>GF99</strong>. Jejich <strong>SurfGF</strong> je GF, který byste měli, kdybyste byli v tu chvíli rovnou na hladině, bez započtení výstupu."
             },
             "sandboxCTA": "Otevřít pískoviště GF — pohrajte si s rovnicemi živě →",
             "lowHigh": {

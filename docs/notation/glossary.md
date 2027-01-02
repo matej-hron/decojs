@@ -165,7 +165,8 @@ jdou přes `locales/*.json` a řídí se stejným pravidlem.
 | GF | gradientový faktor | gradient factor | % / 0–1 | Baker | — | — | — |
 | GF<sub>low</sub> | GF na první zastávce | GF low | % | Baker | `gfLow` | — | 139 × |
 | GF<sub>high</sub> | GF na hladině | GF high | % | Baker | `gfHigh` | — | 102 × |
-| GF<sub>inst</sub> | okamžitý GF | instantaneous GF | % | DecoJS | — | — | — |
+| GF<sub>inst</sub> | okamžitý GF; počítače Shearwater ukazují nejvyšší ze všech tkání jako GF99 | instantaneous GF | % | DecoJS | — | — | — |
+| SurfGF | GF, který by potápěč měl, kdyby byl v té chvíli rovnou na hladině | surfacing GF | % | Shearwater | — | — | — |
 | *p*<sub>ceiling</sub> | tlak stropu | ceiling pressure | bar | DecoJS | `ceiling` | — | 49 × |
 | *p*<sub>anchor</sub> | kotevní tlak rampy GF | anchor pressure | bar | DecoJS | `pAnchor` | — | 87 × |
 | *τ* | časová konstanta tkáně, *τ* = *t*<sub>1/2</sub> / ln 2 | tissue time constant | min | Parker 1992 | `timeConstants` | — | — |
