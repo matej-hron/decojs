@@ -4135,7 +4135,7 @@
             "modelsTitle": "Parker 1992 y Howle 2017",
             "models": "Son el mismo tipo de modelo: tres tejidos, de los que el medio se desgasifica en línea recta. Parker y sus colegas lo describieron en 1992. Howle y sus colegas lo ajustaron de nuevo en 2017, y tres cosas son distintas:",
             "dives": "<b>Más inmersiones.</b> Tienen 3322 inmersiones y 190 casos de ED; Parker tenía 2383 y 131.",
-            "marginal": "<b>Los síntomas marginales no cuentan.</b> Son sobre todo dolores leves y breves que no se trataron en cámara. Parker los contaba como una décima de caso. Howle y sus colegas los estudiaron en 2009 y lo mejor resultó ser cero.",
+            "marginal": "<b>Los síntomas marginales no se toman como ED.</b> Tras algunas inmersiones el buceador solo tuvo síntomas marginales, sobre todo un dolor leve y breve que no se trató en cámara. Cuando un modelo se ajusta con datos, hay que decidir si esa inmersión acabó en ED o no. Parker eligió un punto intermedio y la contó como 0,1 casos, es decir, diez inmersiones así como una con ED y nueve sin ED. En 2009, Howle y sus colegas calcularon qué peso es el mejor y les salió cero: con otro, el modelo se ajusta peor a los casos reales de ED. Por eso el modelo más nuevo toma estas inmersiones como inmersiones sin ED.",
             "threshold": "<b>El tejido lento no tiene umbral.</b> En Parker su riesgo empieza a contar solo a partir de una sobresaturación de 0,054 bar; en Howle, desde cero.",
             "why": "<b>¿Por qué volvieron a ello tras tantos años?</b> Querían estimar por separado la ED leve y la grave, porque la Marina de EE. UU. admite un 2 % para la leve, pero solo un 0,1 % para la grave. Aquí usamos la versión suya que cuenta ambas juntas."
         },
@@ -4227,7 +4227,7 @@
             "how": "En cada paso, el algoritmo pregunta por la pendiente: si subo un poco el peso, ¿el error baja o crece? Va cuesta abajo y, según la curvatura del valle, estima a qué distancia está el fondo. Cerca del fondo los pasos se acortan solos. Es el método de Marquardt, y también lo usó Parker.",
             "whyAsk": "¿Por qué aquí no salen los números de Parker?",
             "whyData": "Entrenamos su modelo con otros datos. Esta colección solo tiene inmersiones con aire y sin paradas de las que conocemos todo el perfil. Faltan las inmersiones de días enteros, que en Parker fijaron sobre todo el tejido lento. Faltan también los escapes de submarino, que probablemente fijaron el rápido. Con otros datos salen otros pesos.",
-            "whySimple": "También simplificamos el aprendizaje: cuenta si hubo ED, no cuándo. Tratamos los síntomas marginales como si no los hubiera; Parker los contaba como una décima de caso. Parker ajustaba además la velocidad de los tejidos; nosotros, solo los tres pesos.",
+            "whySimple": "También simplificamos el aprendizaje: cuenta si hubo ED, no cuándo. Las inmersiones con solo síntomas marginales las tomamos como inmersiones sin ED; Parker contaba cada una como 0,1 casos. Parker ajustaba además la velocidad de los tejidos; nosotros, solo los tres pesos.",
             "overAsk": "Adivina: ¿por qué no darle al modelo 40 números así, si encajaría aún mejor con los resultados?",
             "overAnswer": "Se aprendería de memoria las casualidades de esas pocas decenas de casos y fallaría con inmersiones nuevas. Se llama sobreajuste. Por eso Parker solo añadía otro número cuando el error bajaba lo suficiente para no ser casualidad."
         },

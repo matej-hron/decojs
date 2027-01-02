@@ -4135,7 +4135,7 @@
             "modelsTitle": "Parker 1992 a Howle 2017",
             "models": "Je to stejný typ modelu: tři tkáně, ze kterých se střední vysycuje po přímce. Parker s kolegy ho popsali v roce 1992. Howle s kolegy ho v roce 2017 nastavili znovu a tři věci mají jinak:",
             "dives": "<b>Víc ponorů.</b> Mají 3322 ponorů a 190 případů DCS, Parker měl 2383 a 131.",
-            "marginal": "<b>Hraniční příznaky se nepočítají.</b> Jsou to hlavně mírné a krátké bolesti, které se neléčily v komoře. Parker je bral jako desetinu případu. Howle s kolegy je v roce 2009 prověřili a nejlíp vyšla nula.",
+            "marginal": "<b>Hraniční příznaky neberou jako DCS.</b> Po některých ponorech měl potápěč jen hraniční příznaky, hlavně mírnou a krátkou bolest, která se neléčila v komoře. Když se model nastavuje podle dat, musí se určit, jestli takový ponor skončil DCS, nebo ne. Parker zvolil kompromis a počítal ho jako 0,1 případu, tedy deset takových ponorů jako jeden s DCS a devět bez ní. Howle s kolegy v roce 2009 spočítali, jaká váha je nejvhodnější, a vyšla jim nula: s jinou model hůř odpovídá skutečným případům DCS. Novější model proto tyto ponory bere jako ponory bez DCS.",
             "threshold": "<b>Pomalá tkáň nemá práh.</b> U Parkera se její riziko začíná počítat až od přesycení 0,054 bar, u Howlea od nuly.",
             "why": "<b>Proč se k tomu po tolika letech vrátili?</b> Chtěli odhadovat lehkou a vážnou DCS zvlášť, protože americké námořnictvo připouští 2 % u lehké, ale jen 0,1 % u vážné. Tady používáme tu jejich verzi, která počítá obě dohromady."
         },
@@ -4227,7 +4227,7 @@
             "how": "Algoritmus se v každém kroku zeptá na sklon: když váhu kousek zvýším, chyba klesne, nebo vzroste? Jde dolů a podle toho, jak se údolí zakřivuje, odhadne, jak daleko je dno. U dna se kroky samy zkrátí. Tahle metoda se jmenuje Marquardtova a použil ji i Parker.",
             "whyAsk": "Proč tu nevyjdou Parkerova čísla?",
             "whyData": "Učíme jeho model na jiných datech. Tahle sbírka má jen ponory na vzduch bez zastávek, u kterých známe celý profil. Chybí v ní ponory na celé dny, podle kterých se u Parkera nastavila hlavně pomalá tkáň. Chybí i úniky z ponorky, podle kterých se nejspíš nastavila rychlá. Z jiných dat vyjdou jiné váhy.",
-            "whySimple": "Zjednodušili jsme i učení: počítá se, jestli DCS přišla, ne kdy. Hraniční příznaky bereme jako žádné, Parker je počítal jako desetinu případu. Parker nastavoval i rychlost tkání, my jen tři váhy.",
+            "whySimple": "Zjednodušili jsme i učení: počítá se, jestli DCS přišla, ne kdy. Ponory jen s hraničními příznaky bereme jako ponory bez DCS, Parker každý počítal jako 0,1 případu. Parker nastavoval i rychlost tkání, my jen tři váhy.",
             "overAsk": "Tipni si: proč nedat modelu 40 takových čísel, když by výsledkům odpovídal ještě líp?",
             "overAnswer": "Naučil by se nazpaměť náhody v těch pár desítkách případů a u nových ponorů by se pletl. Říká se tomu přeučení. Parker proto přidal další číslo, jen když se chyba zmenšila dost na to, aby to nebyla náhoda."
         },
