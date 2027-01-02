@@ -4207,20 +4207,20 @@
             "ask": "Take a guess: how much of the risk dose comes only after surfacing?"
         },
         "origin": {
-            "title": "What comes from physics and what from data",
-            "text": "The authors designed the structure of the model: three tissues, supersaturation and its sum over time. Only <b id=\"learned\"></b> were then set by the trial dives. Nobody measured them in the body. They are chosen so that the model matches the outcomes of the dives as well as possible.",
-            "numbers": "{n} numbers",
-            "dive": "The dive: depth, time, gas",
-            "input": "Nothing from data, this is the input",
-            "tissues": "Three tissues on-gas and off-gas",
-            "tissuesData": "From data: the half-times of the three tissues and the supersaturation at which the middle tissue passes from the line to the curve",
-            "crossover": "crossover at {pressure}",
-            "ratio": "Supersaturation is divided by ambient pressure",
-            "threshold": "From data: the supersaturation from which the risk dose starts to count, only in the slow tissue",
-            "nothing": "Nothing from data",
-            "weight": "Times the weight, and it becomes the risk dose per minute",
-            "weightData": "From data: three weights, in ten-thousandths",
-            "sum": "Add up and turn into a percentage, 1 − e<sup>−<var>R</var></sup>"
+            "title": "What the authors chose and what they set by the dives",
+            "shapeTitle": "First they chose the shape of the model",
+            "shape": "The model has three tissues. All of them on-gas along a curve, and above a certain limit the middle one then off-gasses along a straight line. Supersaturation adds to the risk dose, which is summed and turned into a probability of DCS. The shape is partly a choice based on data too: Parker kept the straight line because with it the model matched the trials better than with curves alone.",
+            "fittedTitle": "Then they set <span id=\"learned\"></span> by the dives",
+            "numbers": "{n} numbers",
+            "fitted": "{model} had {dives} trial dives for this, {cases} of them ended in DCS. The aim was to find the values that bring the estimates of the model as close as possible to the outcomes of those dives. Nobody measured these numbers in the body.",
+            "halfTimes": "3 half-times",
+            "halfTimesText": "How fast the tissues on-gas and off-gas",
+            "crossover": "1 limit of the straight line",
+            "crossoverText": "Above what supersaturation the middle tissue off-gasses along a straight line",
+            "weights": "3 weights",
+            "weightsText": "How much risk dose supersaturation adds in each tissue, in ten-thousandths per minute",
+            "threshold": "1 threshold",
+            "thresholdText": "From what supersaturation the slow tissue starts adding to the risk dose"
         },
         "data": {
             "title": "What the model learned from",
@@ -4229,7 +4229,7 @@
             "nextCase": "Next with DCS",
             "note": "The authors also had the whole depth profile and the gases breathed. Our list only has these values, so the ascent is drawn dashed. It gives neither age nor fitness.",
             "setsTitle": "Fourteen series of trials",
-            "setsText": "The length of a bar is the number of dives, the red part is the cases of DCS.",
+            "setsText": "The length of a bar is the number of dives, the red part is the cases of DCS. Mk-15 in the names of some series is a US Navy rebreather. It keeps the partial pressure of oxygen constant at every depth, at 0.7 bar.",
             "ask": "Take a guess: which dives shaped the model more than their number suggests?"
         },
         "onset": {
@@ -4380,9 +4380,8 @@
         },
         "after": "About {share} for this dive. The tissues still hold extra gas after surfacing and it keeps leaving them for hours. But take the exact distribution over time with caution. The model learned from when the symptoms appeared, not from when the damage was done.",
         "trained": {
-            "text": "{model} learned from {dives} dives with {cases} cases of DCS.",
             "parker": "Those are the very dives you see a little further down.",
-            "howle": "We don't have its list of dives. That is why we show Parker's below."
+            "howle": "We don't have Howle's list of dives. That is why we show Parker's below."
         },
         "lineTerm": {
             "start": "pressure of the gases in the tissue at the start, {value} bar",
@@ -4532,7 +4531,7 @@
             "EDU885AR": "Repetitive air dives, cold water and work, 1984",
             "DC4WR": "Canada: repetitive air dives in water",
             "NMR8697": "Nitrox with little and much oxygen, 30 to 240 minutes",
-            "EDU885M": "Mk-15 rebreather with constant oxygen pressure, 1984",
+            "EDU885M": "Mk-15 rebreather, 1984",
             "EDU885S": "Switching between air and Mk-15, 1984",
             "EDU1180S": "Mk-15: longer dives with shorter decompression, 1978",
             "EDU184": "Mk-15: repetitive dives with work, 1980 and 1982",

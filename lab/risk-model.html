@@ -70,7 +70,6 @@
 
         .origin { margin: var(--space-5) 0; padding: 0; list-style: none; }
         .origin li { display: grid; grid-template-columns: 1fr 1fr; gap: 4px var(--space-6); padding: var(--space-3) 0; border-top: 1px solid var(--border); }
-        .origin li > :first-child { font-weight: 600; }
         #weights { margin-bottom: var(--space-4); }
         .chip { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 10px; border: 1.5px solid var(--key); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 600; }
 
@@ -234,9 +233,12 @@
         </section>
 
         <section id="konstanty">
-            <h2 data-i18n="riskModel.origin.title">What comes from physics and what from data</h2>
-            <p data-i18n="riskModel.origin.text">The authors designed the structure of the model: three tissues, supersaturation and its sum over time. Only <b id="learned"></b> were then set by the trial dives. Nobody measured them in the body. They are chosen so that the model matches the outcomes of the dives as well as possible.</p>
-            <ol class="origin" id="origin"></ol>
+            <h2 data-i18n="riskModel.origin.title">What the authors chose and what they set by the dives</h2>
+            <h3 data-i18n="riskModel.origin.shapeTitle">First they chose the shape of the model</h3>
+            <p data-i18n="riskModel.origin.shape">The model has three tissues. All of them on-gas along a curve, and above a certain limit the middle one then off-gasses along a straight line. Supersaturation adds to the risk dose, which is summed and turned into a probability of DCS. The shape is partly a choice based on data too: Parker kept the straight line because with it the model matched the trials better than with curves alone.</p>
+            <h3 data-i18n="riskModel.origin.fittedTitle">Then they set <span id="learned"></span> by the dives</h3>
+            <p id="fitted"></p>
+            <ul class="origin" id="origin"></ul>
             <p id="trainedOn"></p>
         </section>
 
@@ -249,7 +251,7 @@
             <div class="row"><button type="button" id="nextRecord" data-i18n="riskModel.data.next">Next record</button><button type="button" id="nextCase" data-i18n="riskModel.data.nextCase">Next with DCS</button></div>
             <p class="why-note" data-i18n="riskModel.data.note">The authors also had the whole depth profile and the gases breathed. Our list only has these values, so the ascent is drawn dashed. It gives neither age nor fitness.</p>
             <h3 data-i18n="riskModel.data.setsTitle">Fourteen series of trials</h3>
-            <p data-i18n="riskModel.data.setsText">The length of a bar is the number of dives, the red part is the cases of DCS.</p>
+            <p data-i18n="riskModel.data.setsText">The length of a bar is the number of dives, the red part is the cases of DCS. Mk-15 in the names of some series is a US Navy rebreather. It keeps the partial pressure of oxygen constant at every depth, at 0.7&nbsp;bar.</p>
             <div id="trials"></div>
             <details><summary data-i18n="riskModel.data.ask">Take a guess: which dives shaped the model more than their number suggests?</summary><p id="saturationText"></p></details>
         </section>
