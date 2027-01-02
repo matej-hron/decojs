@@ -323,17 +323,25 @@ section[id],
     margin: 0;
 }
 
-.nav-group {
-    padding: 0.5rem 1.25rem 0.15rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-    color: rgba(255, 255, 255, 0.75);
+/* Headings must not look like the links under them: own band, colour and letters, links indented */
+.nav-dropdown-menu:has(.nav-group) {
+    padding-top: 0;
 }
 
-.nav-group:not(:first-child) {
+.nav-group {
+    padding: 0.4rem 1.25rem;
+    background: rgba(0, 0, 0, 0.3);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #ffd58a;
+    cursor: default;
+}
+
+.nav-dropdown-menu .nav-group:not(:first-child) {
     margin-top: 0.4rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 /* The grouped menu is long: keep it on a low screen */
@@ -344,7 +352,8 @@ section[id],
     }
 
     .nav-group ~ li a {
-        padding-block: 0.4rem;
+        padding-block: 0.35rem;
+        padding-left: 2.25rem;
     }
 }
 
@@ -2477,7 +2486,7 @@ footer a {
 }
 
 .version-number::after {
-    content: "0.6.398";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
+    content: "0.6.399";  /* ← UPDATE THIS with every push (keep in sync with sw.js) */
 }
 
 /* ==========================================================================
@@ -3535,7 +3544,8 @@ tr.dse-plan-switch { background: rgba(142, 68, 173, 0.06); }
     }
 
     .nav-dropdown-menu .nav-group {
-        padding: 0.6rem 0.5rem 0.2rem 1.25rem;
+        padding: 0.55rem 0.5rem 0.55rem 1rem;
+        white-space: normal;
     }
 
     .nav-dropdown-menu a {
